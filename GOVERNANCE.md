@@ -34,10 +34,9 @@ records.
 
 ## Continuity
 
-The repository, its issues, decision records, build, release automation and documentation are all in the
-GitHub organization that owns it, so anyone given access can carry
-on with no knowledge held elsewhere. The organization's owners can administer every repository it holds, so they can step in
-when the repository's maintainers can't.
+The repository, its issues, decision records, build, release automation and documentation are all in the GitHub
+organization that owns it, so anyone given access can carry on with no knowledge held elsewhere. The organization's
+owners can administer every repository it holds, so they can step in when the repository's maintainers can't.
 
 Owners today: [@polewskm](https://github.com/polewskm). Continuity
 needs at least two people who can administer the repository; until there are

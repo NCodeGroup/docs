@@ -176,6 +176,10 @@ Already in place for every site:
   `actions/configure-pages`, so the custom domain decides the base path the site is built for. `site.url` in
   `site.config.json` is the URL a pull request's build and the package's project website use.
 
+[docs/ncode-io.md](docs/ncode-io.md) records how the domain is set up, each fact with its source and the date it was
+read: its registration, its zone's records and DNSSEC keys, the organization's verified domain, each site's custom
+domain, who can change each part, the order for turning DNSSEC off or changing its key, and how to check it.
+
 For a library whose site is to be served at `https://<name>.ncode.io/`, in this order; each step says who can do it:
 a repository administrator, someone who can edit the `ncode.io` zone in Cloudflare, or anyone who can open a pull
 request to the library.

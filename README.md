@@ -9,6 +9,8 @@ The shared documentation toolchain for NCode libraries: an [Astro Starlight](htt
 the NCode theme, the plugins that include compiled samples and keep links working under a base path, and the reusable
 GitHub Actions workflow that builds a library's site and publishes it to that library's GitHub Pages.
 
+This repository is public for transparency and doesn't take outside contributions, as [CONTRIBUTING.md](CONTRIBUTING.md) says.
+
 A library repository holds its pages and nothing of the toolchain:
 
 | In the library | In this repository |
@@ -458,6 +460,7 @@ The workflow files come from a Copier template, which owns them: never edit `.te
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [GOVERNANCE.md](GOVERNANCE.md) and [ROADMAP.md](ROADMAP.md): how we work together, who decides, and where the project is going.
 - [docs/architecture.md](docs/architecture.md) and [docs/assurance-case.md](docs/assurance-case.md): how the project is built, and why it meets its security requirements.
 - [docs/decisions/](docs/decisions/README.md): the decisions behind the design, the project's and the template's.
+- [docs/replies.md](docs/replies.md): the replies the maintainers post to people outside the project.
 - [CHANGELOG.md](CHANGELOG.md): in the Keep a Changelog format, what the product does until its first stable release, while `AGENTS.md`'s Landing section says `pre-release: untracked`, and what changed in each release from then on.
 - [LICENSE.txt](LICENSE.txt): the license.
 

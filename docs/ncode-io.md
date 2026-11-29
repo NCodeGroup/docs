@@ -53,17 +53,18 @@ The zone's records, as Google Public DNS served them on 2026-11-29, each answer 
 | `_github-pages-challenge-NCodeGroup` | TXT | `944ea1bb4dc6063ba0a307d0e4fc35` | Keeps the organization's verification of the domain; deleting it lets the verification lapse |
 
 The zone's SOA names `david.ns.cloudflare.com.` and `dns.cloudflare.com.`. The apex, `ncode.io`, has no A or AAAA
-record and `www.ncode.io` has no record (DNS, 2026-11-29): [#54](https://github.com/NCodeGroup/docs/issues/54) adds
-them, for a hub page that lists every site, and this page lists them once it does.
+record and `www.ncode.io` has no record (DNS, 2026-11-29). [#54](https://github.com/NCodeGroup/docs/issues/54) tracks
+adding them, for a hub page that lists every site; this page lists them once they are added.
 
 ### Universal SSL
 
-Cloudflare's Universal SSL is on, its default. While it is on, Cloudflare publishes CAA records of its own for the
-certificate authorities it uses, which its dashboard doesn't show: `issue` and `issuewild` for `comodoca.com`,
-`digicert.com; cansignhttpexchanges=yes`, `letsencrypt.org`, `pki.goog; cansignhttpexchanges=yes` and `ssl.com`.
-Google Public DNS served all ten beside the zone's own two on 2026-11-29, which is how the state was read. Their
-`issuewild` records cancel the zone's `0 issuewild ";"`, so any of those authorities may issue a wildcard certificate
-for the domain.
+Cloudflare's Universal SSL is on, its default (DNS, 2026-11-29). While it is on, Cloudflare publishes CAA records of
+its own for the certificate authorities it uses, which its dashboard doesn't show: `issue` and `issuewild` for
+`comodoca.com`, `digicert.com; cansignhttpexchanges=yes`, `letsencrypt.org`, `pki.goog; cansignhttpexchanges=yes`
+and `ssl.com`. Google Public DNS served them beside the zone's own two on 2026-11-29, eleven CAA records in all, since
+Cloudflare's `issue "letsencrypt.org"` is the same as the zone's: that is how the state was read. Their `issuewild`
+records cancel the zone's `0 issuewild ";"`, so any of those authorities may issue a wildcard certificate for the
+domain.
 
 Nothing is proxied, so Universal SSL serves no purpose here. The recommended choice is to turn it off under
 **SSL/TLS > Edge Certificates**, which leaves only the zone's own CAA records. The choice is the maintainer's, and is

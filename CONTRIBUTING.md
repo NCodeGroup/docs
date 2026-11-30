@@ -4,6 +4,8 @@ This repository is public for transparency and doesn't take outside contribution
 
 ## Prerequisites
 
+A GitHub Codespace or a dev container has all of these: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Without one, install:
+
 - Git, and PowerShell 7 (`pwsh`): every command here runs from the repository root in PowerShell 7.
 - Node.js, the version `.node-version` names, with npm 11.10 or later. Install the dependencies with `npm ci --ignore-scripts`; where the machine's npm is older, `npx npm@11 ci --ignore-scripts`.
 - On Windows, `git config --global core.longpaths true`, once: a plan's worktree under `.claude/worktrees/` can pass Windows' 260-character path limit.
@@ -23,6 +25,7 @@ Once in each clone, run `git config core.hooksPath .githooks`. It turns on `.git
 | Format, with Biome's safe fixes | `npm run format` |
 | Check the coverage, after the tests | `./.template/Test-Coverage.ps1` |
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
+| Check the Markdown links | `node .template/check-markdown.mjs @(git ls-files -- '*.md' ':(exclude)vendor/')` |
 
 `npm run build` builds the stand-in library in `fixture/`. `npm run test` builds it under a base path and at the root of a domain, breaks a copy of it in each way a sample or a link can be wrong, and loads the built site in a browser. The browser check needs `npm run browser` once for each version of `playwright-core`, and is skipped without it. CI runs the same commands on every pull request, with the browser check required.
 

@@ -149,11 +149,14 @@ Each input from a library or a caller, and the check it gets before the build us
   NCode Review reviews each pull request and approves a clean one.
 - **Dependencies:** pinned, and moved by reviewed updates
   ([ADR-0008](decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)) that wait three days for
-  a new version ([ADR-0009](decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)). Dependabot proposes the updates.
+  a new version ([ADR-0009](decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)). Dependabot
+  proposes the updates.
 - **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, coordinated disclosure and credit.
 
 ## Security Reviews
 
-[//]: # "Maintainers: record each security review, newest first: its date, who did it, what it covered (the security requirements and the trust boundary above) and what it found. The OpenSSF Best Practices gold level asks for one in the last five years."
+[//]: # "Maintainers: record each security review, newest first: its date, who did it, what it covered (the security
+requirements and the trust boundary above) and what it found. The OpenSSF Best Practices gold level asks for one in
+the last five years."
 
 None recorded yet.

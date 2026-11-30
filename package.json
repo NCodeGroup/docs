@@ -22,10 +22,10 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "astro": "7.4.13",
     "shiki": "4.6.0",
-    "starlight-links-validator": "0.27.0"
+    "starlight-links-validator": "0.27.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

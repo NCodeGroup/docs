@@ -344,7 +344,7 @@ Run from the repository root in PowerShell 7:
 | Format | `npm run format` |
 | Check the coverage | `./.template/Test-Coverage.ps1` |
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
-| Check the Markdown links | `node .template/check-markdown.mjs @(git ls-files -- '*.md' ':(exclude)vendor/')` |
+| Check the Markdown links | `node .template/check-markdown.mjs` |
 
 `npm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `npm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the

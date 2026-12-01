@@ -78,9 +78,10 @@ jobs:
         if: hashFiles('package.json') != ''
         run: ./.template/Test-Coverage.ps1
 
-  # Checks every Markdown file Git tracks: each relative link and heading anchor points to something that exists. The
-  # merge gate requires this job (the template's ADR-0064). It runs on the runner's own Node.js, in any stack, and holds
-  # no permission beyond the workflow's contents: read.
+  # Checks every Markdown file Git tracks outside a vendor/ folder, whose copies keep their source's links: each
+  # relative link and heading anchor points to something that exists. The merge gate requires this job (the template's
+  # ADR-0064). It runs on the runner's own Node.js, in any stack, and holds no permission beyond the workflow's
+  # contents: read.
   markdown:
     name: Markdown checks
     runs-on: ubuntu-latest
@@ -89,7 +90,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # vendor/ holds copies whose relative links point into their source repository and are never edited here
-      # (AGENTS.md), so they're left out until NCodeGroup/project-template#670 has the check skip them itself.
       - name: Check the Markdown links
-        run: git ls-files -z -- '*.md' ':(exclude)vendor/' | xargs -0 node .template/check-markdown.mjs
+        run: node .template/check-markdown.mjs

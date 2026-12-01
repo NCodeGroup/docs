@@ -28,7 +28,7 @@ Run from the repository root in PowerShell 7.
 - A library's site: `npm run site '--' build <library folder>` builds it, `npm run site '--' check <library folder>` loads the site it built in a browser and fails on content wider than its column, and `npm run dev '--' <library folder>` serves it while its pages are edited
 - Vendored files: `npm run check:vendor` checks them; `npm run update:brand '--' <version>` vendors a release of NCodeGroup/brand; the daily `brand-watch` workflow keeps one `brand-update` issue open while brand has a newer release, and `npm run watch:brand '--' --dry-run` shows what it would do
 - Decision index: `./.template/Test-AdrIndex.ps1`
-- Markdown links: `node .template/check-markdown.mjs @(git ls-files -- '*.md' ':(exclude)vendor/')` fails on a relative link or heading anchor in a tracked Markdown file that points nowhere, as CI's `Markdown checks` job does; it leaves out `vendor/`, whose copies keep their source's links
+- Markdown links: `node .template/check-markdown.mjs` fails on a relative link or heading anchor that points nowhere in a Markdown file Git tracks or would add, as CI's `Markdown checks` job does; it leaves out `vendor/`, whose copies keep their source's links
 - File headers: `./.template/Test-FileHeaders.ps1` fails a JavaScript, TypeScript or Astro file or a stylesheet without the `Copyright © NCode Group` and `SPDX-License-Identifier: Apache-2.0` lines in its first 10 lines, as CI does, and `-Fix` adds them: an Astro component carries them as `//` comments right after its frontmatter's opening `---`, and a stylesheet as `/* */` comments; it skips `vendor/`, whose copies keep their source's lines
 
 ## Landing

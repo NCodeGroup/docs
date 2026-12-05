@@ -18,7 +18,7 @@ For an agent working for someone without write access to this repository. First 
 
 ## Commands
 
-Run from the repository root in PowerShell 7.
+Run from the repository root in PowerShell 7.6 or later.
 
 - Install: `npm ci --ignore-scripts`, with npm 11.10 or later; with an older npm, `npx npm@11 ci --ignore-scripts`
 - Build: `npm run build` builds the stand-in library in `fixture/` into `dist/`

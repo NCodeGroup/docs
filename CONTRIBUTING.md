@@ -6,7 +6,7 @@ This repository is public for transparency and doesn't take outside contribution
 
 A GitHub Codespace or a dev container has all of these: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Without one, install:
 
-- Git, and PowerShell 7 (`pwsh`): every command here runs from the repository root in PowerShell 7.
+- Git, and PowerShell 7.6 or later (`pwsh`): every command here runs from the repository root in PowerShell 7.6 or later.
 - Node.js, the version `.node-version` names, with npm 11.10 or later. Install the dependencies with `npm ci --ignore-scripts`; where the machine's npm is older, `npx npm@11 ci --ignore-scripts`.
 - On Windows, `git config --global core.longpaths true`, once: a plan's worktree under `.claude/worktrees/` can pass Windows' 260-character path limit.
 

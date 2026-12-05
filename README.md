@@ -332,7 +332,7 @@ Containers extension, and [.devcontainer/devcontainer.json](.devcontainer/devcon
 the project's tools and packages, so the commands below run as they are. [CONTRIBUTING.md](CONTRIBUTING.md) says what to
 install without it.
 
-Run from the repository root in PowerShell 7:
+Run from the repository root in PowerShell 7.6 or later:
 
 | Task | Command |
 |---|---|

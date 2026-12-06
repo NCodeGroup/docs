@@ -7,6 +7,8 @@ declare module 'virtual:ncode-docs/site' {
     title: string;
     product: string;
     mark: 'ncode' | 'ncode-identity';
+    /** The master page: a library shows its whole navigation, a product one section of it at a time. */
+    kind: 'library' | 'product';
     version?: string;
     repository: { url: string; branch: string };
     social: { label: string; href: string }[];

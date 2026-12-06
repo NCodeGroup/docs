@@ -1,17 +1,17 @@
 {
-  "version": "0.13.0",
+  "version": "0.17.0",
   "files": {
     "tokens/tokens.css": {
       "source": "tokens/tokens.css",
-      "sha256": "32a0c3c43985c16e00bc533ce14363d1edd6e45b9bac0121a79d239bc3037b74"
+      "sha256": "01e3cea3936ed55c0bff7b3ad4cefcba058c763009208b78fa09cadb7c1b99f6"
     },
     "css/fonts.css": {
       "source": "css/fonts.css",
-      "sha256": "2529253cea1d5611fc70ed6ab29716da8ef8add917dbba1804bada2499a634c6"
+      "sha256": "f03a2573245f453e49375c45dd7ce47deb6b668d30b2e1db0efc8de753b52e19"
     },
     "css/starlight.css": {
       "source": "css/starlight.css",
-      "sha256": "ffa6313b70fb16ee854e9e3d18cbc0f05578eab1001007f4e0c61d067754f7c8"
+      "sha256": "489a48c7a78242372650be449ee9c3c1ff4e099f5e1cabf65359736a1c11e66f"
     },
     "fonts/instrument-sans-latin-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-wdth-normal.woff2",
@@ -47,7 +47,11 @@
     },
     "syntax/instrument-screen.json": {
       "source": "syntax/instrument-screen.json",
-      "sha256": "0359f8cbe1912af0802b5d1b502dbc44f4855f57b71eb2a1ce3e29c30362459a"
+      "sha256": "708ce2c2fcb3973da3ba2ff8065c871e5dd0dbf011c82f28af96c3b907d8364c"
+    },
+    "syntax/instrument-code.json": {
+      "source": "syntax/instrument-code.json",
+      "sha256": "926a224b34e93b8b959d34d6d848e17154f3d4e860fda276d82d37d3df9bb7ea"
     },
     "logo/ncode/mark/ncode-mark-blue.svg": {
       "source": "logo/ncode/mark/ncode-mark-blue.svg",
@@ -75,7 +79,7 @@
     },
     "TRADEMARKS.md": {
       "source": "TRADEMARKS.md",
-      "sha256": "9f6d36fbb7aba17abd6667846d0224fb1c4a4729353a3b3748d9b1d1ccedf2c8"
+      "sha256": "14836104fb1860906b3a9325c34c9db02269ef89399f6a98a2fb9004177226c5"
     },
     "vendoring/vendor-brand.mjs": {
       "source": "vendoring/vendor-brand.mjs",

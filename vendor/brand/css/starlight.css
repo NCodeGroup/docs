@@ -1,4 +1,4 @@
-/* NCode Brand 0.13.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
+/* NCode Brand 0.17.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
 /*
  * Instrument for Starlight: Starlight's custom properties, mapped onto NCode's tokens.
  *
@@ -27,7 +27,8 @@
   --sl-color-gray-5: var(--nc-color-border);
   --sl-color-gray-6: var(--nc-color-surface-sunken);
   --sl-color-gray-7: var(--nc-color-surface);
-  --sl-color-black: var(--nc-color-surface-raised);
+  /* Starlight paints its page with the black of its scale: the sheet of a page that is read. */
+  --sl-color-black: var(--nc-color-sheet);
 
   /* The page is the case; the sheet of text on it is the brightest surface. Starlight paints the inverted text on the
      accent (the skip link, the sidebar's current page, a file tree's highlight, the banner), so the pair is the brand
@@ -70,9 +71,9 @@
   --sl-color-red-high: var(--nc-color-danger-text);
 
   /* Two voices: names and reading in Instrument Sans, every value in Martian Mono. Up to lg each of Starlight's steps
-     takes the scale's step of its size; from xl on, the step of its name. The title and a section take the steps of
-     title-long and heading-long at every width, as base.css sets a long-form page; a group takes subheading's, and
-     the two smallest headings stay beside the reading size. One line height, heading-long's, serves every heading. */
+     takes the scale's step of its size; from xl on, the step of its name. The headings take the steps of a page that is
+     read: the title title-long, a section heading-long, a group subheading-long and the smallest heading lead's, on
+     heading-long's line height. Text is the reading step, 17 pixels on a line of 1.75, and code 14. */
   --sl-font: var(--nc-font-sans);
   --sl-font-mono: var(--nc-font-mono);
   --sl-text-2xs: var(--nc-text-xs);
@@ -87,37 +88,48 @@
   --sl-text-5xl: var(--nc-text-5xl);
   --sl-text-6xl: var(--nc-text-6xl);
   --sl-text-body: var(--nc-text-reading);
-  --sl-text-h1: var(--nc-text-3xl);
-  --sl-text-h2: var(--nc-text-2xl);
-  --sl-text-h3: var(--nc-text-xl);
-  --sl-text-h4: var(--nc-text-base);
+  --sl-text-h1: var(--nc-text-title-long);
+  --sl-text-h2: var(--nc-text-heading-long);
+  --sl-text-h3: var(--nc-text-subheading-long);
+  --sl-text-h4: var(--nc-text-lg);
   --sl-text-h5: var(--nc-text-md);
-  --sl-text-code: var(--nc-text-sm);
+  --sl-text-code: var(--nc-text-md);
   --sl-line-height: var(--nc-leading-reading);
-  --sl-line-height-headings: 1.18;
+  --sl-line-height-headings: 1.25;
 
   /* Depth is drawn with hard edges; the one soft shadow is the overlay's. */
   --sl-shadow-sm: var(--nc-elevation-flush);
   --sl-shadow-md: var(--nc-elevation-raised);
   --sl-shadow-lg: var(--nc-elevation-overlay);
 
-  /* The header is part of the case, not a bar; the sidebar is a plate with its gutters. The content panel is as wide
-     as a listing of 100 characters; running text keeps to the measure inside it. */
-  --sl-nav-height: 3.5rem;
-  --sl-nav-pad-x: var(--nc-space-5);
+  /* The site bar is 4rem high; the sidebar is the navigation with its gutters. The content column holds a listing
+     line of 95 characters at 14 pixels inside its padding; running text keeps to the measure inside it. */
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: 1.5rem;
   --sl-nav-pad-y: var(--nc-space-3);
   --sl-nav-gap: var(--nc-space-5);
   --sl-sidebar-width: 17rem;
   --sl-sidebar-pad-x: var(--nc-space-3);
-  --sl-content-width: 52rem;
+  --sl-content-width: 53rem;
   --sl-content-pad-x: var(--nc-bleed);
   --sl-menu-button-size: var(--nc-control-md);
 }
 
-/* From Starlight's own 50rem breakpoint on, the sheet takes more room. */
+/* From Starlight's own 50rem breakpoint on, the content column is padded 2.5rem. */
 @media (min-width: 50rem) {
   :root,
   :root[data-theme='light'] {
-    --sl-content-pad-x: 3rem;
+    --sl-content-pad-x: 2.5rem;
+  }
+}
+
+/* On a phone, text is the body size, code 13 pixels, the title 32 and a section's heading 24. */
+@media (max-width: 40rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-text-body: var(--nc-text-base);
+    --sl-text-code: var(--nc-text-sm);
+    --sl-text-h1: var(--nc-text-3xl);
+    --sl-text-h2: var(--nc-text-2xl);
   }
 }

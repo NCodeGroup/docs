@@ -13,8 +13,8 @@ user-facing summary.
   environment, checks out nothing and hands the build's artifact to GitHub Pages.
 - **R3.** A site is built with the toolchain commit the library pinned and exactly the packages that commit's lockfile
   names: the toolchain is checked out at `toolchain-ref` when the caller sets it and otherwise at `job.workflow_sha`,
-  with no fallback to a branch, `pnpm install --frozen-lockfile --prod --ignore-scripts` installs the packages, and no job restores or
-  saves a cache.
+  with no fallback to a branch, `pnpm install --frozen-lockfile --prod --ignore-scripts` installs the packages, and no
+  job restores or saves a cache.
 - **R4.** The build reads a library's sample files and the files its pages include only from inside its repository: the
   content path is a relative path without `..`, each sample file is checked by its real path with every symbolic link
   on it followed, no sample is read from `bin`, `obj`, `node_modules`, `TestResults` or `.git`, and an included file is
@@ -107,9 +107,9 @@ Each input from a library or a caller, and the check it gets before the build us
 - CWE-117, improper output neutralization for logs: `readLastUpdated` in `src/library.mjs` writes only the first line
   of git's message, with `%` escaped, as a workflow command.
 - CWE-250, execution with unnecessary privileges: R1 and R2.
-- CWE-494, download of code without an integrity check: R3, since `pnpm install --frozen-lockfile` checks each package against `pnpm-lock.yaml`'s
-  hash, and a brand release's files are written only from an archive whose build provenance `gh attestation verify`
-  proves, and checked against their SHA-256 afterwards.
+- CWE-494, download of code without an integrity check: R3, since `pnpm install --frozen-lockfile` checks each package
+  against `pnpm-lock.yaml`'s hash, and a brand release's files are written only from an archive whose build provenance
+  `gh attestation verify` proves, and checked against their SHA-256 afterwards.
 - CWE-829, inclusion of functionality from an untrusted control sphere: R3, R6, and actions pinned by full commit SHA.
 - CWE-1395, dependency on a vulnerable third-party component: Dependabot's updates and alerts.
 
@@ -132,9 +132,9 @@ Each input from a library or a caller, and the check it gets before the build us
   browser that loads it, ask no other origin for anything (R6); `test/vendor.test.mjs` runs the vendored brand files'
   check, and fails when the theme reads a custom property no vendored stylesheet defines, or a step of the brand's
   colour ramps or type scale.
-  `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `pnpm-workspace.yaml` for R1 to R3: each job's permissions, the
-  checkouts that keep no credentials, the deploy job that runs only from the default branch and checks out and runs
-  nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the actions
+  `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `pnpm-workspace.yaml` for R1 to R3: each job's
+  permissions, the checkouts that keep no credentials, the deploy job that runs only from the default branch and checks
+  out and runs nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the actions
   pinned by commit, the install without scripts or a cache, and pnpm's three-day minimum release age.
 - **Static analysis:** with `.github/workflows/codeql.yml`, which runs CodeQL on every pull request, a fork's too, or
   else CodeQL's default setup configured and analyzing at least one language, the repository ruleset blocks a pull

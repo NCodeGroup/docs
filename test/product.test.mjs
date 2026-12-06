@@ -3,15 +3,37 @@
 
 // The product master page: the rule that each section holds a page, the product fixture's built pages
 // (its sections in the site bar and the section being read in the navigation), the failing builds of a
-// product's sections, and a library built the same whether it says kind library or leaves kind out.
+// product's sections, the product fixture in a browser (its layout at every width, its site bar and navigation at 1440,
+// 800 and 390 px), and a library built the same whether it says kind library or leaves kind out.
+//
+// The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser" downloads it.
+// Where it is not installed the browser checks are skipped and say so; DOCS_REQUIRE_BROWSER=1 makes that a failure,
+// as CI sets it.
 import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
+import { chromium } from 'playwright-core';
+import { checkLayout, sitePages } from '../src/layout/check.mjs';
+import { resolveLibrary } from '../src/library.mjs';
 import { checkSections } from '../src/product.mjs';
-import { build, copyOfFixture, failingBuild, pages, productFixture } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, pages, productFixture, serve } from './helpers.mjs';
 
 const configName = 'docs/site/site.config.json';
+
+let executable;
+let missing;
+try {
+  const server = await chromium.launchServer();
+  executable = server.process().spawnfile;
+  await server.close();
+} catch (error) {
+  if (process.env.DOCS_REQUIRE_BROWSER)
+    throw new Error(
+      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "pnpm run browser" first.\n${error.message}`,
+    );
+  missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
+}
 
 describe("a product's sections", () => {
   it('passes when every section holds a page, by slug, nested group or folder', () => {
@@ -127,6 +149,153 @@ describe('the product fixture', () => {
         entriesOfSection[label],
         file,
       );
+    }
+  });
+});
+
+describe('the product fixture in a browser', { skip: executable ? false : missing }, () => {
+  let out;
+  let site;
+  let browser;
+
+  before(async () => {
+    const result = build('product-browser', { library: productFixture });
+    assert.equal(result.code, 0, result.output);
+    out = result.out;
+    site = await serve(out, base);
+    browser = await chromium.launch();
+  });
+
+  after(async () => {
+    await browser?.close();
+    await site?.close();
+  });
+
+  /** A page of the built site at a window size. */
+  async function open(path, width, height) {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    await page.goto(`${site.origin}${base}${path}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    return page;
+  }
+
+  it('passes the layout check on every page at every width', async () => {
+    const found = sitePages(resolveLibrary({ DOCS_LIBRARY: productFixture }), out);
+    // A site with no pages would pass vacuously.
+    assert.equal(found.length, 6);
+    assert.deepEqual(await checkLayout({ out, base, pages: found, browser: executable }), []);
+  });
+
+  it('shows the sections in the site bar at 1440 px, the current one marked, and only its entries in the navigation', async () => {
+    const page = await open('server/upgrade/', 1440, 900);
+    try {
+      const links = page.locator('header nav.ncode-sections a');
+      assert.equal(await links.count(), 3);
+      for (let index = 0; index < 3; index += 1) assert.ok(await links.nth(index).isVisible());
+      const found = await page.evaluate(() => {
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.color = 'var(--nc-color-primary-text)';
+        const accent = getComputedStyle(probe).color;
+        probe.remove();
+        return [...document.querySelectorAll('header nav.ncode-sections a')].map((link) => {
+          const style = getComputedStyle(link);
+          return {
+            text: link.textContent.trim(),
+            current: link.getAttribute('aria-current'),
+            weight: style.fontWeight,
+            edge: style.borderBottomWidth,
+            edgeColour: style.borderBottomColor,
+            accent,
+          };
+        });
+      });
+      const current = found.filter((link) => link.current === 'true');
+      assert.deepEqual(
+        current.map((link) => link.text),
+        ['Server'],
+      );
+      assert.notEqual(current[0].accent, 'rgba(0, 0, 0, 0)', 'the brand defines no primary text colour');
+      assert.deepEqual(
+        { weight: current[0].weight, edge: current[0].edge, edgeColour: current[0].edgeColour },
+        { weight: '600', edge: '2px', edgeColour: current[0].accent },
+      );
+      assert.deepEqual(
+        found.filter((link) => link.current !== 'true').map((link) => link.weight),
+        ['400', '400'],
+      );
+      assert.equal(await page.locator('.ncode-sections--menu').isVisible(), false);
+      assert.equal((await page.locator('.sidebar-content .ncode-section__name').textContent()).trim(), 'Server');
+      const entries = await page
+        .locator('.sidebar-content a')
+        .evaluateAll((all) => all.filter((link) => link.offsetParent).map((link) => link.textContent.trim()));
+      assert.deepEqual(entries, ['Configure the server', 'Upgrade the server']);
+      assert.ok(await page.locator('.sidebar-content summary', { hasText: 'Operate' }).isVisible());
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  it('keeps the sections in the bar beside the search at 800 px', async () => {
+    const page = await open('server/upgrade/', 800, 900);
+    try {
+      const boxes = [];
+      const links = page.locator('header nav.ncode-sections a');
+      for (let index = 0; index < 3; index += 1) {
+        assert.ok(await links.nth(index).isVisible());
+        boxes.push(await links.nth(index).boundingBox());
+      }
+      const search = await page.locator('site-search button[data-open-modal]').boundingBox();
+      const last = boxes[2];
+      assert.ok(
+        last.x + last.width <= search.x,
+        `the sections reach ${last.x + last.width} px, the search starts at ${search.x} px`,
+      );
+      const [scroll, client] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      assert.ok(scroll <= client, `the page scrolls sideways: ${scroll} px in ${client} px`);
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  it('lists the sections above the entries in the menu at 390 px', async () => {
+    const page = await open('clients/web/', 390, 844);
+    try {
+      assert.equal(await page.locator('header nav.ncode-sections').isVisible(), false);
+      await page.locator('.sl-menu-button').click();
+      const menu = page.locator('.ncode-sections--menu');
+      await menu.waitFor({ state: 'visible' });
+      const links = menu.locator('a');
+      assert.equal(await links.count(), 3);
+      const marked = await links.evaluateAll((all) =>
+        all.filter((link) => link.getAttribute('aria-current') === 'true').map((link) => link.textContent.trim()),
+      );
+      assert.deepEqual(marked, ['Clients']);
+      const name = page.locator('.ncode-section__name');
+      assert.equal((await name.textContent()).trim(), 'Clients');
+      const above = await menu.boundingBox();
+      const below = await name.boundingBox();
+      assert.ok(
+        above.y + above.height <= below.y,
+        `the menu ends at ${above.y + above.height} px, the name starts at ${below.y} px`,
+      );
+    } finally {
+      await page.context().close();
+    }
+    for (const file of Object.keys(sectionOfPage)) {
+      const phone = await open(file.replace(/index\.html$/, ''), 390, 844);
+      try {
+        const [scroll, client] = await phone.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ]);
+        assert.ok(scroll <= client, `${file} scrolls sideways on a phone: ${scroll} px in ${client} px`);
+      } finally {
+        await phone.context().close();
+      }
     }
   });
 });

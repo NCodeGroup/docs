@@ -476,3 +476,113 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
     font-size: var(--sl-text-base);
   }
 }
+
+/* ================================================================== 5. The sheet, the head and the text */
+
+/* The page is one sheet: it holds the text and, at its end, the index (TwoColumnContent.astro puts them
+   inside div.ncode-sheet). Below 50rem it is the page's whole width with no edge; the page itself is the
+   sheet's colour, so nothing frames it. */
+main {
+  --sl-main-pad: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ncode-sheet { background: var(--nc-color-sheet); }
+@media (min-width: 50rem) {
+  /* No overflow rule here: anything but visible would stop the index from sticking under the site bar. */
+  .ncode-sheet {
+    margin-block: var(--nc-space-6);
+    border: var(--nc-border-hair) solid var(--nc-color-border);
+    border-radius: var(--nc-radius-module);
+  }
+  /* The gutter stands on each side of the navigation and the sheet together; the sheet starts one space
+     after the navigation. */
+  .main-frame { padding-inline: var(--ncode-gutter); }
+  [data-has-sidebar] .main-frame {
+    padding-inline-start: calc(var(--ncode-gutter) + var(--sl-sidebar-width) + var(--nc-space-6));
+  }
+}
+/* The text starts at the sheet's left edge; it is not centred in the column. */
+.ncode-sheet .main-pane { --sl-content-margin-inline: 0; }
+@media (min-width: 72rem) {
+  :root[data-has-toc] .ncode-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--ncode-index-width) + var(--sl-content-pad-x));
+    align-items: start;
+  }
+  :root[data-has-toc] .ncode-sheet .main-pane { grid-column: 1; grid-row: 1; min-width: 0; }
+  :root[data-has-toc] .ncode-sheet .right-sidebar-container { grid-column: 2; grid-row: 1; align-self: stretch; }
+}
+
+/* The head: the title and its description as the lead, set apart from the text by a hairline's room. */
+.content-panel { padding-block: 0; }
+@media (min-width: 50rem) {
+  .content-panel:first-child { padding-top: var(--sl-content-pad-x); }
+  .content-panel:last-child { padding-bottom: var(--sl-content-pad-x); }
+}
+.content-panel:has(> .sl-container > h1#_top) { padding-bottom: var(--nc-space-7); }
+.content-panel + .content-panel {
+  padding-top: var(--nc-space-7);
+  border-top: var(--nc-border-hair) solid var(--nc-color-border);
+}
+h1#_top { color: var(--nc-color-text); font-size: var(--sl-text-h1); }
+.ncode-lead {
+  max-width: var(--nc-measure);
+  margin-top: var(--nc-space-5);
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-lead);
+  font-stretch: var(--nc-type-lead-stretch);
+  letter-spacing: var(--nc-type-lead-tracking);
+  text-wrap: pretty;
+}
+
+/* Running text keeps the brand's reading measure; listings, tables, tabs and cards may use the whole sheet. */
+.sl-markdown-content > :where(p, ul, ol, dl, blockquote, .starlight-aside, .sl-heading-wrapper, h1, h2, h3, h4, h5, h6, details):not(:where(.not-content *)) {
+  max-width: var(--nc-measure);
+}
+/* Space before a line: the gap between parts, and more before a heading than after it. */
+.sl-markdown-content > * + *:not(:where(.not-content *)) { margin-top: var(--nc-space-6); }
+.sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: var(--nc-space-9); }
+.sl-markdown-content > .sl-heading-wrapper.level-h2 + * { margin-top: var(--nc-space-5); }
+.sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: var(--nc-space-8); }
+.sl-markdown-content > .sl-heading-wrapper.level-h3 + * { margin-top: var(--nc-space-4); }
+.sl-markdown-content li + li { margin-top: var(--nc-space-3); }
+
+/* A page that is a procedure numbers its sections in the margin (frontmatter: numbered: true). */
+main:has(h1[data-numbered]) .sl-markdown-content { counter-reset: ncode-step; }
+main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2 { counter-increment: ncode-step; }
+main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2::before {
+  content: counter(ncode-step, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--nc-space-3);
+  color: var(--nc-color-text-muted);
+  font: var(--nc-type-value);
+  font-size: var(--sl-text-2xs);
+  font-stretch: var(--nc-type-value-stretch);
+  letter-spacing: var(--nc-type-value-tracking);
+  line-height: 1;
+}
+@media (min-width: 50rem) {
+  main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2 { position: relative; }
+  main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2::before {
+    position: absolute;
+    inset-inline-end: 100%;
+    top: 0.85em;
+    margin: 0 1.125rem 0 0;
+  }
+}
+
+/* A file a page includes is captioned with its link to GitHub, under the listing. */
+.sl-markdown-content .ncode-source {
+  margin-top: var(--nc-space-2);
+  color: var(--nc-color-text-muted);
+  font: var(--nc-type-value);
+  font-size: var(--sl-text-2xs);
+  font-stretch: var(--nc-type-value-stretch);
+  letter-spacing: var(--nc-type-value-tracking);
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content .ncode-source a { color: inherit; }
+.sl-markdown-content .ncode-source a:hover { color: var(--nc-color-primary-text); }

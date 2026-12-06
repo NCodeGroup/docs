@@ -5,7 +5,7 @@ name: Documentation site (reusable)
 # (README.md, "The caller workflow"); the library holds its pages and no npm manifest or lockfile.
 #
 # Two jobs, so the job that runs the site's packages and the library's pages never holds a publishing permission:
-#   - build checks out the calling repository and this repository, installs exactly what package-lock.json locks,
+#   - build checks out the calling repository and this repository, installs exactly what pnpm-lock.yaml locks,
 #     builds the site, uploads it, and checks its layout in the runner's Google Chrome. Its token only reads: the
 #     two repositories, and the Pages settings that name the site's URL. A pull request, from a fork too, runs this
 #     job and nothing else;
@@ -90,11 +90,15 @@ jobs:
           ref: ${{ inputs.toolchain-ref || job.workflow_sha }}
           path: toolchain
           persist-credentials: false
-      # The Node.js the toolchain's .node-version names, with the npm it ships; no package cache, as the header says.
+      # The Node.js the toolchain's .node-version names; no package cache, as the header says.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: toolchain/.node-version
           package-manager-cache: false
+      # pnpm at the version the toolchain's package.json names in packageManager, with no store cache (ADR-1022).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: toolchain/package.json
       # The site's URL as GitHub Pages serves it, so a custom domain set later needs no change in the library or here.
       # Only a deploying run reads it: a pull request builds with site.url of the library's site.config.json, and so
       # needs neither the Pages API nor Pages to be enabled.
@@ -102,11 +106,11 @@ jobs:
         id: pages
         if: inputs.deploy && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # Fails when package.json and the lockfile disagree, installs nothing the lockfile doesn't name, and runs no
-      # package's install script. --omit=dev leaves out the packages only the toolchain's own tests use.
+      # Fails when package.json and pnpm-lock.yaml disagree, installs nothing the lockfile doesn't name, and runs no
+      # script, a package's or the toolchain's. --prod leaves out the packages only the toolchain's own tests use.
       - name: Install the locked packages
         working-directory: toolchain
-        run: npm ci --ignore-scripts --omit=dev
+        run: pnpm install --frozen-lockfile --prod --ignore-scripts
       # Values reach the script through the environment, never through text pasted into the command.
       - name: Build
         working-directory: toolchain

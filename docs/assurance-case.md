@@ -134,8 +134,8 @@ Each input from a library or a caller, and the check it gets before the build us
   colour ramps or type scale.
   `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `pnpm-workspace.yaml` for R1 to R3: each job's
   permissions, the checkouts that keep no credentials, the deploy job that runs only from the default branch and checks
-  out and runs nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the actions
-  pinned by commit, the install without scripts or a cache, and pnpm's three-day minimum release age.
+  out and runs nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the
+  actions pinned by commit, the install without scripts or a cache, and pnpm's three-day minimum release age.
 - **Static analysis:** with `.github/workflows/codeql.yml`, which runs CodeQL on every pull request, a fork's too, or
   else CodeQL's default setup configured and analyzing at least one language, the repository ruleset blocks a pull
   request that adds a CodeQL alert at warning level or above, or a security alert of any severity

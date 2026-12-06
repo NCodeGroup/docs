@@ -36,8 +36,8 @@ product by two overrides and a stylesheet that only a product loads.**
 
 - *`kind` in the configuration* (chosen). The author states the master page.
 - *Inferring the master page from the sidebar's shape.* An author cannot see which one they get.
-- *One override with a library branch, always registered.* A library's module graph and stylesheet change, so its
-  pages are no longer byte for byte the same.
+- *One override with a library branch, always registered.* A library's module graph and stylesheet would differ from
+  Starlight's own, so its pages would not be byte for byte the same with `kind: library` as without it.
 - *A sidebar-topics plugin.* [ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md) builds with
   Starlight core only.
 

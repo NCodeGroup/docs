@@ -1,14 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The built site in a real browser, served under its base path the way GitHub Pages serves it: a
-// page loads, the search finds a page, a missing URL gets the site's own 404 page, and the browser
-// asks no other origin for anything. In a phone's window no page scrolls sideways and a Markdown
-// table is a stack of labelled rows, from 40rem up a wide one fits the content column and breaks the
-// code in its cells only between words, even beside a column of prose, and a code listing that
-// scrolls marks its edge and keeps its focus ring in view. In a wide window the
-// navigation and the sheet, which holds the page and its index, stand together in the middle at the
-// measures the design gives, a hero with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
+// The built site in a real browser, served under its base path the way GitHub Pages serves it: a page loads, the search
+// finds a page, a missing URL gets the site's own 404 page, and the browser asks no other origin for anything. In a
+// phone's window no page scrolls sideways and a Markdown table is a stack of labelled rows, from 40rem up a wide one
+// fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
+// code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
+// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, a hero with
+// no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
@@ -430,7 +429,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
 
   it("gives a page's content column the widths CONTRACT.md states", async () => {
     const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
-    // The table of section 7, each row as [window, rem, px], the narrowest column beside the panel as [rem, px], the
+    // The table of section 7, each row as [window, rem, px], the narrowest column beside the index as [rem, px], the
     // widest as [rem, px], which is the column beside the index in a wide window, where the frame sets it, and the
     // window, to the nearest 10 px, that the widest column is reached in.
     const rows = [...contract.matchAll(/^\| (\d+) px \| about (\d+)rem \((\d+) px\)/gm)].map((row) =>
@@ -439,9 +438,11 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const numbers = (pattern) => pattern.exec(contract)?.slice(1).map(Number);
     const stated = {
       rows,
-      widest: numbers(/The column is never wider than about (\d+)rem \((\d+) px\)/),
-      narrowest: numbers(/narrowest beside the panel in a window of 72rem, about (\d+)rem \((\d+) px\)/),
-      reached: numbers(/A page with an index reaches it in a window about\s+(\d+) px wide/),
+      widest: numbers(/The\s+column\s+is\s+never\s+wider\s+than\s+about\s+(\d+)rem\s+\((\d+)\s+px\)/),
+      narrowest: numbers(
+        /narrowest\s+beside\s+the\s+index\s+in\s+a\s+window\s+of\s+72rem,\s+about\s+(\d+)rem\s+\((\d+)\s+px\)/,
+      ),
+      reached: numbers(/A\s+page\s+with\s+an\s+index\s+reaches\s+it\s+in\s+a\s+window\s+about\s+(\d+)\s+px\s+wide/),
     };
 
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });

@@ -377,13 +377,13 @@ when this table differs:
 
 The column is never wider than about 51rem (814 px) beside the index: the frame, no wider than 90rem, holds the
 navigation, the sheet and its index, and leaves the page that much of the 53rem (848 px) the brand gives a listing. A
-page with no index, `tableOfContents: false`, has a wider column, up to those 53rem. A page with an index reaches it in a window about
-1490 px wide; in a wider one the navigation and the sheet stay together in the middle of the window, and
-the rest is margin on both sides. The column is narrowest beside the panel in a window of 72rem, about 30rem (478 px).
-Design a component for a column of about 30rem that still reads at 20rem. On a landing page that keeps the sidebar,
-the hero and a `CardGrid` take the width of the page, up to about 68rem; every other part of it keeps to the column.
-Lay out data with more than three or four columns, or with long identifiers, as a card per entry with its fields
-labelled, not as a wide table. Never give an element a `min-width` wider than the column.
+page with no index, `tableOfContents: false`, has a wider column, up to those 53rem. A page with an index reaches it in
+a window about 1490 px wide; in a wider one the navigation and the sheet stay together in the middle of the window, and
+the rest is margin on both sides. The column is narrowest beside the index in a window of 72rem, about 30rem (478 px).
+Design a component for a column of about 30rem that still reads at 20rem. On a landing page that keeps the sidebar, the
+hero and a `CardGrid` take the width of the page, up to about 68rem; every other part of it keeps to the column. Lay out
+data with more than three or four columns, or with long identifiers, as a card per entry with its fields labelled, not
+as a wide table. Never give an element a `min-width` wider than the column.
 
 NCode.Buffers lays out its data this way, and its components at release v5.3.2 are examples to copy:
 

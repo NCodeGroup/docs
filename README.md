@@ -289,21 +289,21 @@ the page it is on.
 With both repositories cloned side by side, from this repository's folder:
 
 ```shell
-npm ci --ignore-scripts
-npm run dev '--' ../Buffers
+pnpm install --frozen-lockfile
+pnpm run dev ../Buffers
 ```
 
 That serves the library's site at `http://localhost:4321/<base path>/` and follows edits to its pages, its sample
-files and the files its pages include. `npm run preview '--' ../Buffers` builds the site as CI does and serves the
+files and the files its pages include. `pnpm run preview ../Buffers` builds the site as CI does and serves the
 result, with the search working. Both take `--content <path>` for a content folder other than `docs/site`, and
 `--port <number>`. Nothing is written to the library.
 
-`npm run site '--' build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
+`pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
 `--out` folder.
 
-`npm run site '--' check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does.
-It uses the browser `npm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`
+`pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does.
+It uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`
 names, such as Microsoft Edge.
 
 From the library's own folder, in its main checkout or in a plan's worktree under `.claude/worktrees/`, run the
@@ -318,12 +318,11 @@ node build/site.mjs check --out ../site-out
 It builds the checkout it is in. It finds the toolchain in a folder named `docs` beside the library's main checkout,
 because `git rev-parse --path-format=absolute --git-common-dir` names the main checkout's `.git` folder from the main
 checkout and from every worktree; `--toolchain <folder>` or `DOCS_TOOLCHAIN` names another. Every other option goes to
-`scripts/site.mjs` as it is, and a relative path in one starts from the current folder. It runs `node`, never npm, so
-it needs no separator.
+`scripts/site.mjs` as it is, and a relative path in one starts from the current folder. It runs `node`, never a package
+manager.
 
-The separator is written `'--'`, quoted, so that PowerShell passes it to npm: PowerShell drops a bare `--` before npm's
-`npm.ps1` shim runs, and npm then reads the options after it, such as `--out`, as its own. A POSIX shell such as bash
-reads `'--'` as `--`, so each command runs as written in both.
+pnpm passes every argument after the script's name to the script, such as `--out`, so a command writes no `--`
+separator, and each command runs as written in PowerShell and in a POSIX shell such as bash.
 
 ## Development
 
@@ -336,38 +335,37 @@ Run from the repository root in PowerShell 7.6 or later:
 
 | Task | Command |
 |---|---|
-| Install | `npm ci --ignore-scripts` |
-| Build | `npm run build` |
-| Install the test browser | `npm run browser` |
-| Test | `npm run test` |
-| Lint | `npm run lint` |
-| Format | `npm run format` |
+| Install | `pnpm install --frozen-lockfile` |
+| Build | `pnpm run build` |
+| Install the test browser | `pnpm run browser` |
+| Test | `pnpm run test` |
+| Lint | `pnpm run lint` |
+| Format | `pnpm run format` |
 | Check the coverage | `./.template/Test-Coverage.ps1` |
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
 | Check the Markdown links | `node .template/check-markdown.mjs` |
 
-`npm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `npm run test` builds the fixture
+`pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `pnpm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the
 vendored brand files against their lock, and loads the built site in a browser.
 
-`npm run lint` checks the code with Biome, as CI does before it builds, and `npm run format` applies Biome's
+`pnpm run lint` checks the code with Biome, as CI does before it builds, and `pnpm run format` applies Biome's
 formatting and safe fixes; `biome.json` holds the rules.
 
-`npm run test` also writes the coverage of the toolchain's code to `lcov.info`, and `./.template/Test-Coverage.ps1`
+`pnpm run test` also writes the coverage of the toolchain's code to `lcov.info`, and `./.template/Test-Coverage.ps1`
 fails below 90% of its statements or 80% of its branches. CI runs it after the tests, and a release waits for it.
 
 `./.template/Test-FileHeaders.ps1` checks that each JavaScript, TypeScript and Astro file and each stylesheet starts
 with the copyright line and the `SPDX-License-Identifier: Apache-2.0` line, as CI does, and `-Fix` adds them;
 [CONTRIBUTING.md](CONTRIBUTING.md) says where the lines go in an Astro component and a stylesheet.
 
-The browser is the headless Chromium that the locked `playwright-core` drives. `npm run browser` downloads it, once
-for each version of `playwright-core`; on Linux, `npm run browser '--' --with-deps` also installs the system libraries
+The browser is the headless Chromium that the locked `playwright-core` drives. `pnpm run browser` downloads it, once
+for each version of `playwright-core`; on Linux, `pnpm run browser --with-deps` also installs the system libraries
 it needs. Where the browser is not installed the browser check is skipped and says so. `DOCS_REQUIRE_BROWSER=1` makes
 that a failure, and CI sets it.
 
-Node.js is the version `.node-version` names, with npm 11.10 or later: `.npmrc` sets `engine-strict`, so an older npm
-stops at `npm ci` instead of ignoring the release-age rule. Where the machine's npm is older, run the install
-through a newer one: `npx npm@11 ci --ignore-scripts`. `npm run` works with any npm.
+Node.js is the version `.node-version` names, and pnpm the version `package.json`'s `packageManager` field names:
+install pnpm once with `npm install --global pnpm`, and it runs that version here.
 
 ### What is in this repository
 
@@ -390,7 +388,7 @@ through a newer one: `npx npm@11 ci --ignore-scripts`. `npm run` works with any 
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
 | `schema/site.config.schema.json` | The site configuration's schema |
-| `fixture/` | A stand-in library: what `npm run build` builds and the tests check |
+| `fixture/` | A stand-in library: what `pnpm run build` builds and the tests check |
 | `fixture/build/site.mjs` | The launcher a library copies into its `build/` folder |
 | `test/` | The tests, for Node's own test runner |
 | `biome.json` | Biome's formatter and linter rules |
@@ -402,7 +400,7 @@ The look is NCode's design system, Instrument, from [NCodeGroup/brand](https://g
 `vendor/brand/` holds the files `vendor/brand/brand.lock.json` names from one of its releases, in the release's own
 folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens, the code
 blocks' syntax theme, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are
-never edited here: `npm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock
+never edited here: `pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock
 pins. `src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the
 brand's public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its
 colour roles and its measures, and the Starlight properties `css/starlight.css` sets. Neither states a colour of its own
@@ -415,28 +413,28 @@ than the three, as the brand's own documentation scene does, and gives a hero wi
 
 ### Updating and releasing
 
-- **Packages.** Exact versions in `package.json`, and each at least three days old when it is taken: `.npmrc` sets
-  `min-release-age=3`, and Dependabot's cooldown says the same. `npm install <package>@<version>` for a version
-  younger than that stops at once, also with `--force`, with `npm error code ETARGET` and
-  `No matching version found for <package>@<version> with a date before <date>`, where `<date>` is three days ago.
-  The version exists, whatever the error's next line says: npm takes it once it is three days old, so wait until
-  then, or take the newest version npm offers. `shiki` and `@astrojs/markdown-satteri` are pinned to the versions
-  Astro and Starlight resolve, so they move together with them in one pull request.
-- **The brand.** `npm run update:brand '--' <version>` vendors another release of NCodeGroup/brand. Dependabot can't see
+- **Packages.** Exact versions in `package.json`, and each at least three days old when it is taken:
+  `pnpm-workspace.yaml` sets `minimumReleaseAge` to 4320 minutes, and Dependabot's cooldown says the same.
+  `pnpm add <package>@<version>` for a version younger than that fails, though the version exists: pnpm takes it once
+  it is three days old, so wait until then, or take the newest version pnpm offers. A dependency's install script runs
+  only where `allowBuilds` in `pnpm-workspace.yaml` allows it, and an install fails on a script no entry reviews.
+  `shiki` and `@astrojs/markdown-satteri` are pinned to the versions Astro and Starlight resolve, so they move
+  together with them in one pull request.
+- **The brand.** `pnpm run update:brand <version>` vendors another release of NCodeGroup/brand. Dependabot can't see
   vendored files, so the brand-watch workflow, `.github/workflows/brand-watch.yml`, checks NCodeGroup/brand every day:
   while the lock pins an older release than the newest, it keeps one open issue labeled `brand-update` and
   `dependencies`, "Update the brand to <version>", with the release's links and these steps, and closes it once the
-  lock pins the newest release. `npm run watch:brand '--' --dry-run` shows what it would do for NCodeGroup/docs; a later
+  lock pins the newest release. `pnpm run watch:brand --dry-run` shows what it would do for NCodeGroup/docs; a later
   `--repo=<owner/name>` names another repository. The update needs the GitHub CLI, signed in, and writes the files only
   once `gh attestation verify` proves the release's archive was built by brand's publish workflow for its tag. A brand
   release is taken when it is published, without the packages' three-day wait
   ([ADR-1008](docs/decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)).
   The update also writes the release's own `vendoring/vendor-brand.mjs`, the script it runs
   ([ADR-1009](docs/decisions/1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md)). Then
-  `npm run build`, `npm run test` and `node scripts/screenshots.mjs`: a release that renames or removes a token the
+  `pnpm run build`, `pnpm run test` and `node scripts/screenshots.mjs`: a release that renames or removes a token the
   theme reads fails the tests.
-- **Checking an update.** `npm ci --ignore-scripts`, `npm run build`, `npm run browser` and `npm run test`, then the
-  screenshots: Starlight is 0.x and a minor release may change the markup the theme styles.
+- **Checking an update.** `pnpm install --frozen-lockfile`, `pnpm run build`, `pnpm run browser` and `pnpm run test`,
+  then the screenshots: Starlight is 0.x and a minor release may change the markup the theme styles.
 - **Releasing.** A release is a version tag on the default branch, with a GitHub release:
   `.github/workflows/tag-release.yml` makes both when a pull request whose description has a `Release: <version>` line
   merges. Libraries pin the tag's commit SHA in their caller workflow, with the version in a comment, and Dependabot

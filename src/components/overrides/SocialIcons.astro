@@ -2,9 +2,9 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The header's tools: the version on a readout, and each of the library's links as a key with its
-// name on it. An override because Starlight's own links are icons from a closed set, which has no
-// NuGet mark, and because it has no place for a version.
+// The header's tools: the version on a readout, and each of the library's links as a ghost key, a
+// word and an arrow with no edge until pointed at. An override because Starlight's own links are
+// icons from a closed set, which has no NuGet mark, and because it has no place for a version.
 import { site } from 'virtual:ncode-docs/site';
 ---
 
@@ -14,7 +14,7 @@ import { site } from 'virtual:ncode-docs/site';
   </span>
 )}
 {site.social.map(({ label, href }) => (
-  <a class="ncode-key" href={href} rel="me">
+  <a class="ncode-key ncode-key--ghost" href={href} rel="me">
     {label}
     <svg class="ncode-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" /></svg>
   </a>

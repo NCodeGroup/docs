@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Guards the C# 14 extension-block grammar patch against a Shiki update: the patched grammar scopes
-// an extension block as a declaration, one version of Shiki is locked, and a built page shows it; a changed
-// line takes the brand's success or danger colours.
+// an extension block as a declaration, one version of Shiki is locked, and a built page colours it in the brand's code
+// roles; a changed line takes the brand's success or danger colours.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -64,13 +64,15 @@ test('a built page colours the members of an extension block and its changed lin
   const result = build('highlighting');
   assert.equal(result.code, 0, result.output);
   const html = readFileSync(join(result.out, 'guides/extension-members/index.html'), 'utf8');
-  // "extension" and the "public" inside the block are keywords: lit, as "static class" is outside it.
-  assert.match(html, /<span style="--0:var\(--nc-color-screen-lit\)">extension<\/span>/);
+  // "extension" and the "public" inside the block are keywords, as "static class" is outside it, and a called member is a name.
+  assert.match(html, /<span style="--0:var\(--nc-color-code-keyword\)">extension<\/span>/);
   assert.match(
     html,
-    /<span style="--0:var\(--nc-color-screen-lit\)">public<\/span><span[^>]*> <\/span><span style="--0:var\(--nc-color-screen-lit\)">void<\/span>/,
+    /<span style="--0:var\(--nc-color-code-keyword\)">public<\/span><span[^>]*> <\/span><span style="--0:var\(--nc-color-code-keyword\)">void<\/span>/,
   );
-  assert.match(html, /<span style="--0:var\(--nc-color-on-screen\)">CopyTo<\/span>/);
+  assert.match(html, /<span style="--0:var\(--nc-color-code-name\)">CopyTo<\/span>/);
+  // The listing is drawn in the page's own theme, not on a screen.
+  assert.doesNotMatch(html, /--nc-color-(on-)?screen/);
   // ec.config.mjs gives an inserted line the success colours and a deleted line the danger colours.
   assert.match(html, /class="ec-line[^"]*\bins\b/);
   const css = readdirSync(join(result.out, '_astro'))

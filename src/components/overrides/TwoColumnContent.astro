@@ -1,0 +1,18 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The sheet holds the page and, at its end, the page's index, inside one edge. An override because
+// Starlight fixes the index to the window's edge, outside the page; `src/styles/theme.css`
+// section 5 lays it out. Starlight's class names stay, so its index and the tests find them.
+const { toc } = Astro.locals.starlightRoute;
+---
+
+<div class="ncode-sheet">
+  {toc && (
+    <aside class="right-sidebar-container print:hidden">
+      <div class="right-sidebar"><slot name="right-sidebar" /></div>
+    </aside>
+  )}
+  <div class="main-pane"><slot /></div>
+</div>

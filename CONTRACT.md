@@ -329,7 +329,7 @@ library that needs one asks for it in this repository. `@astrojs/starlight/compo
 | Component | Use |
 | --- | --- |
 | `<Status state="success">Yes</Status>` | A lamp and a word. `state`: `on` (default), `off`, `success`, `warning`, `danger` |
-| `<Readout>32 bytes</Readout>` | One value on a small screen |
+| `<Readout>32 bytes</Readout>` | One value in the mono face, on the listing's surface |
 | `<Braces>32 bytes</Braces>` | A value between the braces of the NCode mark |
 | `<Pitfalls>` … `</Pitfalls>` | A guide's pitfalls: a Markdown list inside it, one titled entry per pitfall (below) |
 
@@ -363,24 +363,27 @@ text styles stay off it. It ships no client-side script that loads from another 
 and `.css` file under `_components/` before it starts, and stops on a `--nc-` token the brand does not define or on a
 step of a ramp or scale, naming the file and the token.
 
-A page's content column is as wide as the window leaves it, beside the sidebar and, from 72rem (1152 px), the "On this
-page" panel, which is 15rem wide. Measured on the fixture in headless Chromium, 2026-11-24, at the widths the layout
-check loads; `pnpm run test` measures them again and fails when this table differs:
+A page's content column is as wide as the window leaves it, in the sheet beside the navigation and, from 72rem (1152
+px), beside the page's "On this page" index, which stands inside the sheet, 13rem wide. Measured on the fixture in
+headless Chromium, 2026-12-06, at the widths the layout check loads; `pnpm run test` measures them again and fails
+when this table differs:
 
 | Window | Content column |
 | --- | --- |
-| 1440 px | about 51rem (818 px), beside the "On this page" panel |
-| 1280 px | about 41rem (658 px), beside the panel |
-| 1024 px | about 40rem (642 px); the panel is a menu in the header |
-| 390 px | about 21rem (332 px) |
+| 1440 px | about 48rem (766 px), beside the index |
+| 1280 px | about 38rem (606 px), beside the index |
+| 1024 px | about 37rem (598 px); the index is a menu under the site bar |
+| 390 px | about 22rem (350 px) |
 
-The column is never wider than 52rem (832 px), the width the brand gives a listing. A page reaches it in a window about
-1450 px wide; in a wider one the sidebar, the page and the panel stay together in the middle of the window, and the
-rest is margin on both sides. The column is narrowest beside the panel in a window of 72rem, about 33rem (530 px).
-Design a component for a column of about 36rem that still reads at 20rem. On a landing page that keeps the sidebar,
-the hero and a `CardGrid` take the width of the page, up to about 70rem; every other part of it keeps to the column.
-Lay out data with more than three or four columns, or with long identifiers, as a card per entry with its fields
-labelled, not as a wide table. Never give an element a `min-width` wider than the column.
+The column is never wider than about 51rem (814 px) beside the index: the frame, no wider than 90rem, holds the
+navigation, the sheet and its index, and leaves the page that much of the 53rem (848 px) the brand gives a listing. A
+page with no index, `tableOfContents: false`, has a wider column, up to those 53rem. A page with an index reaches it in
+a window about 1490 px wide; in a wider one the navigation and the sheet stay together in the middle of the window, and
+the rest is margin on both sides. The column is narrowest beside the index in a window of 72rem, about 30rem (478 px).
+Design a component for a column of about 30rem that still reads at 20rem. On a landing page that keeps the sidebar, the
+hero and a `CardGrid` take the width of the page, up to about 68rem; every other part of it keeps to the column. Lay out
+data with more than three or four columns, or with long identifiers, as a card per entry with its fields labelled, not
+as a wide table. Never give an element a `min-width` wider than the column.
 
 NCode.Buffers lays out its data this way, and its components at release v5.3.2 are examples to copy:
 
@@ -426,7 +429,10 @@ inline-level, or when there is none and it comes first in an `li`, `div` or `sec
 
 [NCodeGroup/Buffers#114](https://github.com/NCodeGroup/Buffers/pull/114) and
 [NCodeGroup/Buffers#118](https://github.com/NCodeGroup/Buffers/pull/118) read 31 pages and found what makes a page
-loud. A page reads calmly when it keeps to these:
+loud. The toolchain draws every page in the brand's calm style by itself: text at 17 px on a 42rem measure, headings
+at normal width, a navigation of words on a hairline, one sheet that holds the page and its index, flat keys, quiet
+listings whose head names the file or the language, and sentence case everywhere but the index's name. What stays with
+an author is what a page says and how it is organised, and a page reads calmly when it keeps to these:
 
 - No page-kind plate: no label such as "GUIDE · reach a goal" above a title. The sidebar group says what kind of page
   it is.

@@ -13,7 +13,7 @@ user-facing summary.
   environment, checks out nothing and hands the build's artifact to GitHub Pages.
 - **R3.** A site is built with the toolchain commit the library pinned and exactly the packages that commit's lockfile
   names: the toolchain is checked out at `toolchain-ref` when the caller sets it and otherwise at `job.workflow_sha`,
-  with no fallback to a branch, `npm ci --ignore-scripts --omit=dev` installs the packages, and no job restores or
+  with no fallback to a branch, `pnpm install --frozen-lockfile --prod --ignore-scripts` installs the packages, and no job restores or
   saves a cache.
 - **R4.** The build reads a library's sample files and the files its pages include only from inside its repository: the
   content path is a relative path without `..`, each sample file is checked by its real path with every symbolic link
@@ -51,15 +51,15 @@ it, and a vulnerability in a dependency itself ([SECURITY.md](../SECURITY.md)).
 | The layout check runs a library's built pages in the runner's Google Chrome, without its sandbox | Yes | R1: the pages run in the build job, which already runs the library's pages and components through Astro, with a token that only reads and no secret; the browser loads them from a server on 127.0.0.1, with a profile folder it deletes afterwards ([ADR-1013](decisions/1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md)) |
 | A pull request's build is published | Yes | R2: `deploy` runs only on the default branch, and the `github-pages` environment deploys only from that branch |
 | A run leaves files in a cache that a publishing run restores | Yes | R3: `cache-mode: none`, and `package-manager-cache: false` for `setup-node` |
-| A site is built with a toolchain or packages nobody pinned | Yes | R3: a run that knows no toolchain commit stops at its first step, and `npm ci` fails when `package.json` and the lockfile disagree |
-| A new or compromised package release runs code when it is installed | Yes | R3: `--ignore-scripts`; `.npmrc`'s `min-release-age=3` and Dependabot's cooldown; every update is a reviewed pull request |
+| A site is built with a toolchain or packages nobody pinned | Yes | R3: a run that knows no toolchain commit stops at its first step, and `pnpm install --frozen-lockfile` fails when `package.json` and `pnpm-lock.yaml` disagree |
+| A new or compromised package release runs code when it is installed | Yes | R3: `--ignore-scripts` in `site.yml`, and elsewhere no build script `allowBuilds` in `pnpm-workspace.yaml` doesn't allow; its three-day `minimumReleaseAge` and Dependabot's cooldown; every update is a reviewed pull request |
 | An action a workflow uses changes under its tag | Yes | Every action is pinned by full commit SHA, which Dependabot moves |
 | A workflow input injects a command into a step | Yes | `.github/workflows/site.yml` passes its inputs to the script through `env`, never into a command's text |
 | A content path with `..`, a samples glob, a symbolic link on a sample file's path, or a `file=` path makes the build read a file outside the library | Yes | R4: `resolveLibrary` in `src/library.mjs`, and `resolveIncludedFile` in `src/includes/files.mjs` |
 | A wrong sample or a broken link is published | Yes | R5 |
 | A published site loads code or fonts from another origin, which can change after the build | Yes | R6: the fonts are vendored in `vendor/brand/fonts/`, and the tests check every built page and every request a browser makes |
-| A vendored brand file is edited here and drifts from its release | Yes | `npm run check:vendor`, which the tests run, compares each file with the SHA-256 `vendor/brand/brand.lock.json` pins |
-| A brand release's files are swapped, at its tag or on the way, before they are vendored | Yes | `npm run update:brand` writes nothing unless `gh attestation verify` proves that NCodeGroup/brand's `publish.yml` built the release's archive for its tag on a GitHub-hosted runner, and the archive holds exactly the files its manifest lists, at their SHA-256 ([ADR-1008](decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)) |
+| A vendored brand file is edited here and drifts from its release | Yes | `pnpm run check:vendor`, which the tests run, compares each file with the SHA-256 `vendor/brand/brand.lock.json` pins |
+| A brand release's files are swapped, at its tag or on the way, before they are vendored | Yes | `pnpm run update:brand` writes nothing unless `gh attestation verify` proves that NCodeGroup/brand's `publish.yml` built the release's archive for its tag on a GitHub-hosted runner, and the archive holds exactly the files its manifest lists, at their SHA-256 ([ADR-1008](decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)) |
 | The brand watch's token, which can write issues, runs code a pull request changed | Yes | `.github/workflows/brand-watch.yml` runs only on its schedule and when a maintainer starts it, from the default branch; its job may write issues and nothing else, and its checkout keeps no credentials |
 | A library's own page writes harmful HTML or script into its site | No | The page is the library's code, reviewed in the library (Security Requirements) |
 
@@ -107,7 +107,7 @@ Each input from a library or a caller, and the check it gets before the build us
 - CWE-117, improper output neutralization for logs: `readLastUpdated` in `src/library.mjs` writes only the first line
   of git's message, with `%` escaped, as a workflow command.
 - CWE-250, execution with unnecessary privileges: R1 and R2.
-- CWE-494, download of code without an integrity check: R3, since `npm ci` checks each package against the lockfile's
+- CWE-494, download of code without an integrity check: R3, since `pnpm install --frozen-lockfile` checks each package against `pnpm-lock.yaml`'s
   hash, and a brand release's files are written only from an archive whose build provenance `gh attestation verify`
   proves, and checked against their SHA-256 afterwards.
 - CWE-829, inclusion of functionality from an untrusted control sphere: R3, R6, and actions pinned by full commit SHA.
@@ -116,8 +116,8 @@ Each input from a library or a caller, and the check it gets before the build us
 ## Evidence
 
 - **Gate:** CI runs the file-header check (`./.template/Test-FileHeaders.ps1`), Biome's format and lint check
-  (`npm run lint`), the tests and the coverage check below on every pull request (`.github/workflows/ci.yml`).
-- **Tests and coverage:** `npm run test` builds the fixture library and broken copies of it, and CI fails when the
+  (`pnpm run lint`), the tests and the coverage check below on every pull request (`.github/workflows/ci.yml`).
+- **Tests and coverage:** `pnpm run test` builds the fixture library and broken copies of it, and CI fails when the
   tests cover less than 90% of the statements or 80% of the branches of the toolchain's code;
   `.github/workflows/tag-release.yml` runs CI again on each release's commit before it tags it
   ([ADR-0026](decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md)).
@@ -132,10 +132,10 @@ Each input from a library or a caller, and the check it gets before the build us
   browser that loads it, ask no other origin for anything (R6); `test/vendor.test.mjs` runs the vendored brand files'
   check, and fails when the theme reads a custom property no vendored stylesheet defines, or a step of the brand's
   colour ramps or type scale.
-  `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `.npmrc` for R1 to R3: each job's permissions, the
+  `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `pnpm-workspace.yaml` for R1 to R3: each job's permissions, the
   checkouts that keep no credentials, the deploy job that runs only from the default branch and checks out and runs
   nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the actions
-  pinned by commit, the install without scripts or a cache, and npm's three-day minimum release age.
+  pinned by commit, the install without scripts or a cache, and pnpm's three-day minimum release age.
 - **Static analysis:** with `.github/workflows/codeql.yml`, which runs CodeQL on every pull request, a fork's too, or
   else CodeQL's default setup configured and analyzing at least one language, the repository ruleset blocks a pull
   request that adds a CodeQL alert at warning level or above, or a security alert of any severity

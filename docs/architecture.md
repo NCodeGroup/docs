@@ -8,14 +8,14 @@ requirements.
 A library's `.github/workflows/docs.yml` calls `.github/workflows/site.yml` at a pinned commit of this repository. Its
 build job checks out the library and the toolchain, installs the locked packages and runs `scripts/site.mjs`, which
 copies the library's content folder into a folder of the run's own and runs Astro there. A maintainer runs the same
-script beside a clone of a library, with `npm run dev` or `npm run site`, and from a library's checkout or any worktree
+script beside a clone of a library, with `pnpm run dev` or `pnpm run site`, and from a library's checkout or any worktree
 of it with the launcher `build/site.mjs`.
 
 ```mermaid
 flowchart LR
   caller["Library's docs.yml"] --> build["build job of site.yml"]
-  build --> install["npm ci --ignore-scripts --omit=dev"] --> script["scripts/site.mjs"]
-  local["npm run dev or npm run site"] --> script
+  build --> install["pnpm install --frozen-lockfile --prod --ignore-scripts"] --> script["scripts/site.mjs"]
+  local["pnpm run dev or pnpm run site"] --> script
   launcher["node build/site.mjs in a library"] --> script
   script --> astro["Astro and Starlight, with the toolchain's plugins"]
   astro --> artifact["github-pages artifact"]
@@ -37,9 +37,9 @@ flowchart LR
 | Route middleware (`src/route-data.ts`) | Adds the base path to frontmatter links, and sets each page's edit link and "last updated" date from the library's repository |
 | Code blocks (`ec.config.mjs`, `src/highlighting/`) | Expressive Code's syntax theme, the brand's `syntax/instrument-screen.json`, a frame styled from the brand's public tokens, with an inserted or deleted line in its success or danger colours, and Shiki's C# grammar with two rules for C# 14 extension blocks ([ADR-1004](decisions/1004-the-csharp-grammar-is-patched-at-build-time-for-extension-blocks.md)) |
 | Theme (`src/styles/theme.css`, `src/tables/`, `src/components/`, `vendor/brand/`) | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release of NCodeGroup/brand ([ADR-1008](decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)), the stylesheet that restyles Starlight's markup in the brand's type roles, with running text in the `reading` role on the brand's measure, and stacks a table on a phone, the Markdown plugin that labels each table cell with its column's name for that ([ADR-1007](decisions/1007-a-markdown-table-stacks-on-a-phone-with-its-cells-labelled-when-the-site-is-built.md)), the shared components and three Starlight overrides |
-| Brand vendoring (`vendor/brand/vendoring/vendor-brand.mjs`, `vendor/brand/brand.lock.json`) | `npm run update:brand` writes the files the lock names, the script itself among them, from a release whose archive `gh attestation verify` proves; `npm run check:vendor` fails, with no network, when a vendored file differs from the SHA-256 the lock pins |
+| Brand vendoring (`vendor/brand/vendoring/vendor-brand.mjs`, `vendor/brand/brand.lock.json`) | `pnpm run update:brand` writes the files the lock names, the script itself among them, from a release whose archive `gh attestation verify` proves; `pnpm run check:vendor` fails, with no network, when a vendored file differs from the SHA-256 the lock pins |
 | Brand watch (`.github/workflows/brand-watch.yml`, `scripts/brand-watch.mjs`) | Every day, compares the release the lock pins with NCodeGroup/brand's newest release, keeps one open `brand-update` issue while the lock is behind, and closes it once the lock pins the newest release |
-| Fixture and tests (`fixture/`, `test/`, `scripts/screenshots.mjs`) | A stand-in library that `npm run build` builds, the `node:test` suites that build it and broken copies of it, and screenshots to check a theme change |
+| Fixture and tests (`fixture/`, `test/`, `scripts/screenshots.mjs`) | A stand-in library that `pnpm run build` builds, the `node:test` suites that build it and broken copies of it, and screenshots to check a theme change |
 
 ## Design Rules
 

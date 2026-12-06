@@ -154,7 +154,7 @@ describe('the site configuration', () => {
   });
 
   it('names the command that builds a library when none is given', () => {
-    assert.throws(() => resolveLibrary({}), { message: /npm run site '--' build <folder>/ });
+    assert.throws(() => resolveLibrary({}), { message: /pnpm run site build <folder>/ });
   });
 
   it('is read from the content folder the caller names', () => {

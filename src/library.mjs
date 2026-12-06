@@ -39,7 +39,7 @@ export const runMount = (run) => join(run, ...mountPath.split('/'));
 export function runFolder(environment = process.env) {
   if (!environment.DOCS_RUN) {
     throw new Error(
-      'No run folder: scripts/site.mjs makes one for each command and names it in DOCS_RUN. Build the site with "npm run site \'--\' build <folder>".',
+      'No run folder: scripts/site.mjs makes one for each command and names it in DOCS_RUN. Build the site with "pnpm run site build <folder>".',
     );
   }
   return resolve(environment.DOCS_RUN);
@@ -82,7 +82,7 @@ const isNeverRead = (inLibrary) => inLibrary.split('/').some((segment) => NEVER_
 export function resolveLibrary(environment = process.env) {
   if (!environment.DOCS_LIBRARY) {
     throw new Error(
-      "No library to build: set DOCS_LIBRARY to the library's repository folder, or run \"npm run site '--' build <folder>\".",
+      'No library to build: set DOCS_LIBRARY to the library\'s repository folder, or run "pnpm run site build <folder>".',
     );
   }
   const root = resolve(environment.DOCS_LIBRARY);

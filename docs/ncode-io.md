@@ -112,9 +112,9 @@ subdomain, so no other GitHub account can serve a site under it. (Organization s
 API has no read of an organization's verified Pages domains, so 2026-11-29 shows only that the
 `_github-pages-challenge-NCodeGroup` record that keeps the verification is still published.
 
-Each site's repository sets its own custom domain under **Settings > Pages** and has **Enforce HTTPS** on. Of the
-organization's 35 repositories, these five have a Pages site, each built by GitHub Actions, with an approved
-certificate (`gh api repos/NCodeGroup/<repo>/pages`, 2026-11-29). NCodeGroup/Registration and NCodeGroup/Jose, the
+Each site's repository sets its own custom domain under **Settings > Pages** and has **Enforce HTTPS** on. The first
+five rows are the Pages sites the organization's 35 repositories had on 2026-11-29, each built by GitHub Actions, with
+an approved certificate (`gh api repos/NCodeGroup/<repo>/pages`). NCodeGroup/Registration and NCodeGroup/Jose, the
 last two rows, were created after that read and have one too, read the same way on 2026-12-05:
 
 | Repository | Custom domain | Enforce HTTPS | Certificate expires |

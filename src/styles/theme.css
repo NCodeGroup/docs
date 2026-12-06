@@ -905,3 +905,199 @@ footer .meta a:hover { color: var(--nc-color-text); }
   /* Three claims stand in one row. */
   [data-has-hero] .card-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ================================================================== 7. The index */
+
+@media (min-width: 72rem) {
+  /* The index sticks under the site bar while the page scrolls, inside the sheet's edge. */
+  .right-sidebar {
+    position: sticky;
+    top: calc(var(--sl-nav-height) + var(--nc-space-6));
+    max-height: calc(100vh - var(--sl-nav-height) - 2 * var(--nc-space-6));
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: var(--sl-content-pad-x) var(--sl-content-pad-x) var(--sl-content-pad-x) 0;
+    border-inline-start: 0;
+  }
+  .right-sidebar-panel { padding: 0; }
+  .right-sidebar-panel .sl-container { width: auto; max-width: var(--ncode-index-width); }
+}
+starlight-toc h2 {
+  margin-bottom: var(--nc-space-4);
+  color: var(--nc-color-text-muted);
+  font: var(--nc-type-label);
+  font-stretch: var(--nc-type-label-stretch);
+  letter-spacing: var(--nc-type-label-tracking);
+  text-transform: var(--nc-type-label-case);
+}
+starlight-toc ul { border-inline-start: var(--nc-border-hair) solid var(--nc-color-border); }
+starlight-toc ul ul { padding-inline-start: var(--nc-space-4); border-inline-start: 0; }
+starlight-toc a {
+  display: block;
+  margin-inline-start: calc(var(--nc-border-hair) * -1);
+  padding: var(--nc-space-2) 0 var(--nc-space-2) var(--nc-space-5);
+  border-inline-start: var(--nc-border-hair) solid transparent;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-index);
+  font-stretch: var(--nc-type-index-stretch);
+  letter-spacing: var(--nc-type-index-tracking);
+}
+starlight-toc a:hover { color: var(--nc-color-text); }
+/* Starlight marks a section only once it is within 53 px of its band's top, so at the top of a page the
+   first entry stands as current. */
+starlight-toc a[aria-current='true'],
+starlight-toc:not(:has(a[aria-current='true'])) li:first-child > a {
+  border-inline-start-color: var(--nc-color-primary-text);
+  color: var(--nc-color-primary-text);
+}
+
+mobile-starlight-toc nav { border-top: 0; border-bottom: var(--nc-border-hair) solid var(--nc-color-border); background: var(--nc-color-page); }
+mobile-starlight-toc summary { border-bottom: 0; }
+mobile-starlight-toc .toggle {
+  border: var(--nc-border-hair) solid transparent;
+  border-radius: var(--nc-radius-control);
+  background: transparent;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-nav);
+  font-stretch: var(--nc-type-nav-stretch);
+  letter-spacing: var(--nc-type-nav-tracking);
+}
+mobile-starlight-toc .dropdown {
+  border: var(--nc-border-hair) solid var(--nc-color-border);
+  border-radius: var(--nc-radius-panel);
+  background: var(--nc-color-surface-raised);
+  box-shadow: var(--nc-elevation-overlay);
+}
+
+/* ================================================================== 8. Listings */
+
+.expressive-code .frame {
+  --ncode-listing-head: var(--nc-control-lg);
+  border-radius: var(--nc-radius-panel);
+}
+.expressive-code pre { font-stretch: var(--nc-type-code-stretch); box-shadow: none; }
+
+/* An editor frame always has a head, the same height as a key, with the file's name in it. */
+.expressive-code .frame:not(.is-terminal) .header {
+  display: flex;
+  align-items: center;
+  min-height: var(--ncode-listing-head);
+  padding: 0 var(--nc-space-6);
+  border-bottom: var(--nc-border-hair) solid var(--nc-color-code-border) !important;
+  background: var(--nc-color-code-surface);
+}
+.expressive-code .frame:not(.is-terminal) .header::before { content: none; }
+.expressive-code .frame:not(.is-terminal) pre {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.expressive-code .frame .title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nc-space-3);
+  padding: 0;
+  border: 0;
+  color: var(--nc-color-code-name);
+  font-size: var(--sl-text-xs);
+  font-stretch: var(--nc-type-code-stretch);
+}
+.expressive-code .frame.has-title:not(.is-terminal) .title::before {
+  content: '';
+  position: static;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 0;
+  background: currentColor;
+  mask: url('./icons/file.svg') center / contain no-repeat;
+}
+.expressive-code .frame:not(.is-terminal) .title::after { content: none; }
+
+/* A terminal has no window dots, and no head at all unless it has a title. */
+.expressive-code .frame.is-terminal .header::before { content: none; }
+.expressive-code .frame.is-terminal:not(.has-title) .header { display: none; }
+.expressive-code .frame.is-terminal.has-title .header {
+  min-height: var(--ncode-listing-head);
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 var(--nc-space-6);
+}
+.expressive-code .frame.is-terminal:not(.has-title) pre { border-radius: var(--nc-radius-panel); }
+
+/* A listing wider than its column lights the edge it has more code past. The two covers scroll with the
+   code and hide each lit edge once that end of the code is in view, so no script measures anything. */
+.expressive-code .frame pre {
+  background:
+    linear-gradient(to right, var(--nc-color-code-surface) 1.5rem, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--nc-color-code-surface) 1.5rem, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--nc-color-code-keyword) 2px, color-mix(in srgb, var(--nc-color-code-keyword) 40%, transparent) 2px, transparent) left / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--nc-color-code-keyword) 2px, color-mix(in srgb, var(--nc-color-code-keyword) 40%, transparent) 2px, transparent) right / 1rem 100% no-repeat scroll,
+    var(--nc-color-code-surface);
+}
+/* A listing that scrolls takes the focus itself; its ring is drawn just inside its edge, where the head
+   cannot cover it. */
+.expressive-code pre:focus-visible {
+  outline-color: var(--nc-color-focus);
+  outline-offset: calc(var(--nc-focus-width) * -1);
+}
+/* A one-line command shows its prompt; it is not part of what the copy key copies. */
+.expressive-code .frame.is-terminal code:has(> .ec-line:only-child) .code::before {
+  content: '$ ';
+  color: var(--nc-color-code-keyword);
+  user-select: none;
+}
+.expressive-code .frame.is-terminal:not(.has-title) pre { padding-inline-end: calc(var(--nc-control-sm) + var(--nc-space-5)); }
+
+/* The language, in lowercase, in the head: at its start when the listing has no file name, before the copy
+   key when it has one. */
+.expressive-code .frame pre[data-language]::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--nc-space-6);
+  height: var(--ncode-listing-head);
+  display: flex;
+  align-items: center;
+  color: var(--nc-color-text-muted);
+  font-family: var(--nc-font-mono);
+  font-size: var(--sl-text-2xs);
+  font-stretch: var(--nc-type-code-stretch);
+  pointer-events: none;
+  /* Above the head, which Expressive Code stacks over the code. */
+  z-index: 2;
+  content: attr(data-language);
+}
+.expressive-code .frame.has-title pre[data-language]::before {
+  inset-inline-start: auto;
+  inset-inline-end: calc(var(--nc-control-sm) + var(--nc-space-5));
+}
+.expressive-code .frame pre:is([data-language='cs'], [data-language='csharp'])::before { content: 'csharp'; }
+.expressive-code .frame pre:is([data-language='sh'], [data-language='bash'], [data-language='shell'], [data-language='zsh'])::before { content: 'shell'; }
+.expressive-code .frame pre:is([data-language='ps'], [data-language='ps1'], [data-language='powershell'], [data-language='pwsh'])::before { content: 'powershell'; }
+.expressive-code .frame pre:is([data-language='plaintext'], [data-language='text'], [data-language='txt'])::before { content: none; }
+.expressive-code .frame.is-terminal:not(.has-title) pre[data-language]::before { content: none; }
+
+/* The copy key sits in the head and is always there, as a key is. */
+.expressive-code .copy {
+  inset-block-start: calc((var(--ncode-listing-head) - var(--nc-control-sm)) / 2);
+  inset-inline-end: var(--nc-space-3);
+}
+.expressive-code .copy button {
+  width: var(--nc-control-sm);
+  height: var(--nc-control-sm);
+  border-radius: var(--nc-radius-control);
+  background: none;
+  opacity: 1;
+}
+.expressive-code .frame:hover .copy button:not(:hover) { opacity: 1; }
+.expressive-code .copy button::after { margin: 0.375rem; }
+/* A marked line has a bar at its start. */
+.expressive-code .ec-line.highlight.mark { box-shadow: inset 3px 0 0 var(--nc-color-code-keyword); }
+
+/* ================================================================== 9. Print and motion */
+
+@media print {
+  .ncode-sheet { border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}

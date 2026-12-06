@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
 /*
- * The rules for Starlight's own markup, in the brand's calm style (brand's ADR-1019).
+ * The rules for Starlight's own markup, in the brand's calm style (NCodeGroup/brand ADR-1019).
  *
  * The brand's files in vendor/brand/ hold every value and are never edited here: tokens/tokens.css the
  * tokens, css/fonts.css the typefaces, and css/starlight.css Starlight's own custom properties, mapped onto
@@ -97,7 +97,7 @@ pre {
 }
 
 /* A value in a sentence: the mono face on the brand's code tint, with no edge, so a paragraph that names many stays
-   text (brand's ADR-1016). */
+   text (NCodeGroup/brand ADR-1016). */
 .sl-markdown-content code:not(:where(.not-content *, pre *)) {
   padding: 0.14em 0.38em;
   border-radius: var(--nc-radius-plate);
@@ -439,6 +439,8 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 .sidebar-content details details > ul { margin-inline-start: var(--nc-space-5); }
 
 /* An entry is a word on the hairline; the brand's colour on the line and the word tells the current one. */
+/* Off the brand's scale: the 0.375rem padding is 6 px, between --nc-space-2 and --nc-space-3, as the brand's own
+   .navgroup__link draws it. */
 .sidebar-content a {
   display: block;
   min-height: var(--nc-control-sm);
@@ -590,6 +592,7 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 /* ================================================================== 6. Content parts */
 
 /* ---- Callouts: a tinted band with a bar of the state's colour; caution wears hazard tape. */
+/* Off the brand's scale: the line-height of 1.55 is a leading the brand keeps private; its own callout text uses it. */
 .starlight-aside {
   position: relative;
   padding: var(--nc-space-5) var(--nc-space-6);
@@ -600,6 +603,7 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   font-size: var(--sl-text-sm);
   line-height: 1.55;
 }
+/* Off the brand's scale: the 3px bar is the brand's own marked-row bar, between --nc-border-bold and a space step. */
 .starlight-aside::before {
   content: '';
   position: absolute;
@@ -612,6 +616,7 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 .starlight-aside--tip { --alert-mark: var(--nc-color-success-mark); --alert-text: var(--nc-color-success-text); --alert-bg: var(--nc-color-success-subtle); }
 .starlight-aside--caution { --alert-mark: var(--nc-color-warning-mark); --alert-text: var(--nc-color-warning-text); --alert-bg: var(--nc-color-warning-subtle); }
 .starlight-aside--danger { --alert-mark: var(--nc-color-danger-mark); --alert-text: var(--nc-color-danger-text); --alert-bg: var(--nc-color-danger-subtle); }
+/* Off the brand's scale: 0.375rem is two hazard stripes wide, so no public role gives it. */
 .starlight-aside--caution::before {
   width: 0.375rem;
   background: repeating-linear-gradient(-45deg, var(--nc-color-hazard) 0 4px, var(--nc-color-on-hazard) 4px 8px);
@@ -629,6 +634,7 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 .starlight-aside__content a { color: var(--nc-color-primary-text); }
 
 /* ---- Tables: no frame, a hairline under each row and a stronger one under the column names. */
+/* Off the brand's scale: the line-height of 1.45 is a leading the brand keeps private, so no public role gives it. */
 .sl-markdown-content table:not(:where(.not-content *)) {
   display: block;
   width: 100%;
@@ -768,6 +774,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
   letter-spacing: var(--nc-type-minor-tracking);
 }
 .card .icon { border: 0; border-radius: 0; background: none; padding: 0; color: var(--nc-color-text-muted); order: 2; margin-inline-start: auto; }
+/* Off the brand's scale: the line-height of 1.55 is a leading the brand keeps private, so no public role gives it. */
 .card .body { color: var(--nc-color-text-secondary); font-size: var(--sl-text-sm); line-height: 1.55; }
 .sl-link-card {
   padding: var(--nc-space-5) var(--nc-space-6);
@@ -789,6 +796,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
   font-stretch: var(--nc-type-minor-stretch);
   letter-spacing: var(--nc-type-minor-tracking);
 }
+/* Off the brand's scale: the line-height of 1.45 is a leading the brand keeps private, so no public role gives it. */
 .sl-link-card .description { color: var(--nc-color-text-secondary); font-size: var(--sl-text-xs); line-height: 1.45; }
 .sl-link-card .icon { color: var(--nc-color-text-muted); }
 @media (min-width: 50rem) {
@@ -831,6 +839,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
   gap: var(--nc-space-5);
 }
 .pagination-links:not(:has(a)) { display: none; }
+/* Off the brand's scale: 3.5rem holds two lines of the foot's link, above --nc-control-lg, the brand's own site bar height. */
 .pagination-links a {
   min-height: 3.5rem;
   padding: var(--nc-space-4) var(--nc-space-5);
@@ -861,7 +870,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
   font-size: var(--sl-text-sm);
   font-stretch: var(--nc-type-minor-stretch);
   letter-spacing: var(--nc-type-minor-tracking);
-  line-height: 1.25;
+  line-height: var(--sl-line-height-headings);
 }
 .pagination-links svg { color: var(--nc-color-text); width: 1rem; height: 1rem; }
 
@@ -889,6 +898,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
 .hero { padding-block: var(--nc-space-6) var(--nc-space-5); gap: var(--nc-space-7); }
 .hero > .stack { text-align: start; align-items: flex-start; gap: var(--nc-space-6); }
 .hero .copy { align-items: flex-start; gap: var(--nc-space-5); }
+/* Off the brand's scale: 56rem is wider than --nc-measure and --sl-content-width, the headline's line on the landing page. */
 .hero .copy > * { max-width: 56rem; }
 .hero h1 {
   color: var(--nc-color-text);
@@ -897,6 +907,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
   font-stretch: var(--nc-type-headline-stretch);
   letter-spacing: var(--nc-type-headline-tracking);
 }
+/* Off the brand's scale: the line-height of 1.5 is named only by the private --nc-leading-normal, so no public role gives it. */
 .hero .copy > .tagline { max-width: var(--nc-measure); color: var(--nc-color-text-secondary); font-size: var(--sl-text-lg); line-height: 1.5; text-wrap: pretty; }
 .hero .actions { justify-content: flex-start; gap: var(--nc-space-4); }
 [data-has-hero] .sl-markdown-content > .expressive-code:first-child { max-width: 25rem; }
@@ -1089,8 +1100,10 @@ mobile-starlight-toc .dropdown {
   opacity: 1;
 }
 .expressive-code .frame:hover .copy button:not(:hover) { opacity: 1; }
+/* Off the brand's scale: 0.375rem is 6 px, between --nc-space-2 and --nc-space-3, so no public role gives it. */
 .expressive-code .copy button::after { margin: 0.375rem; }
 /* A marked line has a bar at its start. */
+/* Off the brand's scale: the 3px bar is the brand's own marked-line bar, between --nc-border-bold and a space step. */
 .expressive-code .ec-line.highlight.mark { box-shadow: inset 3px 0 0 var(--nc-color-code-keyword); }
 
 /* ================================================================== 9. Print and motion */

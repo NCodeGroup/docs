@@ -349,6 +349,74 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     assert.ok(Math.abs(wide.edge) <= 1, `the sheet ends ${wide.edge} px from the gutter the navigation starts at`);
   });
 
+  it("draws the index's first entry in the current colour at the top of a page", async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
+      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await tab.evaluate(() => document.fonts.ready);
+      await tab.evaluate(() => window.scrollTo(0, 0));
+      const found = await tab.evaluate(() => {
+        const colour = (selector) => getComputedStyle(document.querySelector(selector)).color;
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.color = 'var(--nc-color-primary-text)';
+        const current = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          first: colour('starlight-toc li:first-child > a'),
+          second: colour('starlight-toc li:nth-child(2) > a'),
+          current,
+        };
+      });
+      await tab.close();
+      assert.equal(found.first, found.current, `the first entry in the ${colorScheme} scheme`);
+      assert.notEqual(found.second, found.current, `the second entry in the ${colorScheme} scheme`);
+    }
+  });
+
+  it("keeps each listing's head and copy key off its lines of code at 1440 and 390 px", async () => {
+    const failures = [];
+    let checked = 0;
+    for (const width of [1440, 390]) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      for (const path of ['guides/derive-a-key/', 'quick-start/']) {
+        await tab.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
+        await tab.evaluate(() => document.fonts.ready);
+        const found = await tab.evaluate(
+          ({ path, width }) => {
+            const out = [];
+            const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            const frames = [...document.querySelectorAll('.expressive-code .frame')];
+            frames.forEach((frame, index) => {
+              const name = `${path} at ${width} px, frame ${index}`;
+              const button = frame.querySelector('.copy button')?.getBoundingClientRect();
+              for (const code of frame.querySelectorAll('.ec-line .code')) {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const text = range.getBoundingClientRect();
+                if (button && text.width > 0 && meets(button, text))
+                  out.push(`${name}: the copy key meets a line of code`);
+              }
+              const head = frame.querySelector('figcaption.header');
+              const line = frame.querySelector('.ec-line');
+              if (head && line && getComputedStyle(head).display !== 'none') {
+                const bottom = head.getBoundingClientRect().bottom;
+                const top = line.getBoundingClientRect().top;
+                if (bottom > top) out.push(`${name}: the head ends at ${bottom}, past the first line at ${top}`);
+              }
+            });
+            return { frames: frames.length, out };
+          },
+          { path, width },
+        );
+        checked += found.frames;
+        failures.push(...found.out);
+      }
+      await tab.close();
+    }
+    assert.ok(checked > 0, 'a listing was checked');
+    assert.deepEqual(failures, []);
+  });
+
   it("gives a page's content column the widths CONTRACT.md states", async () => {
     const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
     // The table of section 7, each row as [window, rem, px], the widest column and the narrowest beside the panel as

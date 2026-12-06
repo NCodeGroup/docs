@@ -3,8 +3,9 @@
 `ncode.io` is configured by hand: in the Porkbun and Cloudflare dashboards and in the NCodeGroup organization's
 settings on GitHub. No API token or infrastructure code manages it, so this page is its record. Each fact names its
 source and the date it was read. Every fact a public source shows, DNS through Google Public DNS, the registry's RDAP
-record and GitHub's API, was read again on 2026-11-29; a fact only a dashboard shows keeps the date it was read there,
-2026-11-18 or 2026-11-19, as [#55](https://github.com/NCodeGroup/docs/issues/55) recorded it. The README's
+record and GitHub's API, was read again on 2026-11-29, except the `registration` and `jose` records and their sites'
+custom domains, read on 2026-12-05; a fact only a dashboard shows keeps the date it was read there, 2026-11-18 or
+2026-11-19, as [#55](https://github.com/NCodeGroup/docs/issues/55) recorded it. The README's
 [One-time setup](../README.md#one-time-setup) section says what a library does to add a site under the domain.
 
 ## Purpose
@@ -35,7 +36,8 @@ The zone is on Cloudflare's Free plan. It was created with manual record entry; 
 **DNS only** (the grey cloud), never proxied, and its TTL is Auto, which Cloudflare serves as 300 seconds. (Cloudflare
 dashboard, 2026-11-18.)
 
-The zone's records, as Google Public DNS served them on 2026-11-29, each answer with `"AD": true`:
+The zone's records, as Google Public DNS served them on 2026-11-29, and the `registration` and `jose` records on
+2026-12-05, each answer with `"AD": true`:
 
 | Name | Type | Value | Why |
 |---|---|---|---|
@@ -44,6 +46,8 @@ The zone's records, as Google Public DNS served them on 2026-11-29, each answer 
 | `propertybag` | CNAME | `ncodegroup.github.io` | NCodeGroup/PropertyBag's site |
 | `randomness` | CNAME | `ncodegroup.github.io` | NCodeGroup/Randomness' site |
 | `disposables` | CNAME | `ncodegroup.github.io` | NCodeGroup/NCode.Disposables' site |
+| `registration` | CNAME | `ncodegroup.github.io` | NCodeGroup/Registration's site |
+| `jose` | CNAME | `ncodegroup.github.io` | NCodeGroup/Jose's site |
 | `@` | CAA | `0 issue "letsencrypt.org"` | Only Let's Encrypt, GitHub Pages' certificate authority, may issue certificates |
 | `@` | CAA | `0 issuewild ";"` | No certificate authority may issue a wildcard certificate; [Universal SSL](#universal-ssl) cancels it while it is on |
 | `@` | MX | `0 .` | Null MX (RFC 7505): the domain receives no email |
@@ -108,9 +112,10 @@ subdomain, so no other GitHub account can serve a site under it. (Organization s
 API has no read of an organization's verified Pages domains, so 2026-11-29 shows only that the
 `_github-pages-challenge-NCodeGroup` record that keeps the verification is still published.
 
-Each site's repository sets its own custom domain under **Settings > Pages** and has **Enforce HTTPS** on. Of the
-organization's 35 repositories, these five have a Pages site, each built by GitHub Actions, with an approved
-certificate (`gh api repos/NCodeGroup/<repo>/pages`, 2026-11-29):
+Each site's repository sets its own custom domain under **Settings > Pages** and has **Enforce HTTPS** on. The first
+five rows are the Pages sites the organization's 35 repositories had on 2026-11-29, each built by GitHub Actions, with
+an approved certificate (`gh api repos/NCodeGroup/<repo>/pages`). NCodeGroup/Registration and NCodeGroup/Jose, the
+last two rows, were created after that read and have one too, read the same way on 2026-12-05:
 
 | Repository | Custom domain | Enforce HTTPS | Certificate expires |
 |---|---|---|---|
@@ -119,6 +124,8 @@ certificate (`gh api repos/NCodeGroup/<repo>/pages`, 2026-11-29):
 | NCodeGroup/PropertyBag | `propertybag.ncode.io` | On | 2027-02-17 |
 | NCodeGroup/Randomness | `randomness.ncode.io` | On | 2027-02-23 |
 | NCodeGroup/NCode.Disposables | `disposables.ncode.io` | On | 2027-02-23 |
+| NCodeGroup/Registration | `registration.ncode.io` | On | 2027-03-05 |
+| NCodeGroup/Jose | `jose.ncode.io` | On | 2027-03-05 |
 
 GitHub Pages renews each certificate itself.
 

@@ -45,7 +45,7 @@ const readers = () => {
 /** The custom properties a file reads, with or without a fallback. */
 const reads = (path, text) => {
   const names = readProperties(text);
-  // ec.config.mjs names a colour token by its role, token('screen'), for var(--nc-color-screen).
+  // ec.config.mjs names a colour token by its role, token('code-surface'), for var(--nc-color-code-surface).
   if (path === 'ec.config.mjs')
     names.push(...[...text.matchAll(/token\('([a-z0-9-]+)'\)/g)].map((m) => `--nc-color-${m[1]}`));
   return names;

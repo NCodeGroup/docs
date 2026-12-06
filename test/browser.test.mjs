@@ -419,17 +419,18 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
 
   it("gives a page's content column the widths CONTRACT.md states", async () => {
     const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
-    // The table of section 7, each row as [window, rem, px], the widest column and the narrowest beside the panel as
-    // [rem, px], and the window, to the nearest 10 px, that the widest column is reached in.
+    // The table of section 7, each row as [window, rem, px], the narrowest column beside the panel as [rem, px], the
+    // widest as [rem, px], which is the column beside the index in a wide window, where the frame sets it, and the
+    // window, to the nearest 10 px, that the widest column is reached in.
     const rows = [...contract.matchAll(/^\| (\d+) px \| about (\d+)rem \((\d+) px\)/gm)].map((row) =>
       row.slice(1).map(Number),
     );
     const numbers = (pattern) => pattern.exec(contract)?.slice(1).map(Number);
     const stated = {
       rows,
-      widest: numbers(/The column is never wider than (\d+)rem \((\d+) px\)/),
+      widest: numbers(/The column is never wider than about (\d+)rem \((\d+) px\)/),
       narrowest: numbers(/narrowest beside the panel in a window of 72rem, about (\d+)rem \((\d+) px\)/),
-      reached: numbers(/A page reaches it in a window about\s+(\d+) px wide/),
+      reached: numbers(/A page with an index reaches it in a window about\s+(\d+) px wide/),
     };
 
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -449,15 +450,17 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const about = (px) => [Math.round(px / 16), Math.round(px)];
     const measured = [];
     for (const window of WIDTHS) measured.push([window, ...about((await column(window))[0])]);
-    // 1152 px is 72rem, the narrowest window with the panel beside the page.
-    const [narrowest, content] = await column(1152);
+    // 1152 px is 72rem, the narrowest window with the index beside the page.
+    const [narrowest] = await column(1152);
+    // In a 2400 px window the frame, not the brand's content width, sets the column: the widest it gets.
+    const [content, cap] = await column(2400);
+    assert.ok(narrowest < content && content <= cap, `the widest column is ${content} px, past the brand's ${cap}`);
     // The narrowest window that gives the page its widest column, found by halving between one too narrow and one
     // wide enough.
     let [narrow, wide] = [1152, 2400];
-    assert.ok(narrowest < content && (await column(wide))[0] === content, 'a 2400 px window gives the widest column');
     while (wide - narrow > 1) {
       const middle = Math.floor((narrow + wide) / 2);
-      if ((await column(middle))[0] < content) narrow = middle;
+      if ((await column(middle))[0] < content - 0.5) narrow = middle;
       else wide = middle;
     }
     await tab.close();
@@ -467,7 +470,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       stated,
       {
         rows: measured,
-        widest: [content / 16, content],
+        widest: about(content),
         narrowest: about(narrowest),
         reached: [Math.round(wide / 10) * 10],
       },

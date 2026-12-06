@@ -8,9 +8,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { root } from './helpers.mjs';
 
-// PowerShell drops a bare `--` before npm's `npm.ps1` shim runs, so npm reads the script's arguments as its own. The
-// documented commands write the separator quoted, '--'. Template-owned files are skipped because template updates
-// replace them.
+// pnpm passes every argument after a script's name to the script, so a documented pnpm command writes no `--`
+// separator, and a contributor or workflow runs no npm command but the one that installs pnpm (ADR-1022).
+// Template-owned files are skipped because template updates replace them, and so are the decision records, whose
+// amended records keep their text.
 const SKIPPED = [
   'vendor/',
   '.template/',
@@ -19,49 +20,59 @@ const SKIPPED = [
   '.github/agents/',
   '.github/instructions/project-template.instructions.md',
   '.claude/',
-  'docs/decisions/project-template/',
+  'docs/decisions/',
   'docs/best-practices-criteria.md',
   'CLAUDE.md',
 ];
-const BARE_SEPARATOR = /\bnpm (?:--prefix \S+ )?run [\w:-]+ --(?=\s|$)/;
+// The patterns are built from pieces so this file's own lines never match the scan.
+const NPM = 'npm';
+const SEPARATOR = /\bpnpm run [\w:-]+ '?--'?(?=[\s`"]|$)/;
+const NPM_COMMAND = new RegExp(`\\b${NPM} (?:ci|run|install)\\b(?! --global pnpm\\b)`);
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0')
   .filter((file) => /\.(md|mdx|mjs|astro|ya?ml)$/.test(file) && !SKIPPED.some((path) => file.startsWith(path)));
 
-describe('the documented npm commands', () => {
-  it("quote the separator as '--', so PowerShell passes it to npm", () => {
-    const bare = [];
-    for (const file of files) {
-      for (const [index, line] of readFileSync(join(root, file), 'utf8').split(/\r?\n/).entries()) {
-        if (BARE_SEPARATOR.test(line)) {
-          bare.push(`${file}:${index + 1}`);
-        }
+function scan(pattern) {
+  const found = [];
+  for (const file of files) {
+    for (const [index, line] of readFileSync(join(root, file), 'utf8').split(/\r?\n/).entries()) {
+      if (pattern.test(line)) {
+        found.push(`${file}:${index + 1}`);
       }
     }
+  }
+  return found;
+}
+
+describe('the documented pnpm commands', () => {
+  it('write no separator after the script', () => {
+    const found = scan(SEPARATOR);
     assert.deepEqual(
-      bare,
+      found,
       [],
-      `A documented npm command writes a bare --, which PowerShell drops; write '--' in:\n${bare.join('\n')}`,
+      `pnpm passes the arguments after a script's name to it; write no -- separator in:\n${found.join('\n')}`,
     );
   });
 
-  it('find a bare separator and pass a quoted one', () => {
-    // The bare forms are built from BARE so this file's own lines never match the scan.
+  it('run no npm command but the install of pnpm', () => {
+    const found = scan(NPM_COMMAND);
+    assert.deepEqual(found, [], `Run pnpm, not npm, in:\n${found.join('\n')}`);
+  });
+
+  it('find a separator and an npm command, and pass pnpm commands', () => {
     const BARE = '--';
-    for (const line of [
-      `npm run dev ${BARE} ../Buffers`,
-      `npm --prefix ../docs run site ${BARE} build .`,
-      `npm run browser ${BARE}`,
-    ]) {
-      assert.ok(BARE_SEPARATOR.test(line), line);
+    const QUOTED = `'${BARE}'`;
+    for (const line of [`pnpm run dev ${BARE} ../Buffers`, `pnpm run site ${QUOTED} build .`]) {
+      assert.ok(SEPARATOR.test(line), line);
     }
-    for (const line of [
-      "npm run dev '--' ../Buffers",
-      "npm --prefix ../docs run site '--' build .",
-      'npm ci --ignore-scripts',
-      'npm run build',
-    ]) {
-      assert.ok(!BARE_SEPARATOR.test(line), line);
+    for (const line of ['pnpm run browser --with-deps', 'pnpm install --frozen-lockfile']) {
+      assert.ok(!SEPARATOR.test(line), line);
+    }
+    for (const line of [`${NPM} run build`, `${NPM} ci --ignore-scripts`]) {
+      assert.ok(NPM_COMMAND.test(line), line);
+    }
+    for (const line of [`${NPM} install --global pnpm`, 'pnpm run build']) {
+      assert.ok(!NPM_COMMAND.test(line), line);
     }
   });
 
@@ -72,6 +83,8 @@ describe('the documented npm commands', () => {
       'CONTRIBUTING.md',
       'CHANGELOG.md',
       '.github/workflows/ci.yml',
+      '.github/workflows/site.yml',
+      'scripts/site.mjs',
       'src/library.mjs',
     ]) {
       assert.ok(files.includes(file), file);

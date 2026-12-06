@@ -138,6 +138,7 @@ export default defineConfig({
         SiteTitle: fromToolchain('src/components/overrides/SiteTitle.astro'),
         SocialIcons: fromToolchain('src/components/overrides/SocialIcons.astro'),
         PageTitle: fromToolchain('src/components/overrides/PageTitle.astro'),
+        TwoColumnContent: fromToolchain('src/components/overrides/TwoColumnContent.astro'),
       },
       routeMiddleware: fromToolchain('src/route-data.ts'),
       // The middleware sets both from the library's repository; see src/route-data.ts.

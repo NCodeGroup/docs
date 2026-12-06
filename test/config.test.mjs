@@ -74,6 +74,25 @@ describe('the site configuration', () => {
     assert.deepEqual(config.requiredHeadings, []);
   });
 
+  it('takes its master page from kind: library by default, or product', () => {
+    assert.equal(resolveLibrary({ DOCS_LIBRARY: fixture }).config.kind, 'library');
+    const resolve = resolveChanged('config-kind-product', (config) => {
+      config.kind = 'product';
+    });
+    assert.equal(resolve().config.kind, 'product');
+  });
+
+  it('rejects a master page that is neither library nor product, by name', () => {
+    const resolve = resolveChanged('config-kind-wrong', (config) => {
+      config.kind = 'portal';
+    });
+    assert.throws(resolve, (error) => {
+      assert.match(error.message, /site\.config\.json is not a valid site configuration/);
+      assert.match(error.message, /kind/);
+      return true;
+    });
+  });
+
   it('rejects an unknown key by name', () => {
     const resolve = resolveChanged('config-unknown', (config) => {
       config.tittle = 'x';

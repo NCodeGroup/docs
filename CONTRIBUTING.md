@@ -7,7 +7,7 @@ This repository is public for transparency and doesn't take outside contribution
 A GitHub Codespace or a dev container has all of these: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Without one, install:
 
 - Git, and PowerShell 7.6 or later (`pwsh`): every command here runs from the repository root in PowerShell 7.6 or later.
-- Node.js, the version `.node-version` names, with npm 11.10 or later. Install the dependencies with `npm ci --ignore-scripts`; where the machine's npm is older, `npx npm@11 ci --ignore-scripts`.
+- Node.js, the version `.node-version` names, and pnpm: install pnpm once with `npm install --global pnpm`, and it runs the version `package.json`'s `packageManager` field names. Install the dependencies with `pnpm install --frozen-lockfile`.
 - On Windows, `git config --global core.longpaths true`, once: a plan's worktree under `.claude/worktrees/` can pass Windows' 260-character path limit.
 
 ## Set Up
@@ -18,24 +18,24 @@ Once in each clone, run `git config core.hooksPath .githooks`. It turns on `.git
 
 | Task | Command |
 | --- | --- |
-| Build | `npm run build` |
-| Install the test browser | `npm run browser` |
-| Test | `npm run test` |
-| Lint and check the formatting | `npm run lint` |
-| Format, with Biome's safe fixes | `npm run format` |
+| Build | `pnpm run build` |
+| Install the test browser | `pnpm run browser` |
+| Test | `pnpm run test` |
+| Lint and check the formatting | `pnpm run lint` |
+| Format, with Biome's safe fixes | `pnpm run format` |
 | Check the coverage, after the tests | `./.template/Test-Coverage.ps1` |
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
 | Check the Markdown links | `node .template/check-markdown.mjs` |
 
-`npm run build` builds the stand-in library in `fixture/`. `npm run test` builds it under a base path and at the root of a domain, breaks a copy of it in each way a sample or a link can be wrong, and loads the built site in a browser. The browser check needs `npm run browser` once for each version of `playwright-core`, and is skipped without it. CI runs the same commands on every pull request, with the browser check required.
+`pnpm run build` builds the stand-in library in `fixture/`. `pnpm run test` builds it under a base path and at the root of a domain, breaks a copy of it in each way a sample or a link can be wrong, and loads the built site in a browser. The browser check needs `pnpm run browser` once for each version of `playwright-core`, and is skipped without it. CI runs the same commands on every pull request, with the browser check required.
 
-Biome formats and lints the JavaScript and TypeScript and lints the Astro components, with the rules in `biome.json` ([the template's decision](docs/decisions/project-template/0201-biome-lints-and-formats-javascript-and-typescript.md), and [ADR-1005](docs/decisions/1005-biome-lints-astro-components-without-formatting-them.md) for the Astro components). `package.json` pins it exactly and holds its `lint` and `format` scripts, and the lock file holds its binary for each platform. After a large change, run `npm run format` twice: the second pass formats what the first pass's fixes left. CI runs `npm run lint` before the build, and so does the Landing `gate` in `AGENTS.md`. A commit that only reformats goes into `.git-blame-ignore-revs`, which GitHub's blame skips, and so does `git blame` after `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+Biome formats and lints the JavaScript and TypeScript and lints the Astro components, with the rules in `biome.json` ([the template's decision](docs/decisions/project-template/0201-biome-lints-and-formats-javascript-and-typescript.md), and [ADR-1005](docs/decisions/1005-biome-lints-astro-components-without-formatting-them.md) for the Astro components). `package.json` pins it exactly and holds its `lint` and `format` scripts, and the lock file holds its binary for each platform. After a large change, run `pnpm run format` twice: the second pass formats what the first pass's fixes left. CI runs `pnpm run lint` before the build, and so does the Landing `gate` in `AGENTS.md`. A commit that only reformats goes into `.git-blame-ignore-revs`, which GitHub's blame skips, and so does `git blame` after `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
-CI fails when the tests cover less than 90% of the statements or 80% of the branches, the OpenSSF Best Practices gold thresholds, as `./.template/Test-Coverage.ps1` reports from the coverage the tests write ([the decision](docs/decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md)). `npm run test` writes `lcov.info` with Node.js's test runner, from the toolchain's code that the tests and the builds they start run, leaving out the tests, the sites they build under `.work/` and the vendored files under `vendor/`. Run `./.template/Test-Coverage.ps1` after the tests to see the figures.
+CI fails when the tests cover less than 90% of the statements or 80% of the branches, the OpenSSF Best Practices gold thresholds, as `./.template/Test-Coverage.ps1` reports from the coverage the tests write ([the decision](docs/decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md)). `pnpm run test` writes `lcov.info` with Node.js's test runner, from the toolchain's code that the tests and the builds they start run, leaving out the tests, the sites they build under `.work/` and the vendored files under `vendor/`. Run `./.template/Test-Coverage.ps1` after the tests to see the figures.
 
 Each source file starts with two comment lines, `Copyright © NCode Group` and `SPDX-License-Identifier: Apache-2.0` ([the template's decision](docs/decisions/project-template/0027-source-files-carry-a-copyright-and-spdx-license-header.md)). CI checks them with `./.template/Test-FileHeaders.ps1`, and `./.template/Test-FileHeaders.ps1 -Fix` adds them to every file without them, after a `#!` line. A stylesheet holds them as `/* */` comments, and an Astro component as `//` comments right after its frontmatter's opening `---` line, so they never reach the built page. Files under a `vendor/` or `node_modules/` folder hold other authors' code and aren't checked: `vendor/brand/vendoring/vendor-brand.mjs`, NCodeGroup/brand's vendoring script, keeps brand's own lines, and Biome and the coverage leave `vendor/` out too ([ADR-1009](docs/decisions/1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md)). The scripts the template owns, in `.template/`, `.claude/hooks/` and `.githooks/`, which template updates replace, carry the template's own two lines instead: its copyright line and `SPDX-License-Identifier: MIT` ([the template's decision](docs/decisions/project-template/0038-the-templates-scripts-carry-the-templates-copyright-and-license.md)).
 
-To see a change on a real site, build or serve a library that is cloned beside this repository: `npm run dev '--' ../Buffers`. [README.md](README.md) has the details.
+To see a change on a real site, build or serve a library that is cloned beside this repository: `pnpm run dev ../Buffers`. [README.md](README.md) has the details.
 
 ## Make a Change
 

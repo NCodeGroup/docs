@@ -1,6 +1,6 @@
 # 1011. A site can require headings on the pages a glob names, and the build fails a page without them
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1022)
 - **Date:** 2026-11-18
 - **Deciders:** NCode Group
 

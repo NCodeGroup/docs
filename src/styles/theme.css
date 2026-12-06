@@ -839,7 +839,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
   gap: var(--nc-space-5);
 }
 .pagination-links:not(:has(a)) { display: none; }
-/* Off the brand's scale: 3.5rem holds two lines of the foot's link, above --nc-control-lg, the brand's own site bar height. */
+/* Off the brand's scale: 3.5rem holds two lines of the foot's link, above --nc-control-lg, the brand's own site bar
+   height. */
 .pagination-links a {
   min-height: 3.5rem;
   padding: var(--nc-space-4) var(--nc-space-5);
@@ -898,7 +899,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
 .hero { padding-block: var(--nc-space-6) var(--nc-space-5); gap: var(--nc-space-7); }
 .hero > .stack { text-align: start; align-items: flex-start; gap: var(--nc-space-6); }
 .hero .copy { align-items: flex-start; gap: var(--nc-space-5); }
-/* Off the brand's scale: 56rem is wider than --nc-measure and --sl-content-width, the headline's line on the landing page. */
+/* Off the brand's scale: 56rem is wider than --nc-measure and --sl-content-width, the headline's line on the landing
+   page. */
 .hero .copy > * { max-width: 56rem; }
 .hero h1 {
   color: var(--nc-color-text);
@@ -907,7 +909,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
   font-stretch: var(--nc-type-headline-stretch);
   letter-spacing: var(--nc-type-headline-tracking);
 }
-/* Off the brand's scale: the line-height of 1.5 is named only by the private --nc-leading-normal, so no public role gives it. */
+/* Off the brand's scale: the line-height of 1.5 is named only by the private --nc-leading-normal, so no public role
+   gives it. */
 .hero .copy > .tagline { max-width: var(--nc-measure); color: var(--nc-color-text-secondary); font-size: var(--sl-text-lg); line-height: 1.5; text-wrap: pretty; }
 .hero .actions { justify-content: flex-start; gap: var(--nc-space-4); }
 [data-has-hero] .sl-markdown-content > .expressive-code:first-child { max-width: 25rem; }

@@ -1,0 +1,197 @@
+---
+title: NCode.Buffers
+description: Buffers for keys, passwords and tokens that the garbage collector does not move and that are overwritten with zeros when you dispose them, with the test behind each claim.
+hero:
+  title: A secret should not outlive its use.
+  tagline: >-
+    Put a key in an ordinary array and the garbage collector can copy it to a new address and leave the old bytes
+    behind, and nothing clears it when your method returns. NCode.Buffers gives you buffers the collector does not
+    move, overwritten with zeros when you dispose them.
+  actions:
+    - text: Quick start
+      link: /start/quick-start/
+      icon: right-arrow
+      variant: primary
+    - text: What it protects, and what it does not
+      link: /start/limits/
+      variant: secondary
+---
+
+import { Badges, Card, CardGrid, LinkCard, Situations } from '@ncodegroup/docs/components';
+import LandingPair from '@site/components/LandingPair.astro';
+import LeakCard from '@site/components/LeakCard.astro';
+import MemoryStrip from '@site/components/MemoryStrip.astro';
+import Pinned from '@site/components/Pinned.astro';
+import PinNotes from '@site/components/PinNotes.astro';
+import Proof from '@site/components/Proof.astro';
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Quick start" description="Derive a key into a pinned buffer and verify a signature with it." href="/start/quick-start/" />
+  <LinkCard title="Which buffer?" description="Answer at most four questions and get the type to use." href="/start/which-buffer/" />
+  <LinkCard title="Find your situation" description="Each guide is one situation: the usual code, what it leaves behind, the fix and a checklist." href="#find-your-situation" />
+  <LinkCard title="Guarantees and their tests" description="Each claim, the tests behind it and what they do not show." href="/evidence/guarantees/" />
+</CardGrid>
+
+## Where a key goes
+
+The same 32-byte key, held in an ordinary array and in a buffer from `Rent` with `isSensitive: true`, at three
+moments of its life. [How secrets leak](/concepts/how-secrets-leak/#the-life-of-a-key) steps through all six.
+
+<MemoryStrip script="life-of-a-key" id="landing-key" frames="3,4,5" outside={false} />
+
+## The same method, twice
+
+Verify a signature with a key derived from a password. First the usual way, then with NCode.Buffers.
+
+<LandingPair>
+<div>
+
+**The usual code**
+
+<Pinned tone="usual">
+```cs snippet=SiteHowSecretsLeakUsual title="Signatures.cs" wrap "byte[] key =" "byte[] expected =" "SequenceEqual("
+```
+</Pinned>
+
+**Leaves behind**
+
+<PinNotes tone="usual">
+1. The key, in an ordinary array. The collector can move it, and nothing clears it. <LeakCard leak="L1" />
+   <LeakCard leak="L2" />
+2. The expected MAC, the same way. Whoever reads it can forge this message. <LeakCard leak="L2" />
+3. A comparison that stops at the first wrong byte. <LeakCard leak="L7" />
+</PinNotes>
+
+</div>
+<div>
+
+**With NCode.Buffers**
+
+<Pinned tone="fix">
+```cs snippet=QuickStart title="Signatures.cs" wrap "BufferFactory.Rent(" "GetSecureLifetime()" "return CryptographicOperations.FixedTimeEquals("
+```
+</Pinned>
+
+**What changed**
+
+<PinNotes tone="fix">
+1. The key is written into a pinned buffer and zeroed when `keyOwner` is disposed, on every exit.
+   <Proof claim="R3" /> <Proof claim="R1" />
+2. The expected MAC is on the stack and zeroed when `expectedLifetime` is disposed. <Proof claim="R1" />
+3. The comparison takes the same time wherever the MACs differ, for MACs of the same length. <Proof claim="R4" />
+</PinNotes>
+
+</div>
+</LandingPair>
+
+Both versions are tests in the repository. They compile and pass on every pull request, and this page copies them
+from there. <Proof sample="SiteHowSecretsLeakUsual" /> <Proof test="ReadmeSamplesTests.QuickStart_ValidSignature_ReturnsTrue" />
+The [Quick start](/start/quick-start/) reads the second one line by line; [Derive a key from a
+password](/guides/derive-a-key-from-a-password/) and [Verify a MAC without leaking timing](/guides/verify-a-mac/)
+take each half further.
+
+## What it does, and what it does not
+
+<CardGrid>
+<Card title="It does">
+
+- Allocate buffers for secrets on the pinned object heap. The collector does not move them, so no copy is left at an
+  old address. <Proof claim="R3" />
+- Overwrite the whole buffer with zeros in `Dispose`, including the part beyond the length you asked for.
+  <Proof claim="R1" />
+- Zero a pooled buffer before another caller can rent it. <Proof claim="R2" />
+- Make you say whether a pooled buffer holds a secret: `isSensitive` has no default value.
+  <Proof source="PublicApi.IsSensitive" />
+- Compare spans of any unmanaged type in time that does not depend on their contents, for equal lengths.
+  <Proof claim="R4" />
+- Reject malformed UTF-8 and ASCII with an exception instead of substituting characters. <Proof claim="R5" />
+- Refuse, at compile time, element types that hold references the zeroing would miss. <Proof claim="R8" />
+
+</Card>
+<Card title="It does not">
+
+- Lock memory into RAM. The operating system can still write it to a page file, swap or a hibernation file.
+  <Proof source="Roadmap.NotPlanned" />
+- Hide memory from a debugger, a crash dump, or a process that can read this one's memory.
+  [What it protects, and what it does not](/start/limits/)
+- Zero anything you do not dispose. There is no finalizer. <Proof sample="SiteNoFinalizer" />
+- Zero copies you make: a `string`, a `ToArray()` result, a buffer rented with `isSensitive: false`.
+  <Proof sample="SiteCopiesAreNotCleared" />
+- Clear a new buffer before you get it. Write before you read. <Proof source="SecureMemory.Allocate" />
+- Hide the length of what it compares.
+  <Proof test="CryptographicOperationsExtensionsTests.FixedTimeEquals_DifferentLengths_ReturnsFalse" />
+
+</Card>
+</CardGrid>
+
+If an attacker can read your process's memory while a secret is in use, no managed library changes that. This one
+reduces how many copies of a secret exist and how long they last. [What it protects, and what it does
+not](/start/limits/) draws the line in full, and [Guarantees and their tests](/evidence/guarantees/) lists each claim
+with the tests behind it and what they do not show.
+
+## Find your situation
+
+Each guide is one situation.
+
+<Situations>
+- **I have a secret, and I need to…**
+  - [derive a key from a password](/guides/derive-a-key-from-a-password/)
+  - [check a MAC without leaking timing](/guides/verify-a-mac/)
+  - [pass it to an API that insists on `byte[]`](/guides/byte-array-apis/)
+  - [turn it between text, Base64, hex and bytes](/guides/encode-a-secret/)
+  - [build it when I don't know its length](/guides/secret-of-unknown-length/)
+  - [build it in one piece as it grows](/guides/grow-a-contiguous-secret/)
+  - [read it from JSON or base64 without making a string](/guides/read-a-secret-without-a-string/)
+  - [keep it in a field without printing it](/guides/hold-a-secret/)
+  - [keep it across an `await`, or in a field](/guides/secrets-across-await/)
+- **I look after a codebase, and I need to…**
+  - [know what this library will not do](/start/limits/)
+  - [know who zeroes what, and when](/concepts/ownership/)
+  - [know how I can still get it wrong](/reference/pitfalls/)
+  - [watch the secure pool](/guides/watch-the-secure-pool/)
+</Situations>
+
+Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most four questions.
+
+## Check it yourself
+
+- **Tests.** Each claim under "It does" names the test, or the line of code, that makes it true.
+  [Guarantees and their tests](/evidence/guarantees/)
+- **Samples.** Every C# sample on this site that compiles is a test in the repository, the usual code included. A
+  sample that stops compiling or passing fails the build. Code shown as not compiling is marked so, with the
+  compiler's error. <Proof source="SiteSamplesDecision" />
+- **Coverage.** The build fails under 98% line or branch coverage. <Proof source="CoverageMinimums" />
+- **Analysis.** Warnings are errors. The library's own code cannot call a lenient text encoding or rent from a pool
+  without saying whether the buffer holds a secret: an analyzer rejects both. <Proof source="WarningsAsErrors" />
+  <Proof source="BannedEncoding" /> <Proof source="BannedBuffers" />
+- **Releases.** A package is built in CI from a tagged commit and pushed to nuget.org through trusted publishing from
+  the `nuget` environment, which takes release tags only. `SECURITY.md` lists the checks you can run on a package you
+  downloaded. <Proof claim="R7" />
+- **Decisions.** The reasons behind the design are on record, one short file each, in
+  [docs/decisions](https://github.com/NCodeGroup/Buffers/tree/main/docs/decisions).
+
+## In the package
+
+<Badges />
+
+- One assembly. It has no runtime state beyond the memory pools it creates, starts no threads and performs no I/O.
+  <Proof source="Architecture.Scope" />
+- It depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers return.
+  <Proof source="PackageDependencies" />
+- The target frameworks are the ones the package's project file declares. The badge above shows them,
+  [nuget.org](https://www.nuget.org/packages/NCode.Buffers#supportedframeworks-body-tab) lists them, and the
+  [changelog](https://github.com/NCodeGroup/Buffers/blob/main/CHANGELOG.md) records when one is added or dropped.
+- Also in the package:
+  - [Fixed-size buffer writers](/start/which-buffer/#a-fixed-span-writer) that throw instead of writing past the
+    end. <Proof claim="R6" />
+  - [Helpers that read a multi-segment buffer as one span](/guides/secret-of-unknown-length/), and copy only
+    when they must.
+  - [String splitting](/start/which-buffer/#helpers-you-will-meet) that slices the original instead of copying
+    substrings.
+  - [UTF-8 and ASCII encodings](/evidence/guarantees/#strict-encoding) that reject invalid input.
+    <Proof claim="R5" />
+  - [`ZeroMemory` and `FixedTimeEquals`](/start/which-buffer/#helpers-you-will-meet) for spans of any unmanaged type.
+- Apache License 2.0. Copyright NCode Group. Report a vulnerability privately, as the
+  [security policy](https://github.com/NCodeGroup/Buffers/blob/main/SECURITY.md) says.

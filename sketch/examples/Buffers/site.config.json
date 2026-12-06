@@ -1,0 +1,201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/NCodeGroup/docs/main/schema/site.config.schema.json",
+  "title": "NCode.Buffers",
+  "description": "Pinned, pooled .NET buffers that zero themselves on dispose, for keys and other secrets, plus fixed-size buffer writers and string splitting without substring copies.",
+  "product": "Buffers",
+  "mark": "ncode",
+  "package": {
+    "id": "NCode.Buffers",
+    "coverage": true,
+    "bestPractices": "16727"
+  },
+  "repository": {
+    "url": "https://github.com/NCodeGroup/Buffers",
+    "branch": "main"
+  },
+  "site": {
+    "url": "https://buffers.ncode.io"
+  },
+  "sidebar": [
+    {
+      "label": "Start",
+      "items": [
+        {
+          "slug": "index",
+          "label": "Overview"
+        },
+        "start/quick-start",
+        "start/which-buffer",
+        {
+          "slug": "start/limits",
+          "label": "What it protects (and not)"
+        }
+      ]
+    },
+    {
+      "label": "Guides",
+      "items": [
+        {
+          "label": "Secrets",
+          "collapsed": true,
+          "items": [
+            "guides/derive-a-key-from-a-password",
+            {
+              "slug": "guides/verify-a-mac",
+              "label": "Verify a MAC"
+            },
+            {
+              "slug": "guides/byte-array-apis",
+              "label": "Work with byte[] APIs"
+            },
+            {
+              "slug": "guides/encode-a-secret",
+              "label": "Encode and decode a secret"
+            },
+            {
+              "slug": "guides/secret-of-unknown-length",
+              "label": "Build a secret of any length"
+            },
+            {
+              "slug": "guides/grow-a-contiguous-secret",
+              "label": "Grow a secret in one piece"
+            },
+            {
+              "slug": "guides/read-a-secret-without-a-string",
+              "label": "Read a secret into a buffer"
+            },
+            {
+              "slug": "guides/hold-a-secret",
+              "label": "Hold a secret in Secret<T>"
+            },
+            {
+              "slug": "guides/secrets-across-await",
+              "label": "Keep a secret across await"
+            },
+            {
+              "slug": "guides/pipes-and-streams",
+              "label": "Clean up pipes and streams"
+            },
+            {
+              "slug": "guides/test-zeroing",
+              "label": "Test that secrets are zeroed"
+            },
+            {
+              "slug": "guides/review-checklist",
+              "label": "Review a change"
+            }
+          ]
+        },
+        {
+          "label": "Text and buffers",
+          "collapsed": true,
+          "items": [
+            {
+              "slug": "guides/strict-decoding",
+              "label": "Reject malformed text"
+            },
+            {
+              "slug": "guides/fixed-size-buffer",
+              "label": "Write into a fixed buffer"
+            },
+            {
+              "slug": "guides/split-text",
+              "label": "Split text without copies"
+            }
+          ]
+        },
+        {
+          "label": "Your build",
+          "collapsed": true,
+          "items": [
+            {
+              "slug": "guides/ban-leaky-apis",
+              "label": "Ban the leaky APIs"
+            },
+            {
+              "slug": "guides/watch-the-secure-pool",
+              "label": "Watch the secure pool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Concepts",
+      "items": [
+        "concepts/how-secrets-leak",
+        {
+          "slug": "concepts/ownership",
+          "label": "Ownership"
+        },
+        {
+          "slug": "concepts/how-the-buffers-work",
+          "label": "How the buffers work"
+        },
+        "concepts/design-decisions"
+      ]
+    },
+    {
+      "label": "Evidence",
+      "items": [
+        "evidence/guarantees",
+        "evidence/objections-and-alternatives",
+        {
+          "slug": "evidence/package",
+          "label": "The package"
+        }
+      ]
+    },
+    {
+      "label": "Reference",
+      "items": [
+        "reference/pitfalls",
+        "reference/buffer-behavior",
+        "reference/api-map"
+      ]
+    }
+  ],
+  "social": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/NCodeGroup/Buffers"
+    },
+    {
+      "label": "NuGet",
+      "href": "https://www.nuget.org/packages/NCode.Buffers/"
+    }
+  ],
+  "samples": [
+    "tests/**/*.cs"
+  ],
+  "requiredHeadings": [
+    {
+      "pages": [
+        "guides/*"
+      ],
+      "headings": [
+        "## The usual code",
+        "## With NCode.Buffers",
+        "## Pitfalls",
+        "## What this does not fix",
+        "## Checklist"
+      ],
+      "except": [
+        "guides/ban-leaky-apis",
+        "guides/review-checklist",
+        "guides/test-zeroing",
+        "guides/watch-the-secure-pool"
+      ]
+    },
+    {
+      "pages": [
+        "guides/ban-leaky-apis",
+        "guides/test-zeroing",
+        "guides/watch-the-secure-pool"
+      ],
+      "headings": [
+        "## Check your work"
+      ]
+    }
+  ]
+}

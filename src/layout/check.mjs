@@ -16,7 +16,7 @@ export const WIDTHS = [1440, 1280, 1024, 390];
 
 /**
  * The browser to check with: DOCS_BROWSER, else CHROME_BIN (GitHub's Ubuntu images set it to Google Chrome), else
- * the browser that "npm run browser" installs, which playwright-core names when it is installed.
+ * the browser that "pnpm run browser" installs, which playwright-core names when it is installed.
  * @param {Record<string, string | undefined>} [environment]
  * @returns {Promise<string>} The path or command of the browser.
  * @throws {Error} When none is named and none is installed.
@@ -32,7 +32,7 @@ export async function findBrowser(environment = process.env) {
     return executable;
   } catch (error) {
     throw new Error(
-      `No browser to check the layout with (${String(error?.message ?? error).split('\n')[0]}): name a Chromium-based browser, such as Google Chrome or Microsoft Edge, with --browser or DOCS_BROWSER, or run "npm run browser" in the toolchain.`,
+      `No browser to check the layout with (${String(error?.message ?? error).split('\n')[0]}): name a Chromium-based browser, such as Google Chrome or Microsoft Edge, with --browser or DOCS_BROWSER, or run "pnpm run browser" in the toolchain.`,
     );
   }
 }

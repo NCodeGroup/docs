@@ -365,7 +365,7 @@ step of a ramp or scale, naming the file and the token.
 
 A page's content column is as wide as the window leaves it, beside the sidebar and, from 72rem (1152 px), the "On this
 page" panel, which is 15rem wide. Measured on the fixture in headless Chromium, 2026-11-24, at the widths the layout
-check loads; `npm run test` measures them again and fails when this table differs:
+check loads; `pnpm run test` measures them again and fails when this table differs:
 
 | Window | Content column |
 | --- | --- |
@@ -508,7 +508,7 @@ node scripts/site.mjs check <library folder> [--content docs/site] [--site-url <
 ```
 
 `check` loads the site `build` wrote and checks it as the workflow does: give it the same `--content`, `--site-url`
-and `--out`. Its browser is `--browser` or `DOCS_BROWSER`, else `CHROME_BIN`, else the Chromium `npm run browser`
+and `--out`. Its browser is `--browser` or `DOCS_BROWSER`, else `CHROME_BIN`, else the Chromium `pnpm run browser`
 installs; a Chromium-based browser such as Google Chrome or Microsoft Edge.
 
 `node build/site.mjs <command> [options]` runs the same commands from a library's checkout, its main checkout or any
@@ -527,5 +527,5 @@ another folder with `--out`. It writes nothing to the library.
 The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, such as
 `../docs-site` beside a toolchain at `../docs`.
 
-The dev server (`npm run dev`) follows edits to pages, sample files and the files pages include; a file a page starts
+The dev server (`pnpm run dev`) follows edits to pages, sample files and the files pages include; a file a page starts
 including, and a page a `requiredHeadings` rule starts covering, are followed from the server's next start.

@@ -5,7 +5,7 @@
 // the browser and the built pages, measures each page at each width and words what it found, and "site.mjs check"
 // runs it from the command line. A browser that does not start is reported by name.
 //
-// The browser is the headless Chromium that the locked playwright-core names. "npm run browser" downloads it.
+// The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser" downloads it.
 // Where it is not installed the tests are skipped and say so; DOCS_REQUIRE_BROWSER=1 makes that a failure,
 // as CI sets it.
 import assert from 'node:assert/strict';
@@ -28,9 +28,9 @@ try {
 } catch (error) {
   if (process.env.DOCS_REQUIRE_BROWSER)
     throw new Error(
-      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "npm run browser" first.\n${error.message}`,
+      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "pnpm run browser" first.\n${error.message}`,
     );
-  missing = `the browser did not start, and "npm run browser" installs it: ${error.message.split('\n')[0]}`;
+  missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
 
 describe('the layout check', { skip: executable ? false : missing }, () => {

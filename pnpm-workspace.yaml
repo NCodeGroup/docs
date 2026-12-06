@@ -1,0 +1,14 @@
+# pnpm's settings for this project (ADR-0202). The project owns this file: add an allowBuilds entry, with a comment
+# saying why, for each dependency whose build script has to run, and a packages list for a repository of several.
+# A version installs only once it is three days old, the cooldown Dependabot waits (ADR-0009), in minutes.
+minimumReleaseAge: 4320
+# An install fails on a dependency build script that no allowBuilds entry allows, whatever pnpm's default (ADR-0202).
+strictDepBuilds: true
+# package.json names each package's exact version, and pnpm add writes one the same way (ADR-1022).
+saveExact: true
+allowBuilds:
+  # An optional dependency on macOS only, which ships its binary built: its install script never needs to run.
+  fsevents: false
+# Astro bundles satteri into the build's chunks, which load its platform binding from the root node_modules (ADR-1022).
+publicHoistPattern:
+  - '@bruits/satteri-*'

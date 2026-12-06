@@ -1,6 +1,6 @@
 # 1009. Brand's vendoring script is vendored and pinned in the brand lock
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1022)
 - **Date:** 2026-11-17
 - **Deciders:** NCode Group
 - **Amends:** 1008

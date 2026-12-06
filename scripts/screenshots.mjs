@@ -5,10 +5,10 @@
 // Takes the screenshots a theme change is judged by: the fixture's landing page and one
 // documentation page, in the light and the dark theme, at 1440 by 900 and at 390 by 844.
 //
-//   npm run build && node scripts/screenshots.mjs [output folder]     (default .shots/)
+//   pnpm run build && node scripts/screenshots.mjs [output folder]     (default .shots/)
 //
 // It serves dist/ under the fixture's base path on a free port and uses the browser the browser test
-// uses: "npm run browser" installs it.
+// uses: "pnpm run browser" installs it.
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';

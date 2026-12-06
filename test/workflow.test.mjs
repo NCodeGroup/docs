@@ -10,7 +10,7 @@ import { root } from './helpers.mjs';
 // R1 to R3 of docs/assurance-case.md rest on these two files as written. The workflow runs in other repositories,
 // where nothing else would notice a weakened permission, pin or install, so the tests read both as text.
 const workflow = readFileSync(join(root, '.github/workflows/site.yml'), 'utf8');
-const npmrc = readFileSync(join(root, '.npmrc'), 'utf8');
+const workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
 
 // The workflow is read as text, without a YAML package (ADR-1000), so a job is the lines from its key to the next
 // key at its indent or less; comment lines are dropped so a comment can't satisfy or break an assertion.
@@ -25,7 +25,7 @@ function job(name) {
     .join('\n');
 }
 
-describe('the site workflow and the npm settings', () => {
+describe('the site workflow and the pnpm settings', () => {
   it('give the build job no write permission and keep no credentials (R1)', () => {
     assert.match(workflow, /^permissions: \{\}$/m);
     const build = job('build');
@@ -69,7 +69,8 @@ describe('the site workflow and the npm settings', () => {
     );
     assert.match(workflow, /^cache-mode: none$/m);
     assert.match(workflow, /^ +package-manager-cache: false$/m);
-    assert.match(workflow, /^ +run: npm ci --ignore-scripts --omit=dev$/m);
+    assert.match(workflow, /^ +run: pnpm install --frozen-lockfile --prod --ignore-scripts$/m);
+    assert.match(workflow, /^ +package_json_file: toolchain\/package\.json$/m);
     assert.doesNotMatch(workflow, /actions\/cache@/);
   });
 
@@ -81,8 +82,11 @@ describe('the site workflow and the npm settings', () => {
     assert.doesNotMatch(build, /playwright|npx /);
   });
 
-  it('take only releases at least three days old, with an npm that honours it (R3)', () => {
-    assert.match(npmrc, /^min-release-age=3$/m);
-    assert.match(npmrc, /^engine-strict=true$/m);
+  it('take only releases at least three days old, and run no unreviewed build script (R3)', () => {
+    assert.match(workspace, /^minimumReleaseAge: 4320$/m);
+    assert.match(workspace, /^strictDepBuilds: true$/m);
+    assert.match(workspace, /^publicHoistPattern:\n {2}- '@bruits\/satteri-\*'$/m);
+    assert.match(workspace, /^saveExact: true$/m);
+    assert.match(workspace, /^allowBuilds:\n(?: {2}#.*\n)* {2}fsevents: false$/m);
   });
 });

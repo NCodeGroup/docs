@@ -50,10 +50,10 @@ test('C# 14 extension blocks are highlighted as declarations', async () => {
 });
 
 test('one version of shiki is locked: the grammar is patched for the highlighter that uses it', () => {
-  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
-  const versions = Object.entries(lock.packages)
-    .filter(([path]) => path === 'node_modules/shiki' || path.endsWith('/node_modules/shiki'))
-    .map(([, entry]) => entry.version);
+  // pnpm-lock.yaml is read as text, without a YAML package (ADR-1000): each locked shiki is a `  shiki@<version>:` key.
+  const lock = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
+  const versions = [...lock.matchAll(/^ {2}'?shiki@(\d[^:'(]*)/gm)].map((match) => match[1]);
+  assert.ok(versions.length > 0, 'pnpm-lock.yaml locks no shiki');
   assert.deepEqual(
     [...new Set(versions)],
     [JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies.shiki],

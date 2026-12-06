@@ -116,7 +116,9 @@ function runAstro(args, environment, run) {
   // Astro's own entry file, run with this Node.js: no shell and no .cmd shim, so it is the same on Windows.
   const astro = join(toolchainRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
   if (!existsSync(astro)) {
-    console.error(`The toolchain's packages are not installed: run "npm ci --ignore-scripts" in ${toolchainRoot}`);
+    console.error(
+      `The toolchain's packages are not installed: run "pnpm install --frozen-lockfile" in ${toolchainRoot}`,
+    );
     process.exit(1);
   }
   // Astro resolves --config from its root, the run's folder, and builds prerendered pages in the run's
@@ -185,7 +187,7 @@ async function main() {
   if (!COMMANDS.includes(command)) usage(command ? `Unknown command "${command}".` : 'No command given.');
   if (extra.length > 0) usage(`Unexpected argument "${extra[0]}".`);
 
-  // The caller's own folder is where a relative path starts: npm sets INIT_CWD to it, because it
+  // The caller's own folder is where a relative path starts: pnpm sets INIT_CWD to it, because it
   // runs a script from the package's folder.
   const from = process.env.INIT_CWD || process.cwd();
   const environment = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };

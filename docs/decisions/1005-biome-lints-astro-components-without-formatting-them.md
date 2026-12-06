@@ -1,6 +1,6 @@
 # 1005. Biome lints the Astro components without formatting them
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1022)
 - **Date:** 2026-11-16
 - **Deciders:** NCode Group
 - **Amends:** project-template ADR-0201

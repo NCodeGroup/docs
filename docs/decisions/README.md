@@ -66,19 +66,19 @@ records are indexed in [project-template/](project-template/README.md).
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md) | Library sites are built with Astro Starlight, core only | Accepted |
-| [ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md) | The toolchain lives in this repository, and a library calls it by one pinned commit | Accepted |
+| [ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md) | The toolchain lives in this repository, and a library calls it by one pinned commit | Accepted (amended by 1022) |
 | [ADR-1002](1002-a-page-includes-a-compiled-sample-by-its-key-when-the-site-is-built.md) | A page includes a compiled sample by its key when the site is built | Accepted |
 | [ADR-1003](1003-links-are-written-from-the-site-root-and-the-build-proves-none-leaves-the-base-path.md) | Links are written from the site root, and the build proves none leaves the base path | Accepted |
 | [ADR-1004](1004-the-csharp-grammar-is-patched-at-build-time-for-extension-blocks.md) | The C# grammar is patched at build time for extension blocks | Accepted |
-| [ADR-1005](1005-biome-lints-astro-components-without-formatting-them.md) | Biome lints the Astro components without formatting them | Accepted |
+| [ADR-1005](1005-biome-lints-astro-components-without-formatting-them.md) | Biome lints the Astro components without formatting them | Accepted (amended by 1022) |
 | [ADR-1006](1006-the-toolchain-renders-the-404-page-and-supplies-one-when-a-library-has-none.md) | The toolchain renders the 404 page, and supplies one when a library has none | Accepted |
 | [ADR-1007](1007-a-markdown-table-stacks-on-a-phone-with-its-cells-labelled-when-the-site-is-built.md) | A Markdown table stacks on a phone, with its cells labelled when the site is built | Accepted (amended by 1014) |
-| [ADR-1008](1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md) | The brand is vendored from an attested release, and the theme restyles only Starlight's markup (amends 1000) | Accepted (amended by 1009) |
-| [ADR-1009](1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md) | Brand's vendoring script is vendored and pinned in the brand lock (amends 1008) | Accepted |
+| [ADR-1008](1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md) | The brand is vendored from an attested release, and the theme restyles only Starlight's markup (amends 1000) | Accepted (amended by 1009, 1022) |
+| [ADR-1009](1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md) | Brand's vendoring script is vendored and pinned in the brand lock (amends 1008) | Accepted (amended by 1022) |
 | [ADR-1010](1010-a-page-shows-a-repository-file-or-the-lines-between-two-texts-of-it-when-the-site-is-built.md) | A page shows a repository file, or the lines between two texts of it, when the site is built | Accepted |
-| [ADR-1011](1011-a-site-can-require-headings-on-the-pages-a-glob-names-and-the-build-fails-a-page-without-them.md) | A site can require headings on the pages a glob names, and the build fails a page without them | Accepted |
-| [ADR-1012](1012-the-build-fails-a-library-component-that-reads-a-token-the-brand-does-not-offer.md) | The build fails a library component that reads a token the brand does not offer | Accepted |
-| [ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md) | The site workflow loads each page in a browser and fails an element that leaves its content column | Accepted (amended by 1015, 1018) |
+| [ADR-1011](1011-a-site-can-require-headings-on-the-pages-a-glob-names-and-the-build-fails-a-page-without-them.md) | A site can require headings on the pages a glob names, and the build fails a page without them | Accepted (amended by 1022) |
+| [ADR-1012](1012-the-build-fails-a-library-component-that-reads-a-token-the-brand-does-not-offer.md) | The build fails a library component that reads a token the brand does not offer | Accepted (amended by 1022) |
+| [ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md) | The site workflow loads each page in a browser and fails an element that leaves its content column | Accepted (amended by 1015, 1018, 1022) |
 | [ADR-1014](1014-a-markdown-table-wraps-its-cells-to-fit-the-content-column-and-scrolls-inside-it-when-it-cannot.md) | A Markdown table wraps its cells to fit the content column, and scrolls inside it when it cannot (amends 1007) | Accepted (amended by 1015, 1021) |
 | [ADR-1015](1015-a-markdown-table-must-fit-its-content-column-and-the-layout-check-names-one-that-does-not.md) | A Markdown table must fit its content column, and the layout check names one that does not (amends 1013, 1014) | Accepted |
 | [ADR-1016](1016-a-library-runs-the-toolchain-through-a-launcher-it-copies-which-finds-the-toolchain-beside-its-main-checkout.md) | A library runs the toolchain through a launcher it copies, which finds the toolchain beside its main checkout | Accepted |
@@ -87,3 +87,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1019](1019-the-toolchain-ships-the-pitfalls-layout-and-contract-md-gives-the-calm-reading-guidance.md) | The toolchain ships the Pitfalls layout, and CONTRACT.md gives the calm-reading guidance | Accepted |
 | [ADR-1020](1020-the-sidebar-the-page-and-the-page-index-stand-together-in-the-middle-of-a-wide-window-and-a-hero-with-no-image-is-one-column.md) | The sidebar, the page and the page index stand together in the middle of a wide window, and a hero with no image is one column | Accepted |
 | [ADR-1021](1021-code-in-a-markdown-table-cell-breaks-only-between-its-words.md) | Code in a Markdown table cell breaks only between its words (amends 1014) | Accepted |
+| [ADR-1022](1022-the-toolchain-installs-with-pnpm-and-the-site-workflow-installs-its-production-packages-without-scripts.md) | The toolchain installs with pnpm, and the site workflow installs its production packages without scripts (amends 1001, 1005, 1008, 1009, 1011, 1012, 1013) | Accepted |

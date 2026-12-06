@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "description": "The shared documentation toolchain for NCode libraries: Astro Starlight, the NCode theme, the sample and link plugins, and the reusable GitHub Pages workflow.",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22.23.4",
-    "npm": ">=11.10.0"
+    "pnpm": ">=12.26.0"
   },
   "scripts": {
     "build": "node scripts/site.mjs build fixture",

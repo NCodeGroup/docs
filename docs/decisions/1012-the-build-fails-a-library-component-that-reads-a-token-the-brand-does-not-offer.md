@@ -1,6 +1,6 @@
 # 1012. The build fails a library component that reads a token the brand does not offer
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1022)
 - **Date:** 2026-11-18
 - **Deciders:** NCode Group
 

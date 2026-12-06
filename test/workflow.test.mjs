@@ -85,5 +85,8 @@ describe('the site workflow and the pnpm settings', () => {
   it('take only releases at least three days old, and run no unreviewed build script (R3)', () => {
     assert.match(workspace, /^minimumReleaseAge: 4320$/m);
     assert.match(workspace, /^strictDepBuilds: true$/m);
+    assert.match(workspace, /^publicHoistPattern:\n {2}- '@bruits\/satteri-\*'$/m);
+    assert.match(workspace, /^saveExact: true$/m);
+    assert.match(workspace, /^allowBuilds:\n(?: {2}#.*\n)* {2}fsevents: false$/m);
   });
 });

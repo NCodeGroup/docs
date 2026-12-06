@@ -19,7 +19,8 @@ and runs no script.**
 1. The toolchain takes ADR-0202: `package.json` pins pnpm in `packageManager`, `pnpm-lock.yaml` locks the packages, and
    `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320`, `strictDepBuilds: true`, `saveExact: true` and an
    `allowBuilds` entry for each dependency with a build script (`fsevents: false`: it runs on macOS only and ships its
-   binary built).
+   binary built). It hoists `@bruits/satteri-*` to the root `node_modules` with `publicHoistPattern`, because Astro
+   bundles `satteri` into the build's chunks, which load its platform binding from there.
 2. Every install is `pnpm install --frozen-lockfile`. `site.yml` adds `--prod --ignore-scripts`, so a library's build
    installs no devDependency and runs no script, and it installs pnpm with `pnpm/action-setup`, pinned by commit and
    reading `toolchain/package.json`.

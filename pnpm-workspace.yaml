@@ -9,3 +9,6 @@ saveExact: true
 allowBuilds:
   # An optional dependency on macOS only, which ships its binary built: its install script never needs to run.
   fsevents: false
+# Astro bundles satteri into the build's chunks, which load its platform binding from the root node_modules (ADR-1022).
+publicHoistPattern:
+  - '@bruits/satteri-*'

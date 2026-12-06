@@ -10,7 +10,7 @@
 // selector, the page and the page index stand together in the middle, a hero with no picture is one
 // column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
 //
-// The browser is the headless Chromium that the locked playwright-core names. "npm run browser"
+// The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
 // skipped and says so; DOCS_REQUIRE_BROWSER=1 makes that a failure, as CI sets it.
 import assert from 'node:assert/strict';
@@ -28,9 +28,9 @@ try {
 } catch (error) {
   if (process.env.DOCS_REQUIRE_BROWSER)
     throw new Error(
-      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "npm run browser" first.\n${error.message}`,
+      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "pnpm run browser" first.\n${error.message}`,
     );
-  missing = `the browser did not start, and "npm run browser" installs it: ${error.message.split('\n')[0]}`;
+  missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
 
 /** The colour of the pixel at `x`, `y` of the page's window, as [red, green, blue], read from a screenshot. */

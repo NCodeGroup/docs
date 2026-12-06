@@ -384,7 +384,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
-| `src/components/` | The shared components, and the three Starlight overrides |
+| `src/components/` | The shared components, and the four Starlight overrides |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
 | `schema/site.config.schema.json` | The site configuration's schema |
@@ -398,8 +398,8 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 
 The look is NCode's design system, Instrument, from [NCodeGroup/brand](https://github.com/NCodeGroup/brand).
 `vendor/brand/` holds the files `vendor/brand/brand.lock.json` names from one of its releases, in the release's own
-folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens, the code
-blocks' syntax theme, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are
+folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens, the syntax
+theme of a quiet listing, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are
 never edited here: `pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock
 pins. `src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the
 brand's public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its
@@ -407,9 +407,11 @@ colour roles and its measures, and the Starlight properties `css/starlight.css` 
 or reads a step of a colour ramp or of the type scale, which a brand release may change, and the tests fail when either
 reads such a step or a custom property no vendored stylesheet defines
 ([ADR-1008](docs/decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)).
-The theme also keeps the sidebar, the page and the "On this page" panel together in the middle of a window wider
-than the three, as the brand's own documentation scene does, and gives a hero with no image one column
-([ADR-1020](docs/decisions/1020-the-sidebar-the-page-and-the-page-index-stand-together-in-the-middle-of-a-wide-window-and-a-hero-with-no-image-is-one-column.md)).
+The theme draws a page in the brand's calm style: the site bar and the navigation are words on the page, one sheet
+holds the page and its "On this page" index, and listings are quiet, on the brand's code surface with a head that names
+the file or the language. The frame is no wider than 90rem, in the middle of a wider window, and a hero with no image is
+one column
+([ADR-1023](docs/decisions/1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)).
 
 ### Updating and releasing
 

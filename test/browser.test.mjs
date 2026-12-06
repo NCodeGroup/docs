@@ -349,25 +349,36 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     assert.ok(Math.abs(wide.edge) <= 1, `the sheet ends ${wide.edge} px from the gutter the navigation starts at`);
   });
 
-  it("draws the index's first entry in the current colour at the top of a page", async () => {
+  it("draws the index's first entry, and no other, in the current colour at the top of a page", async () => {
     for (const colorScheme of ['light', 'dark']) {
       const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
       await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
       await tab.evaluate(() => document.fonts.ready);
       await tab.evaluate(() => window.scrollTo(0, 0));
       const found = await tab.evaluate(() => {
+        // No fixture page has an h3, so nest a copy of the list under the first entry, as Starlight renders an h3's entries.
+        const list = document.querySelector('starlight-toc nav > ul');
+        const copy = list.cloneNode(true);
+        for (const link of copy.querySelectorAll('a')) link.removeAttribute('aria-current');
+        list.querySelector(':scope > li').append(copy);
         const colour = (selector) => getComputedStyle(document.querySelector(selector)).color;
         const probe = document.body.appendChild(document.createElement('span'));
         probe.style.color = 'var(--nc-color-primary-text)';
         const current = getComputedStyle(probe).color;
         probe.remove();
         return {
-          first: colour('starlight-toc li:first-child > a'),
-          second: colour('starlight-toc li:nth-child(2) > a'),
+          first: colour('starlight-toc nav > ul > li:first-child > a'),
+          second: colour('starlight-toc nav > ul > li:nth-child(2) > a'),
           current,
+          currents: [...document.querySelectorAll('starlight-toc a')]
+            .filter((a) => getComputedStyle(a).color === current)
+            .map((a) => a.getAttribute('href')),
+          nested: document.querySelectorAll('starlight-toc nav > ul > li > ul a').length,
         };
       });
       await tab.close();
+      assert.ok(found.nested > 0, 'the index has a nested list');
+      assert.deepEqual(found.currents, ['#_top'], `the entries in the current colour in the ${colorScheme} scheme`);
       assert.equal(found.first, found.current, `the first entry in the ${colorScheme} scheme`);
       assert.notEqual(found.second, found.current, `the second entry in the ${colorScheme} scheme`);
     }

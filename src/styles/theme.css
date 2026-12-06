@@ -944,9 +944,9 @@ starlight-toc a {
 }
 starlight-toc a:hover { color: var(--nc-color-text); }
 /* Starlight marks a section only once it is within 53 px of its band's top, so at the top of a page the
-   first entry stands as current. */
+   first entry of the index stands as current; nav > ul keeps the first entry of an h3's nested list out of it. */
 starlight-toc a[aria-current='true'],
-starlight-toc:not(:has(a[aria-current='true'])) li:first-child > a {
+starlight-toc:not(:has(a[aria-current='true'])) nav > ul > li:first-child > a {
   border-inline-start-color: var(--nc-color-primary-text);
   color: var(--nc-color-primary-text);
 }

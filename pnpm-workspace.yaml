@@ -4,3 +4,8 @@
 minimumReleaseAge: 4320
 # An install fails on a dependency build script that no allowBuilds entry allows, whatever pnpm's default (ADR-0202).
 strictDepBuilds: true
+# package.json names each package's exact version, and pnpm add writes one the same way (ADR-1022).
+saveExact: true
+allowBuilds:
+  # An optional dependency on macOS only, which ships its binary built: its install script never needs to run.
+  fsevents: false

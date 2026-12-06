@@ -10,8 +10,8 @@ import { root } from './helpers.mjs';
 
 // pnpm passes every argument after a script's name to the script, so a documented pnpm command writes no `--`
 // separator, and a contributor or workflow runs no npm command but the one that installs pnpm (ADR-1022).
-// Template-owned files are skipped because template updates replace them, and so are the decision records, whose
-// amended records keep their text.
+// Template-owned files are skipped because template updates replace them, and so are the project's decision records
+// that keep their npm text: the ones ADR-1022 amends, and ADR-1022, which names what they say.
 const SKIPPED = [
   'vendor/',
   '.template/',
@@ -20,7 +20,15 @@ const SKIPPED = [
   '.github/agents/',
   '.github/instructions/project-template.instructions.md',
   '.claude/',
-  'docs/decisions/',
+  'docs/decisions/project-template/',
+  'docs/decisions/1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md',
+  'docs/decisions/1005-biome-lints-astro-components-without-formatting-them.md',
+  'docs/decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md',
+  'docs/decisions/1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md',
+  'docs/decisions/1011-a-site-can-require-headings-on-the-pages-a-glob-names-and-the-build-fails-a-page-without-them.md',
+  'docs/decisions/1012-the-build-fails-a-library-component-that-reads-a-token-the-brand-does-not-offer.md',
+  'docs/decisions/1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md',
+  'docs/decisions/1022-the-toolchain-installs-with-pnpm-and-the-site-workflow-installs-its-production-packages-without-scripts.md',
   'docs/best-practices-criteria.md',
   'CLAUDE.md',
 ];

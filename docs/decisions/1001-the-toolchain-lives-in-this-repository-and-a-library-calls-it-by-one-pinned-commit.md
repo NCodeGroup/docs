@@ -1,6 +1,6 @@
 # 1001. The toolchain lives in this repository, and a library calls it by one pinned commit
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1022)
 - **Date:** 2026-11-15
 - **Deciders:** NCode Group
 

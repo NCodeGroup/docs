@@ -1,0 +1,71 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The package's badges, the same set in the same order on every NCode site: version, downloads, CI, coverage where
+// the project publishes it, target framework, OpenSSF Scorecard, OpenSSF Best Practices where the project is
+// registered, and license. A component because each site wrote its own row, and no two rows agreed. Everything comes
+// from `package` and `repository` in site.config.json; it takes no props and draws nothing without `package`.
+import { site } from 'virtual:ncode-docs/site';
+
+const { package: nuget, repository } = site;
+const slug = new URL(repository.url).pathname.replace(/^\/|\/$/g, '');
+const badges: { alt: string; src: string; href: string }[] = [];
+if (nuget) {
+  const id = nuget.id;
+  const page = `https://www.nuget.org/packages/${id}`;
+  const project = nuget.project ?? `src/${id}/${id}.csproj`;
+  const workflow = nuget.workflow ?? 'ci.yml';
+  const raw = `https://raw.githubusercontent.com/${slug}/${repository.branch}/${project}`;
+  badges.push(
+    { alt: 'NuGet version', src: `https://img.shields.io/nuget/v/${id}?logo=nuget`, href: `${page}/` },
+    { alt: 'NuGet downloads', src: `https://img.shields.io/nuget/dt/${id}?logo=nuget`, href: `${page}/` },
+    {
+      alt: 'CI',
+      src: `${repository.url}/actions/workflows/${workflow}/badge.svg?branch=${repository.branch}`,
+      href: `${repository.url}/actions/workflows/${workflow}?query=branch%3A${repository.branch}`,
+    },
+  );
+  if (nuget.coverage) {
+    badges.push({
+      alt: 'Coverage',
+      src: `https://codecov.io/gh/${slug}/branch/${repository.branch}/graph/badge.svg`,
+      href: `https://codecov.io/gh/${slug}`,
+    });
+  }
+  badges.push(
+    {
+      alt: 'Target framework',
+      src: `https://img.shields.io/badge/dynamic/xml?url=${encodeURIComponent(raw)}&query=${encodeURIComponent('//TargetFramework | //TargetFrameworks')}&label=target&logo=dotnet&color=512BD4`,
+      href: `${page}#supportedframeworks-body-tab`,
+    },
+    {
+      alt: 'OpenSSF Scorecard',
+      src: `https://api.scorecard.dev/projects/github.com/${slug}/badge`,
+      href: `https://scorecard.dev/viewer/?uri=github.com/${slug}`,
+    },
+  );
+  if (nuget.bestPractices) {
+    badges.push({
+      alt: 'OpenSSF Best Practices',
+      src: `https://www.bestpractices.dev/projects/${nuget.bestPractices}/badge`,
+      href: `https://www.bestpractices.dev/projects/${nuget.bestPractices}`,
+    });
+  }
+  badges.push({
+    alt: 'License',
+    src: `https://img.shields.io/github/license/${slug}`,
+    href: `${repository.url}/blob/${repository.branch}/LICENSE.txt`,
+  });
+}
+---
+
+{badges.length > 0 && (
+  <ul class="ncode-badges not-content">
+    {badges.map(({ alt, src, href }) => (
+      <li>
+        <a href={href}><img src={src} alt={alt} loading="lazy" decoding="async" /></a>
+      </li>
+    ))}
+  </ul>
+)}

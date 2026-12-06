@@ -1,0 +1,37 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The landing page's head, the same on every NCode site: the package's name engraved, the one headline, the line
+// under it, the page's keys, and the command that installs the package. An override because Starlight's hero is a
+// picture beside its copy, laid out for a page with no navigation: here the landing page stands in the same sheet as
+// every other page, and each site would otherwise draw a hero of its own. It takes the headline, the line and the
+// keys from the page's `hero` frontmatter and the rest from site.config.json; a `hero.image` is not drawn.
+import { Code, LinkButton } from '@astrojs/starlight/components';
+import { site } from 'virtual:ncode-docs/site';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline = site.description, actions = [] } = data.hero ?? {};
+const install = site.package ? `dotnet add package ${site.package.id}` : undefined;
+---
+
+<div class="ncode-hero not-content">
+  <p class="ncode-hero__eyebrow ncode-label" translate="no">{site.title}</p>
+  <h1 id="_top" data-page-title set:html={title} />
+  {tagline && <div class="ncode-hero__tagline" set:html={tagline} />}
+  {actions.length > 0 && (
+    <div class="ncode-hero__actions">
+      {actions.map(({ attrs: { class: className, ...attrs } = {}, icon, link: href, text, variant }) => (
+        <LinkButton {href} {variant} icon={icon?.name} class:list={[className]} {...attrs}>
+          {text}
+          {icon?.html && <Fragment set:html={icon.html} />}
+        </LinkButton>
+      ))}
+    </div>
+  )}
+  {install && (
+    <div class="ncode-hero__install">
+      <Code code={install} lang="sh" />
+    </div>
+  )}
+</div>

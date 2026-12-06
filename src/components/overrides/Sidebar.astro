@@ -1,0 +1,33 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The navigation. An override because a product's navigation shows one section at a time, the one being read, which
+// the site bar names; below 50rem, where the site bar has no room for the sections, they stand above the list. A
+// library's navigation is Starlight's: every group.
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import { site } from 'virtual:ncode-docs/site';
+import { sections } from '../../sections';
+
+const { sidebar } = Astro.locals.starlightRoute;
+const all = site.kind === 'product' ? sections(sidebar) : [];
+const current = all.find((section) => section.current) ?? all[0];
+---
+
+{current ? (
+  <>
+    <nav class="ncode-sections ncode-sections--list md:sl-hidden" aria-label="Sections">
+      {all.map(({ label, href, current: isCurrent }) => (
+        <a href={href} aria-current={isCurrent ? 'true' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <p class="ncode-section-name ncode-label">{current.label}</p>
+    <SidebarPersister><SidebarSublist sublist={current.entries} /></SidebarPersister>
+  </>
+) : (
+  <SidebarPersister><SidebarSublist sublist={sidebar} /></SidebarPersister>
+)}
+
+<div class="md:sl-hidden"><MobileMenuFooter /></div>

@@ -8,14 +8,18 @@
  * the tokens, css/fonts.css the typefaces, and css/starlight.css Starlight's own custom properties,
  * mapped onto the tokens. customCss in astro.config.mjs loads them before this file. The rules below
  * depend on the markup of one Starlight version, so they live here, beside the version they were
- * written for, and restyle it with the system's grammar:
+ * written for.
  *
- *   Plate   a flush part of the case: hairline edge, 1px lip.         the sidebar, the page sheet, cards
- *   Key     anything you press: raised on a lip, travels down.         buttons, tabs, previous and next
- *   Well    anything you fill: a shade under its top edge.             the search field
- *   Lamp    state, always beside a word.                               the current page, the current section
- *   Screen  values on a deep field of the brand hue.                   code (see ec.config.mjs)
- *   Label   names are engraved (narrow capitals); values are monospace.
+ * A documentation page is read, so the page is quiet and the instrument is kept for what a reader acts on:
+ *
+ *   Sheet   the one framed part: the page being read, a hairline edge on the case.
+ *   Key     what a reader presses to act: a hero's actions. Every other link is a word, or a ghost key.
+ *   Well    what a reader fills: the search field.
+ *   Screen  values on a deep field of the brand hue: code (see ec.config.mjs).
+ *   Label   a name engraved in narrow capitals, once per part: where the page is, "On this page", a column's head.
+ *
+ * The navigation and the page index are words on the case, with no plate around them, and state is said with the
+ * brand's colour and a wash, never with a lamp beside every entry.
  *
  * A token swap needs no change here: nothing below states a colour, a font or a radius of its own. Every custom
  * property it reads is one of the brand's public tokens, a type role, a colour role or a measure, or one of
@@ -26,23 +30,80 @@
  * specificity contest; where a rule only repeats what Starlight does, it is not here.
  */
 
-/* ================================================================== 1. Shorthands */
+/* ================================================================== 0. Proposed for the brand */
 
-/* A key at rest and a key held down. */
-:root {
-  --ncode-key-shadow: inset 0 1px 0 var(--nc-color-glint), 0 var(--nc-travel) 0 var(--nc-color-lip);
-  --ncode-latched-shadow: inset 0 var(--nc-travel) 0 var(--nc-color-shade);
+/* What the calm layout asks of the brand. Each value below is the brand's to set, in its type roles, its tokens and
+   css/starlight.css, and stands here only while the layout is a proposal. The mark and its braces are as they are.
+
+   Type. Running text is 17 pixels on a line of 1.75; a listing 14; the navigation 15. A heading is the brand's sans at
+   its normal width, bold, where the brand sets it narrow: a page that is read is not a faceplate.
+   Code. A listing stands on a quiet surface of the page's own greys, lighter than the sheet in the light theme and
+   darker in the dark one, with the brand's blue for keywords and its amber for literals, where the brand sets every
+   listing on a deep field of blue in both themes. */
+:root,
+:root[data-theme='light'],
+::backdrop {
+  --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.75;
+  --sl-text-code: var(--sl-text-sm);
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.375rem;
+  --sl-text-h4: var(--sl-text-lg);
+  --sl-content-gap-y: 1.5rem;
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: var(--nc-space-6);
+  --sl-sidebar-width: 17rem;
+  /* The sheet holds a listing line of 95 characters at the listing's size inside its padding. */
+  --sl-content-width: 53rem;
+  --ncode-text-nav: 0.9375rem;
+  --ncode-heading-stretch: 100%;
+  --ncode-heading-weight: 700;
+  --ncode-heading-tracking: -0.02em;
+  /* The sheet of documentation: the brightest surface in the light theme, a plate in the dark one, where the
+     brightest surface is a grey that code and text both lose contrast on. */
+  --ncode-color-sheet: light-dark(var(--nc-color-surface-raised), var(--nc-color-surface));
+}
+@media (min-width: 50rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-content-pad-x: 2.5rem;
+  }
+}
+/* On a phone a listing keeps the brand's code size, so more of a line is in view. */
+@media (max-width: 40rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-text-body: var(--sl-text-base);
+    --sl-text-code: var(--sl-text-xs);
+    --sl-text-h1: 2rem;
+    --sl-text-h2: 1.5rem;
+  }
+}
+/* A listing's colours, each a role the page already has. */
+.expressive-code,
+.ncode-readout {
+  --nc-color-screen: light-dark(var(--nc-color-surface-sunken), var(--nc-color-page));
+  --nc-color-screen-raised: var(--nc-color-primary-subtle);
+  --nc-color-screen-border: var(--nc-color-border);
+  --nc-color-screen-lit: var(--nc-color-primary-text);
+  --nc-color-on-screen: var(--nc-color-text);
+  --nc-color-on-screen-secondary: var(--nc-color-text-secondary);
+  --nc-color-on-screen-muted: var(--nc-color-text-muted);
+  --nc-color-screen-hot: var(--nc-color-warning-text);
 }
 
-/* The frame: the selector, the sheet and the page index stand together in the middle of a wide window, as they do in
-   the brand's documentation scene, so the index stays beside the text it indexes. The frame is as wide as its parts:
-   the selector, the sheet around a listing of full width, with its padding, its edges and its margin, and the page
-   index. The gutter is what a wider window leaves on each side; section 4 gives it to the site bar and sections 5
-   and 6 to the selector and the page. A percentage in it is of the window's width wherever it is read. */
+/* ================================================================== 1. Shorthands */
+
+/* The frame: the navigation, the sheet and the page index stand together in the middle of a wide window, so the
+   index stays beside the text it indexes. The frame is as wide as its parts: the navigation, the sheet around a
+   listing of full width, with its padding and its edges, the space between the sheet and the index, and the index.
+   The gutter is what a wider window leaves on each side; section 4 gives it to the site bar and sections 5 and 6 to
+   the navigation and the page. A percentage in it is of the window's width wherever it is read. */
 :root {
-  --ncode-index-width: 15rem;
-  --ncode-sheet: calc(var(--sl-content-width) + 2 * var(--sl-content-pad-x) + 2 * var(--nc-border-hair) + var(--nc-space-4));
-  --ncode-frame: calc(var(--sl-sidebar-width) + var(--ncode-sheet) + var(--ncode-index-width));
+  --ncode-index-width: 13rem;
+  --ncode-sheet: calc(var(--sl-content-width) + 2 * var(--sl-content-pad-x) + var(--ncode-index-width) + 2 * var(--nc-border-hair));
+  --ncode-frame: calc(var(--sl-sidebar-width) + var(--ncode-sheet) + var(--nc-space-6));
   --ncode-gutter: max(0rem, (100% - var(--ncode-frame)) / 2);
 }
 
@@ -55,30 +116,33 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Each heading takes the brand's role for its level on a long-form page; its size is Starlight's for that
-   level, which css/starlight.css sets for each width. */
+/* Each heading takes the brand's role for its level; its size is Starlight's for that level, which section 0 sets. */
 h1,
 .sl-markdown-content h1:not(:where(.not-content *)) {
-  font: var(--nc-type-title-long);
+  font: var(--nc-type-title);
   font-size: var(--sl-text-h1);
-  font-stretch: var(--nc-type-title-long-stretch);
-  letter-spacing: var(--nc-type-title-long-tracking);
+  font-stretch: var(--ncode-heading-stretch);
+  font-weight: var(--ncode-heading-weight);
+  letter-spacing: var(--ncode-heading-tracking);
   text-wrap: balance;
 }
 h2,
 .sl-markdown-content h2:not(:where(.not-content *)) {
   font: var(--nc-type-heading-long);
   font-size: var(--sl-text-h2);
-  font-stretch: var(--nc-type-heading-long-stretch);
-  letter-spacing: var(--nc-type-heading-long-tracking);
+  font-stretch: var(--ncode-heading-stretch);
+  font-weight: var(--ncode-heading-weight);
+  letter-spacing: var(--ncode-heading-tracking);
+  line-height: 1.25;
   text-wrap: balance;
 }
 h3,
 .sl-markdown-content h3:not(:where(.not-content *)) {
   font: var(--nc-type-subheading);
   font-size: var(--sl-text-h3);
-  font-stretch: var(--nc-type-subheading-stretch);
-  letter-spacing: var(--nc-type-subheading-tracking);
+  font-stretch: var(--ncode-heading-stretch);
+  font-weight: var(--ncode-heading-weight);
+  letter-spacing: var(--ncode-heading-tracking);
   text-wrap: balance;
 }
 .sl-markdown-content :is(h4, h5):not(:where(.not-content *)) {
@@ -89,27 +153,23 @@ h3,
 .sl-markdown-content h4:not(:where(.not-content *)) { font-size: var(--sl-text-h4); }
 .sl-markdown-content h5:not(:where(.not-content *)) { font-size: var(--sl-text-h5); }
 
-/* Running text is read: the reading role, on the measure section 6 gives it. On a phone it is the body size,
-   as the brand's long-form page is there. */
+/* Running text is read: the reading role, at the size and on the line section 0 sets, on the measure section 6
+   gives it. */
 .sl-markdown-content {
   font: var(--nc-type-reading);
+  font-size: var(--sl-text-body);
   font-stretch: var(--nc-type-reading-stretch);
   letter-spacing: var(--nc-type-reading-tracking);
-}
-@media (max-width: 40rem) {
-  .sl-markdown-content { font-size: var(--sl-text-base); }
+  line-height: var(--sl-line-height);
 }
 .sl-markdown-content p { text-wrap: pretty; }
 
-/* Engraved: the name of a thing. */
+/* Engraved: the name of a fixed part. A page has one, the name of its index; a column's head and an alert's word are
+   sentence case, as everything read is. */
 .ncode-label,
-.sidebar-content .large,
 starlight-toc h2,
 mobile-starlight-toc .toggle,
-.starlight-aside__title,
-.pagination-links a > span,
-.sl-markdown-content table.ncode-stacked td[data-label]:not(:where(.not-content *))::before,
-.sl-markdown-content th:not(:where(.not-content *)) {
+.sl-markdown-content table.ncode-stacked td[data-label]:not(:where(.not-content *))::before {
   font: var(--nc-type-label);
   font-stretch: var(--nc-type-label-stretch);
   letter-spacing: var(--nc-type-label-tracking);
@@ -140,12 +200,13 @@ pre {
 
 .sl-markdown-content a:not(:where(.not-content *)) {
   color: var(--nc-color-primary-text);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 .sl-markdown-content a:hover:not(:where(.not-content *)) {
   color: var(--nc-color-primary-text);
-  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
 }
 
 .sl-markdown-content kbd,
@@ -156,11 +217,10 @@ site-search kbd > kbd {
   min-width: 1.25rem;
   height: 1.25rem;
   padding: 0 0.3125rem;
-  border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+  border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-plate);
-  background: var(--nc-color-control);
-  box-shadow: 0 1px 0 var(--nc-color-lip);
-  color: var(--nc-color-text-secondary);
+  background: none;
+  color: var(--nc-color-text-muted);
   font: var(--nc-type-value);
   font-size: 0.625rem;
   font-stretch: var(--nc-type-value-stretch);
@@ -214,7 +274,6 @@ site-search kbd > kbd {
   padding: 0 0.5625rem;
   border-radius: var(--nc-radius-plate);
   background: var(--nc-color-screen);
-  box-shadow: inset 0 var(--nc-travel) 0 var(--nc-color-screen-shade);
   color: var(--nc-color-on-screen);
   font: var(--nc-type-readout);
   font-stretch: var(--nc-type-readout-stretch);
@@ -223,50 +282,50 @@ site-search kbd > kbd {
   white-space: nowrap;
 }
 
-.ncode-key,
-.sl-link-button,
-starlight-theme-select label,
-.sl-menu-button,
-.pagination-links a,
-.sl-link-card {
+/* A key is a filled or an outlined word, with no lip: it answers the pointer with its face. */
+.sl-link-button {
   border: var(--nc-border-hair) solid var(--nc-color-border-strong);
   border-radius: var(--nc-radius-control);
-  background: var(--nc-color-control);
-  box-shadow: var(--ncode-key-shadow);
+  background: none;
+  box-shadow: none;
   color: var(--nc-color-text);
-  transition:
-    translate var(--nc-dur-press) var(--nc-ease-out),
-    box-shadow var(--nc-dur-press) var(--nc-ease-out),
-    background-color var(--nc-dur-quick) var(--nc-ease-out);
+  transition: background-color var(--nc-dur-quick) var(--nc-ease-out), border-color var(--nc-dur-quick) var(--nc-ease-out);
 }
-:is(.ncode-key, .sl-link-button.secondary, .sl-link-button.minimal, starlight-theme-select label, .sl-menu-button, .pagination-links a, .sl-link-card):hover {
-  border-color: var(--nc-color-border-strong);
-  background: var(--nc-color-control-hover);
+.sl-link-button:is(.secondary, .minimal):hover { background: var(--nc-color-ghost-hover); color: var(--nc-color-text); }
+.sl-link-button:is(.secondary, .minimal):active { background: var(--nc-color-ghost-pressed); }
+
+/* A ghost key has no face until it is pointed at: the site bar's links, the theme switch, the menu. */
+.ncode-key,
+starlight-theme-select label,
+.sl-menu-button {
+  border: var(--nc-border-hair) solid transparent;
+  border-radius: var(--nc-radius-control);
+  background: none;
+  box-shadow: none;
+  color: var(--nc-color-text-secondary);
+  transition: background-color var(--nc-dur-quick) var(--nc-ease-out), color var(--nc-dur-quick) var(--nc-ease-out);
+}
+:is(.ncode-key, starlight-theme-select label, .sl-menu-button):hover {
+  background: var(--nc-color-ghost-hover);
   color: var(--nc-color-text);
 }
-:is(.ncode-key, .sl-link-button, .sl-menu-button, .pagination-links a, .sl-link-card):active {
-  translate: 0 var(--nc-travel);
-  box-shadow: inset 0 1px 0 transparent, 0 0 0 var(--nc-color-lip);
-}
-:is(.ncode-key, .sl-link-button.secondary, .sl-link-button.minimal, .sl-menu-button, .pagination-links a, .sl-link-card):active {
-  background: var(--nc-color-control-pressed);
-}
+:is(.ncode-key, .sl-menu-button):active { background: var(--nc-color-ghost-pressed); }
 
 .ncode-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--nc-space-3);
+  gap: var(--nc-space-2);
   min-height: var(--nc-control-md);
-  padding: 0 var(--nc-space-5);
-  font: var(--nc-type-minor);
-  font-size: var(--sl-text-sm);
-  font-stretch: var(--nc-type-minor-stretch);
-  letter-spacing: var(--nc-type-minor-tracking);
+  padding: 0 var(--nc-space-4);
+  font: var(--nc-type-ui);
+  font-stretch: var(--nc-type-ui-stretch);
+  letter-spacing: var(--nc-type-ui-tracking);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
+.ncode-key .ncode-icon { width: 0.75rem; height: 0.75rem; color: var(--nc-color-text-muted); }
 
 /* A value between the mark's own braces. */
 .ncode-braces { display: inline-flex; align-items: center; gap: 0.3em; vertical-align: middle; white-space: nowrap; }
@@ -278,8 +337,8 @@ starlight-theme-select label,
 .ncode-pitfalls > ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--nc-space-5);
-  margin: var(--nc-space-4) 0 0;
+  gap: var(--nc-space-6);
+  margin: var(--nc-space-5) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -287,10 +346,10 @@ starlight-theme-select label,
 .ncode-pitfalls > ul > li > ul {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--nc-space-2);
-  margin: var(--nc-space-2) 0 0;
-  padding-inline-start: var(--nc-space-4);
-  border-inline-start: var(--nc-border-hair) solid var(--nc-color-border);
+  gap: var(--nc-space-3);
+  margin: var(--nc-space-3) 0 0;
+  padding-inline-start: var(--nc-space-5);
+  border-inline-start: var(--nc-border-bold) solid var(--nc-color-border);
   list-style: none;
 }
 .ncode-pitfalls > ul > li > ul > li { margin: 0; }
@@ -300,16 +359,15 @@ starlight-theme-select label,
 
 /* ================================================================== 4. The site bar */
 
+/* One bar across the window, ruled off from the page below it. */
 .page > .header {
-  border-bottom: 0;
+  border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
   background: var(--nc-color-page);
 }
 @media (min-width: 50rem) {
   .page > .header { padding-inline: calc(var(--ncode-gutter) + var(--sl-nav-pad-x)); }
-  /* The search field starts where the page does: the first column is as wide as the selector. */
-  [data-has-sidebar] .page > .header > .header {
-    grid-template-columns: minmax(calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x) - var(--sl-nav-gap)), auto) 1fr auto;
-  }
+  /* The brand, then what a product names; the search field and the links stand at the end of the bar. */
+  .page > .header > .header { grid-template-columns: auto 1fr auto; }
 }
 
 .ncode-brand {
@@ -326,26 +384,55 @@ starlight-theme-select label,
   padding-inline-start: var(--nc-space-4);
   border-inline-start: var(--nc-border-hair) solid var(--nc-color-border-strong);
   font: var(--nc-type-subheading);
-  font-stretch: var(--nc-type-subheading-stretch);
-  letter-spacing: var(--nc-type-subheading-tracking);
+  font-size: var(--sl-text-lg);
+  font-stretch: var(--ncode-heading-stretch);
+  letter-spacing: var(--ncode-heading-tracking);
   line-height: 1.15;
 }
 
-/* The search field is a well: cut in, with a shade under its top edge. */
+/* A product's sections: words in the site bar, the one being read in the text colour over a rule in the brand's. */
+.ncode-bar { align-items: center; gap: var(--nc-space-6); min-width: 0; }
+.ncode-sections { align-items: stretch; gap: var(--nc-space-2); height: var(--sl-nav-height); margin-block: calc(-1 * var(--sl-nav-pad-y)); }
+.ncode-sections a {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--nc-space-4);
+  border-block: var(--nc-border-bold) solid transparent;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-ui);
+  font-stretch: var(--nc-type-ui-stretch);
+  letter-spacing: var(--nc-type-ui-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ncode-sections a:hover { color: var(--nc-color-text); }
+.ncode-sections a[aria-current='true'] { border-block-end-color: var(--nc-color-primary-text); color: var(--nc-color-text); font-weight: 600; }
+/* Starlight's search element has no box of its own, so its field is what stands at the end of the bar. */
+site-search > button[data-open-modal] { margin-inline-start: auto; }
+/* Below 50rem the site bar has no room for the sections, so they stand above the navigation's list. */
+.ncode-sections--list { display: none; }
+@media (max-width: 49.99rem) {
+  .ncode-sections--list { display: grid; height: auto; margin: 0 0 var(--nc-space-5); padding-bottom: var(--nc-space-5); border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
+  .ncode-sections--list a { min-height: var(--nc-control-lg); border: 0; font-size: var(--sl-text-base); }
+  .ncode-sections--list a[aria-current='true'] { color: var(--nc-color-primary-text); }
+}
+.ncode-section-name { margin: 0 0 var(--nc-space-4); color: var(--nc-color-text); font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); text-transform: none; }
+
+/* The search field is a well, drawn quietly: it is found by its word and its glass, not by its edge. */
 site-search > button[data-open-modal] {
   color: var(--nc-color-text-muted);
 }
 @media (min-width: 50rem) {
   site-search > button[data-open-modal] {
     min-height: var(--nc-control-md);
-    max-width: 24rem;
-    border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+    width: 17rem;
+    max-width: 100%;
+    border: var(--nc-border-hair) solid var(--nc-color-border);
     border-radius: var(--nc-radius-control);
     background: var(--nc-color-well);
-    box-shadow: var(--nc-elevation-recessed);
     font-size: var(--sl-text-sm);
   }
-  site-search > button[data-open-modal]:hover { border-color: var(--nc-color-text-secondary); color: var(--nc-color-text); }
+  site-search > button[data-open-modal]:hover { border-color: var(--nc-color-border-strong); color: var(--nc-color-text); }
   site-search > button > kbd { gap: 0.25rem; border: 0; background: none; box-shadow: none; padding: 0; }
 }
 
@@ -371,15 +458,14 @@ site-search #starlight__search {
 site-search #starlight__search mark { background: var(--nc-color-primary-subtle); color: var(--nc-color-text); }
 
 .right-group,
-.social-icons { gap: var(--nc-space-4); }
+.social-icons { gap: var(--nc-space-2); }
 .social-icons::after { content: none; }
 
-/* The theme switch is a key that holds a list. */
+/* The theme switch is a ghost key that holds a list. */
 starlight-theme-select label {
   min-height: var(--nc-control-md);
   padding-inline: var(--nc-space-4) var(--nc-space-3);
   gap: var(--nc-space-2);
-  color: var(--nc-color-text);
 }
 starlight-theme-select select {
   font: var(--nc-type-ui);
@@ -392,162 +478,197 @@ starlight-theme-select .label-icon { order: -1; }
 starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; width: auto; min-height: calc(var(--nc-control-md) - 2px); }
 
 .sl-menu-button {
-  border-radius: var(--nc-radius-control);
   width: var(--nc-control-md);
   height: var(--nc-control-md);
   color: var(--nc-color-text);
 }
-.sl-menu-button:has(~ :popover-open) {
-  translate: 0 var(--nc-travel);
-  background: var(--nc-color-control-pressed);
-  box-shadow: var(--ncode-latched-shadow);
+.sl-menu-button:has(~ :popover-open) { background: var(--nc-color-ghost-pressed); }
+
+/* ================================================================== 5. The navigation */
+
+/* A group's name is a word in the text colour, and its pages are words under it, standing in from a rule. The page
+   being read is said in the brand's colour, with the rule beside it in the same colour. Nothing is engraved, and
+   nothing is a plate. */
+.sidebar-content .large,
+.sidebar-content a.large {
+  display: block;
   color: var(--nc-color-text);
+  font: var(--nc-type-minor);
+  font-size: var(--sl-text-base);
+  font-stretch: var(--nc-type-minor-stretch);
+  letter-spacing: var(--nc-type-minor-tracking);
+  line-height: 1.35;
 }
-
-/* ================================================================== 5. The selector (navigation) */
-
-.sidebar-content .large { display: block; }
-.sidebar-content summary { padding: var(--nc-space-2) 0.625rem; }
-/* A group is a plain label while it is open; its caret shows when it is closed, or pointed at. */
+.sidebar-content summary { padding: var(--nc-space-2) 0; }
+/* A group is a plain name while it is open; its caret shows when it is closed, or pointed at. */
 .sidebar-content summary .caret { color: var(--nc-color-text-muted); width: 1rem; height: 1rem; }
 .sidebar-content details[open] > summary:not(:hover, :focus-visible) .caret { opacity: 0; }
-.sidebar-content .top-level > li + li { margin-top: var(--nc-space-5); }
+.sidebar-content .top-level > li + li { margin-top: var(--nc-space-7); }
+.sidebar-content li + li { margin-top: 0; }
 .sidebar-content ul ul li { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
-.sidebar-content ul ul ul li { margin-inline-start: 0.625rem; }
-.sidebar-content li + li { margin-top: var(--nc-space-1); }
-
-.sidebar-content a {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: var(--nc-control-sm);
-  padding: var(--nc-space-2) 0.625rem;
-  border-radius: var(--nc-radius-control);
+.sidebar-content details > ul {
+  margin-top: var(--nc-space-3);
+  border-inline-start: var(--nc-border-hair) solid var(--nc-color-border);
+}
+/* A group inside a group: a quieter name on the rule, and its pages on a rule of their own. */
+.sidebar-content ul ul summary { padding-inline-start: var(--nc-space-5); }
+.sidebar-content ul ul .large {
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-ui);
-  font-size: var(--sl-text-xs);
+  font-size: var(--ncode-text-nav);
   font-stretch: var(--nc-type-ui-stretch);
   letter-spacing: var(--nc-type-ui-tracking);
-  line-height: 1.3;
-  transition: background-color var(--nc-dur-quick) var(--nc-ease-out);
+  line-height: 1.35;
 }
-.sidebar-content a.large { text-transform: none; letter-spacing: 0; font-stretch: var(--nc-type-ui-stretch); }
-.sidebar-content a > span:first-child { flex: 1 1 auto; }
-.sidebar-content a:hover,
-.sidebar-content a:focus { background: var(--nc-color-control-hover); color: var(--nc-color-text); }
+.sidebar-content ul ul details > ul { margin: 0 0 var(--nc-space-3) var(--nc-space-5); }
 
-/* The current page is latched: pressed into its plate, with its lamp lit. */
+.sidebar-content a:not(.large) {
+  display: block;
+  margin-inline-start: -1px;
+  padding: 0.4375rem var(--nc-space-5);
+  border-inline-start: var(--nc-border-hair) solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-ui);
+  font-size: var(--ncode-text-nav);
+  font-stretch: var(--nc-type-ui-stretch);
+  letter-spacing: var(--nc-type-ui-tracking);
+  line-height: 1.35;
+  transition: color var(--nc-dur-quick) var(--nc-ease-out), border-color var(--nc-dur-quick) var(--nc-ease-out);
+}
+.sidebar-content a:not(.large):hover,
+.sidebar-content a:not(.large):focus { border-inline-start-color: var(--nc-color-border-strong); background: none; color: var(--nc-color-text); }
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover,
 .sidebar-content a[aria-current='page']:focus {
-  background: var(--nc-color-control-pressed);
-  box-shadow: var(--ncode-latched-shadow);
-  color: var(--nc-color-text);
+  border-inline-start-color: var(--nc-color-primary-text);
+  background: none;
+  color: var(--nc-color-primary-text);
+  font-weight: 500;
 }
-.sidebar-content a[aria-current='page']:not(.large) {
-  font: var(--nc-type-minor);
-  font-size: var(--sl-text-xs);
-  font-stretch: var(--nc-type-minor-stretch);
-  letter-spacing: var(--nc-type-minor-tracking);
-  line-height: 1.3;
+/* A product's navigation is one section: its pages stand on the rule the section's name would have given them. */
+.sidebar-content .top-level:has(> li > a) { border-inline-start: var(--nc-border-hair) solid var(--nc-color-border); }
+.sidebar-content .top-level > li > a.large {
+  margin-inline-start: -1px;
+  padding: 0.4375rem var(--nc-space-5);
+  border-inline-start: var(--nc-border-hair) solid transparent;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-ui);
+  font-size: var(--ncode-text-nav);
+  font-stretch: var(--nc-type-ui-stretch);
+  letter-spacing: var(--nc-type-ui-tracking);
+  line-height: 1.35;
 }
-.sidebar-content a[aria-current='page']::after {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-inline-end: 0.1875rem;
-  border-radius: var(--nc-radius-round);
-  background: var(--nc-color-primary-text);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nc-color-primary-text) 24%, transparent);
-}
+.sidebar-content .top-level:has(> li > a) > li + li { margin-top: 0; }
+.sidebar-content .top-level:has(> li > a) > li > details > summary { padding-inline-start: var(--nc-space-5); }
+.sidebar-content .top-level:has(> li > a) > li > details > summary .large { color: var(--nc-color-text-secondary); font: var(--nc-type-ui); font-size: var(--ncode-text-nav); font-stretch: var(--nc-type-ui-stretch); line-height: 1.35; }
+.sidebar-content .top-level:has(> li > a) > li > details > ul { margin: 0 0 var(--nc-space-3) var(--nc-space-5); }
+.sidebar-content .top-level > li > a.large[aria-current='page'] { border-inline-start-color: var(--nc-color-primary-text); color: var(--nc-color-primary-text); font-weight: 500; }
 
 @media (max-width: 49.99rem) {
-  /* Below 50rem the selector is a sheet over the page: an entry is the interface's size there, and as high as a
-     control on a phone. */
-  .sidebar-content a { min-height: var(--nc-control-lg); font-size: var(--sl-text-sm); }
-  .sidebar-content a[aria-current='page']:not(.large) { font-size: var(--sl-text-sm); }
+  /* Below 50rem the navigation is a sheet over the page: an entry is as high as a control on a phone. */
+  .sidebar-content a:not(.large) { padding-block: var(--nc-space-4); font-size: var(--sl-text-base); }
 }
 @media (min-width: 50rem) {
-  /* The selector is a plate on the case, as tall as its list. */
+  /* The navigation stands on the case, with no plate of its own. */
   .sidebar-pane {
     inset-inline-start: var(--ncode-gutter);
     border-inline-end: 0;
-    padding: 0 var(--nc-space-4) var(--nc-space-4);
+    background: none;
     scrollbar-gutter: auto;
     scrollbar-width: thin;
   }
   .sidebar-content {
     height: auto;
     min-height: 0;
-    padding: var(--nc-space-4) var(--nc-space-3);
+    padding: var(--nc-space-7) var(--nc-space-4) var(--nc-space-8) var(--nc-space-6);
     gap: 0;
-    border: var(--nc-border-hair) solid var(--nc-color-border);
-    border-radius: var(--nc-radius-panel);
-    background: var(--nc-color-surface);
-    box-shadow: var(--nc-elevation-flush);
   }
   .sidebar-content::after { content: none; }
 }
 
 /* ================================================================== 6. The page sheet */
 
-/* The page is the brightest sheet on the case. */
-main {
-  --sl-main-pad: 0;
-  margin: 0 var(--nc-space-3) var(--nc-space-3);
+/* The sheet is the one framed part of the page: a hairline edge, and no lip. */
+main { --sl-main-pad: 0; }
+.ncode-sheet {
+  margin: var(--nc-space-4) var(--nc-space-3) var(--nc-space-6);
   border: var(--nc-border-hair) solid var(--nc-color-border);
-  border-radius: var(--nc-radius-panel);
-  background: var(--nc-color-surface-raised);
-  box-shadow: var(--nc-elevation-flush);
+  border-radius: var(--nc-radius-module);
+  background: var(--ncode-color-sheet);
 }
+.ncode-sheet > .main-pane { min-width: 0; isolation: isolate; }
 @media (min-width: 50rem) {
-  main { margin: 0 var(--nc-space-4) var(--nc-space-4) 0; }
-  :root:not([data-has-sidebar]) main { margin-inline-start: var(--nc-space-4); }
-  /* The page keeps to the frame: the gutter stands on each side of the selector and the page together. */
+  .ncode-sheet { margin: var(--nc-space-6) var(--nc-space-6) var(--nc-space-8) 0; }
+  :root:not([data-has-sidebar]) .ncode-sheet { margin-inline-start: var(--nc-space-6); }
+  /* The page keeps to the frame: the gutter stands on each side of the navigation and the page together. */
   .main-frame { padding-inline: var(--ncode-gutter); }
   [data-has-sidebar] .main-frame { padding-inline-start: calc(var(--ncode-gutter) + var(--sl-sidebar-width)); }
 }
 .content-panel { padding-block: var(--nc-space-6); }
 .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 @media (min-width: 50rem) {
-  .content-panel:first-child { padding-top: 2.25rem; }
-  .content-panel:last-child { padding-bottom: var(--nc-space-7); }
+  .content-panel:first-child { padding-top: 2.5rem; }
+  .content-panel:last-child { padding-bottom: var(--nc-space-8); }
 }
 /* The sheet's text starts at its left edge; it is not centred in the column. Beside it the page index takes the
    width of its list, and the sheet the rest of the frame. */
 @media (min-width: 72rem) {
-  [data-has-sidebar] .main-pane { --sl-content-margin-inline: 0; }
-  [data-has-sidebar][data-has-toc] .main-pane { width: calc(100% - var(--ncode-index-width)); }
-  .right-sidebar-container { width: var(--ncode-index-width); }
-  .right-sidebar { width: var(--ncode-index-width); }
+  .ncode-sheet { display: flex; align-items: flex-start; }
+  .ncode-sheet > .main-pane { flex: 1 1 0; order: 1; --sl-content-margin-inline: 0; }
+  /* The index stands inside the sheet, at its end, and stays in view while the page scrolls under it. */
+  .ncode-sheet > .right-sidebar-container {
+    order: 2;
+    flex: none;
+    position: sticky;
+    top: var(--sl-nav-height);
+    width: var(--ncode-index-width);
+    max-height: calc(100vh - var(--sl-nav-height));
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
   .right-sidebar-panel .sl-container { width: auto; max-width: none; }
 }
 
-/* Where the page is, its title, and its description as the lede. */
-.ncode-crumbs { display: flex; flex-wrap: wrap; gap: var(--nc-space-3); margin: 0; }
-.ncode-crumbs__page { color: var(--nc-color-text-secondary); }
-.content-panel .sl-container > .ncode-crumbs + h1 { margin-top: var(--nc-space-4); }
+/* The head of a page: where it is, its title, and its description as the lede, ruled off from the text. */
 .content-panel .sl-container > h1 { color: var(--nc-color-text); font-size: var(--sl-text-h1); }
 .content-panel .sl-container > .ncode-lead {
   max-width: var(--nc-measure);
-  margin-top: var(--nc-space-4);
+  margin-top: var(--nc-space-5);
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-lead);
+  font-size: var(--sl-text-lg);
   font-stretch: var(--nc-type-lead-stretch);
   letter-spacing: var(--nc-type-lead-tracking);
+  line-height: 1.6;
   text-wrap: pretty;
 }
+.content-panel:first-child:not(:last-child) { padding-bottom: 0; }
+.content-panel:first-child:not(:last-child) > .sl-container {
+  padding-bottom: var(--nc-space-7);
+  border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
+}
+.content-panel:first-child:not(:last-child) + .content-panel { padding-top: var(--nc-space-7); }
 
 /* Running text keeps the brand's reading measure; screens, tables, tabs and cards may use the whole sheet. */
 .sl-markdown-content > :where(p, ul, ol, dl, blockquote, .starlight-aside, .sl-heading-wrapper, h1, h2, h3, h4, h5, h6, details):not(:where(.not-content *)) {
   max-width: var(--nc-measure);
 }
 .sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) { color: var(--nc-color-text); }
-.sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: 2.5rem; }
-.sl-markdown-content > .sl-heading-wrapper.level-h2 + * { margin-top: var(--nc-space-4); }
-.sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: var(--nc-space-7); }
-.sl-markdown-content > .sl-heading-wrapper.level-h3 + * { margin-top: var(--nc-space-3); }
+/* A section starts after a clear space, and its heading stands close to the text it names. */
+.sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: var(--nc-space-9); }
+.sl-markdown-content > .sl-heading-wrapper.level-h2:first-child { margin-top: 0; }
+.sl-markdown-content > .sl-heading-wrapper.level-h2 + * { margin-top: var(--nc-space-5); }
+.sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: var(--nc-space-8); }
+.sl-markdown-content > .sl-heading-wrapper.level-h3 + * { margin-top: var(--nc-space-4); }
+.sl-markdown-content > .sl-heading-wrapper.level-h4 { margin-top: var(--nc-space-7); }
+.sl-markdown-content li + li:not(:where(.not-content *)) { margin-top: var(--nc-space-3); }
+/* A screen, a table and a picture stand a little further from the text than a paragraph does. */
+.sl-markdown-content > :is(.expressive-code, .ncode-table, table, figure):not(:where(.not-content *)),
+.sl-markdown-content > :is(.expressive-code, .ncode-table, table, figure):not(:where(.not-content *)) + :not(.sl-heading-wrapper, .ncode-source) {
+  margin-top: var(--nc-space-6);
+}
 
 /* A page that is a procedure numbers its sections in the margin (frontmatter: numbered: true). */
 main:has(h1[data-numbered]) .sl-markdown-content { counter-reset: ncode-step; }
@@ -556,26 +677,17 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   content: counter(ncode-step, decimal-leading-zero);
   display: block;
   margin-bottom: var(--nc-space-3);
-  color: var(--nc-color-text-muted);
+  color: var(--nc-color-primary-text);
   font: var(--nc-type-value);
-  font-size: var(--sl-text-2xs);
+  font-size: var(--sl-text-xs);
   font-stretch: var(--nc-type-value-stretch);
   letter-spacing: var(--nc-type-value-tracking);
   line-height: 1;
 }
-@media (min-width: 50rem) {
-  main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2 { position: relative; }
-  main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2::before {
-    position: absolute;
-    inset-inline-end: 100%;
-    top: 0.85em;
-    margin: 0 1.125rem 0 0;
-  }
-}
 
 /* A file a page includes is captioned with its link to GitHub, under the code block. */
 .sl-markdown-content .ncode-source {
-  margin-top: var(--nc-space-2);
+  margin-top: var(--nc-space-3);
   color: var(--nc-color-text-muted);
   font: var(--nc-type-value);
   font-size: var(--sl-text-2xs);
@@ -586,16 +698,16 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 .sl-markdown-content .ncode-source a { color: inherit; }
 .sl-markdown-content .ncode-source a:hover { color: var(--nc-color-primary-text); }
 
-/* ---- Callouts: an alert with a signal bar; caution wears hazard tape. */
+/* ---- Callouts: a wash with a signal bar; caution wears hazard tape. */
 .starlight-aside {
   position: relative;
-  padding: var(--nc-space-4) var(--nc-space-5) 0.8125rem 1.25rem;
-  border: var(--nc-border-hair) solid var(--alert-border);
+  padding: var(--nc-space-5) var(--nc-space-6) var(--nc-space-5) calc(var(--nc-space-6) + 3px);
+  border: 0;
   border-radius: var(--nc-radius-control);
   background: var(--alert-bg);
   color: var(--nc-color-text);
-  font-size: var(--sl-text-sm);
-  line-height: 1.55;
+  font-size: var(--sl-text-base);
+  line-height: 1.65;
   overflow: hidden;
 }
 .starlight-aside::before {
@@ -603,32 +715,30 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 5px;
+  width: 3px;
   background: var(--alert-mark);
 }
-.starlight-aside--note { --alert-mark: var(--nc-color-info-mark); --alert-text: var(--nc-color-info-text); --alert-bg: var(--nc-color-info-subtle); --alert-border: var(--nc-color-info-border); }
-.starlight-aside--tip { --alert-mark: var(--nc-color-success-mark); --alert-text: var(--nc-color-success-text); --alert-bg: var(--nc-color-success-subtle); --alert-border: var(--nc-color-success-border); }
-.starlight-aside--caution { --alert-mark: var(--nc-color-warning-mark); --alert-text: var(--nc-color-warning-text); --alert-bg: var(--nc-color-warning-subtle); --alert-border: var(--nc-color-warning-border); padding-inline-start: 1.5rem; }
-.starlight-aside--danger { --alert-mark: var(--nc-color-danger-mark); --alert-text: var(--nc-color-danger-text); --alert-bg: var(--nc-color-danger-subtle); --alert-border: var(--nc-color-danger-border); }
+.starlight-aside--note { --alert-mark: var(--nc-color-info-mark); --alert-text: var(--nc-color-info-text); --alert-bg: var(--nc-color-info-subtle); }
+.starlight-aside--tip { --alert-mark: var(--nc-color-success-mark); --alert-text: var(--nc-color-success-text); --alert-bg: var(--nc-color-success-subtle); }
+.starlight-aside--caution { --alert-mark: var(--nc-color-warning-mark); --alert-text: var(--nc-color-warning-text); --alert-bg: var(--nc-color-warning-subtle); padding-inline-start: calc(var(--nc-space-6) + 9px); }
+.starlight-aside--danger { --alert-mark: var(--nc-color-danger-mark); --alert-text: var(--nc-color-danger-text); --alert-bg: var(--nc-color-danger-subtle); }
 .starlight-aside--caution::before {
   width: 9px;
   background: repeating-linear-gradient(-45deg, var(--nc-color-hazard) 0 4px, var(--nc-color-on-hazard) 4px 8px);
 }
-.starlight-aside__title { gap: var(--nc-space-3); margin-bottom: var(--nc-space-2); color: var(--alert-text); }
+.starlight-aside__title { gap: var(--nc-space-3); margin-bottom: var(--nc-space-3); color: var(--alert-text); font: var(--nc-type-minor); font-size: var(--sl-text-sm); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); }
 .starlight-aside__title svg { width: 1rem; height: 1rem; color: var(--alert-mark); }
 .starlight-aside__content a { color: var(--nc-color-primary-text); }
-.starlight-aside code:not(:where(.not-content *, pre *)) { background: color-mix(in srgb, var(--nc-color-surface-raised) 60%, transparent); }
+.starlight-aside code:not(:where(.not-content *, pre *)) { background: color-mix(in srgb, var(--ncode-color-sheet) 60%, transparent); }
 
-/* ---- Tables: a framed spec sheet with engraved column names. */
+/* ---- Tables: ruled rows under engraved column names, with no frame around them. */
 .sl-markdown-content table:not(:where(.not-content *)) {
   display: block;
   width: 100%;
   overflow-x: auto;
-  border: var(--nc-border-hair) solid var(--nc-color-border);
-  border-radius: var(--nc-radius-panel);
   border-spacing: 0;
-  font-size: var(--sl-text-sm);
-  line-height: 1.45;
+  font-size: var(--sl-text-base);
+  line-height: 1.6;
 }
 /* A Markdown table is wrapped in div.ncode-table (src/tables/stacked-tables.mjs): its columns share the whole
    column, its cells wrap, and the wrapper scrolls a table that still cannot fit, as a last resort that the layout
@@ -636,17 +746,23 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 .sl-markdown-content .ncode-table:not(:where(.not-content *)) { overflow-x: auto; }
 .sl-markdown-content .ncode-table > table:not(:where(.not-content *)) { display: table; border-collapse: separate; overflow: hidden; }
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
-  padding: var(--nc-space-3) var(--nc-space-5);
+  padding: var(--nc-space-4) var(--nc-space-5);
   border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
-  vertical-align: middle;
+  vertical-align: top;
 }
+.sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) { padding-inline-start: 0; }
+.sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) { padding-inline-end: 0; }
 .sl-markdown-content th:not(:where(.not-content *)) {
-  height: 2rem;
-  padding-block: 0;
-  background: var(--nc-color-surface-sunken);
+  color: var(--nc-color-text);
+  font: var(--nc-type-minor);
+  font-size: var(--sl-text-sm);
+  font-stretch: var(--nc-type-minor-stretch);
+  letter-spacing: var(--nc-type-minor-tracking);
+  padding-block: var(--nc-space-3);
+  border-bottom-color: var(--nc-color-border-strong);
   text-align: start;
+  vertical-align: bottom;
 }
-.sl-markdown-content td:not(:where(.not-content *)) { height: 2.5rem; }
 .sl-markdown-content tbody tr:last-child td:not(:where(.not-content *)) { border-bottom: 0; }
 .sl-markdown-content tr:nth-child(2n):not(:where(.not-content *)) { background: none; }
 /* Code in a body cell breaks only at the <wbr> src/tables/stacked-tables.mjs puts between its words, so automatic
@@ -675,7 +791,7 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   .sl-markdown-content table.ncode-stacked tbody tr:last-child:not(:where(.not-content *)) { border-bottom: 0; }
   .sl-markdown-content table.ncode-stacked td:not(:where(.not-content *)) {
     height: auto;
-    padding: var(--nc-space-2) var(--nc-space-5);
+    padding: var(--nc-space-2) 0;
     border-bottom: 0;
   }
   .sl-markdown-content table.ncode-stacked td[data-label]:not(:where(.not-content *))::before {
@@ -685,12 +801,12 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   }
 }
 
-/* ---- Steps: numbered on small plates, joined by a rule. */
+/* ---- Steps: numbered in the brand's colour, joined by a rule. */
 .sl-steps > li::before {
-  border-radius: var(--nc-radius-plate);
-  background: var(--nc-color-surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--nc-color-border);
-  color: var(--nc-color-text-secondary);
+  border-radius: var(--nc-radius-round);
+  background: var(--nc-color-primary-subtle);
+  box-shadow: none;
+  color: var(--nc-color-primary-text);
   font: var(--nc-type-value);
   font-size: var(--sl-text-2xs);
   font-stretch: var(--nc-type-value-stretch);
@@ -701,68 +817,67 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
 .sl-steps > li::after { background: var(--nc-color-border); }
 .sl-steps > li:last-child::after { content: none; }
 
-/* ---- Tabs: a set of latching keys; one is down. */
-starlight-tabs .tablist-wrapper { overflow-x: auto; padding-bottom: var(--nc-travel); }
-starlight-tabs [role='tablist'] { border-bottom: 0; gap: 0; padding: 0; }
-starlight-tabs .tab { margin-bottom: 0; }
-starlight-tabs .tab + .tab { margin-inline-start: -1px; }
+/* ---- Tabs: words on a rule; the chosen one is underlined in the brand's colour. */
+starlight-tabs .tablist-wrapper { overflow-x: auto; }
+starlight-tabs [role='tablist'] { border-bottom: var(--nc-border-hair) solid var(--nc-color-border); gap: var(--nc-space-5); padding: 0; }
+starlight-tabs .tab { margin-bottom: -1px; }
 starlight-tabs .tab > [role='tab'] {
-  min-height: var(--nc-control-sm);
-  padding: 0 var(--nc-space-4);
-  border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+  min-height: var(--nc-control-md);
+  padding: 0 var(--nc-space-1);
+  border: 0;
+  border-bottom: var(--nc-border-bold) solid transparent;
   border-radius: 0;
-  background: var(--nc-color-control);
-  box-shadow: var(--ncode-key-shadow);
+  background: none;
+  box-shadow: none;
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-ui);
-  font-size: var(--sl-text-xs);
   font-stretch: var(--nc-type-ui-stretch);
   letter-spacing: var(--nc-type-ui-tracking);
   line-height: 1;
-  transition: translate var(--nc-dur-press) var(--nc-ease-out), box-shadow var(--nc-dur-press) var(--nc-ease-out), background-color var(--nc-dur-quick) var(--nc-ease-out);
 }
-starlight-tabs .tab:first-child > [role='tab'] { border-start-start-radius: var(--nc-radius-control); border-end-start-radius: var(--nc-radius-control); }
-starlight-tabs .tab:last-child > [role='tab'] { border-start-end-radius: var(--nc-radius-control); border-end-end-radius: var(--nc-radius-control); }
-starlight-tabs .tab > [role='tab']:hover { background: var(--nc-color-control-hover); color: var(--nc-color-text); }
+starlight-tabs .tab > [role='tab']:hover { color: var(--nc-color-text); }
 starlight-tabs .tab > [role='tab'][aria-selected='true'] {
-  translate: 0 var(--nc-travel);
-  border-color: var(--nc-color-border-strong);
-  background: var(--nc-color-control-pressed);
-  box-shadow: var(--ncode-latched-shadow);
+  border-bottom-color: var(--nc-color-primary-text);
   color: var(--nc-color-text);
-  font: var(--nc-type-minor);
-  font-size: var(--sl-text-xs);
-  font-stretch: var(--nc-type-minor-stretch);
-  letter-spacing: var(--nc-type-minor-tracking);
-  line-height: 1;
+  font-weight: 600;
 }
-starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-4); }
+starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 
-/* ---- Cards are plates; a card that is a link is a key. */
+/* ---- Cards: a hairline edge on the sheet. A card that is a link answers the pointer with the brand's colour. */
 .card {
   border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-panel);
-  background: var(--nc-color-surface);
-  box-shadow: var(--nc-elevation-flush);
-  padding: 1.125rem 1.25rem 1.25rem;
+  background: none;
+  box-shadow: none;
+  padding: var(--nc-space-6);
 }
-.card .title { font: var(--nc-type-subheading); font-stretch: var(--nc-type-subheading-stretch); letter-spacing: var(--nc-type-subheading-tracking); color: var(--nc-color-text); }
+.card .title { font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); color: var(--nc-color-text); }
 .card .icon { border: 0; border-radius: 0; background: none; padding: 0; color: var(--nc-color-text-muted); order: 2; margin-inline-start: auto; }
 .card .title { justify-content: space-between; }
-.card .body { color: var(--nc-color-text-secondary); font-size: var(--sl-text-sm); line-height: 1.55; }
-.sl-link-card { padding: var(--nc-space-4) var(--nc-space-5); gap: var(--nc-space-3); }
-.sl-link-card .stack { gap: var(--nc-space-2); }
-.sl-link-card .title { color: var(--nc-color-text); font: var(--nc-type-minor); font-size: var(--sl-text-sm); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); }
-.sl-link-card .description { color: var(--nc-color-text-secondary); font-size: var(--sl-text-xs); line-height: 1.45; }
-@media (min-width: 50rem) {
-  .card-grid { gap: var(--nc-space-4); }
+.card .body { color: var(--nc-color-text-secondary); font-size: var(--sl-text-sm); line-height: 1.6; }
+.sl-link-card {
+  padding: var(--nc-space-5) var(--nc-space-6);
+  gap: var(--nc-space-4);
+  border: var(--nc-border-hair) solid var(--nc-color-border);
+  border-radius: var(--nc-radius-panel);
+  background: none;
+  box-shadow: none;
+  transition: border-color var(--nc-dur-quick) var(--nc-ease-out), background-color var(--nc-dur-quick) var(--nc-ease-out);
 }
+.sl-link-card:hover { border-color: var(--nc-color-primary-subtle-border); background: var(--nc-color-primary-subtle); }
+.sl-link-card .stack { gap: var(--nc-space-2); }
+.sl-link-card .title { color: var(--nc-color-text); font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); }
+.sl-link-card .description { color: var(--nc-color-text-secondary); font-size: var(--sl-text-sm); line-height: 1.5; }
 .sl-link-card .icon { color: var(--nc-color-text-muted); }
+.sl-link-card:hover .icon { color: var(--nc-color-primary-text); }
+@media (min-width: 50rem) {
+  .card-grid { gap: var(--nc-space-5); }
+}
 
 /* ---- Link buttons are keys; the primary one carries the brand. */
 .sl-link-button {
-  min-height: var(--nc-control-md);
-  padding: 0 var(--nc-space-5);
+  min-height: var(--nc-control-lg);
+  padding: 0 var(--nc-space-6);
   gap: var(--nc-space-3);
   font: var(--nc-type-minor);
   font-size: var(--sl-text-sm);
@@ -770,93 +885,86 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-4); }
   letter-spacing: var(--nc-type-minor-tracking);
   line-height: 1;
 }
-/* On a phone every control is at least a large control high, as the brand has it. */
+.sl-link-button svg { width: 1rem; height: 1rem; }
 @media (max-width: 40rem) {
-  .sl-link-button { min-height: var(--nc-control-lg); padding-inline: 1.25rem; font-size: var(--sl-text-base); }
+  .sl-link-button { font-size: var(--sl-text-base); }
 }
 .sl-link-button.primary {
-  border-color: var(--nc-color-primary-pressed);
+  border-color: var(--nc-color-primary);
   background: var(--nc-color-primary);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), 0 var(--nc-travel) 0 var(--nc-color-primary-lip);
   color: var(--nc-color-on-primary);
 }
-.sl-link-button.primary:hover { background: var(--nc-color-primary-hover); color: var(--nc-color-on-primary); }
-.sl-link-button.primary:active { background: var(--nc-color-primary-pressed); box-shadow: none; }
+.sl-link-button.primary:hover { border-color: var(--nc-color-primary-hover); background: var(--nc-color-primary-hover); color: var(--nc-color-on-primary); }
+.sl-link-button.primary:active { background: var(--nc-color-primary-pressed); }
 .sl-link-button.minimal { border-color: transparent; background: transparent; box-shadow: none; }
 
 /* ---- The foot of the sheet: edit link, date, previous and next. */
-footer .meta { margin-top: 2.5rem; color: var(--nc-color-text-muted); font-size: var(--sl-text-xs); }
+footer .meta { margin-top: var(--nc-space-9); color: var(--nc-color-text-muted); font-size: var(--sl-text-xs); }
 footer .meta a { color: var(--nc-color-text-secondary); }
 footer .meta a:hover { color: var(--nc-color-text); }
-.pagination-links { padding-top: var(--nc-space-6); border-top: var(--nc-border-hair) solid var(--nc-color-border); gap: var(--nc-space-4); }
+.pagination-links { margin-top: var(--nc-space-9); padding-top: var(--nc-space-7); border-top: var(--nc-border-hair) solid var(--nc-color-border); gap: var(--nc-space-5); }
+footer .meta + .pagination-links { margin-top: var(--nc-space-6); }
 .pagination-links:not(:has(a)) { display: none; }
 .pagination-links a {
-  min-height: 3.5rem;
-  padding: var(--nc-space-3) var(--nc-space-5);
+  min-height: 4rem;
+  padding: var(--nc-space-4) var(--nc-space-5);
   gap: var(--nc-space-5);
+  border: var(--nc-border-hair) solid var(--nc-color-border);
+  border-radius: var(--nc-radius-panel);
+  background: none;
+  box-shadow: none;
+  color: var(--nc-color-text-muted);
+  transition: border-color var(--nc-dur-quick) var(--nc-ease-out), background-color var(--nc-dur-quick) var(--nc-ease-out);
 }
-.pagination-links a:hover { border-color: var(--nc-color-border-strong); }
-.pagination-links a > span { line-height: 1; }
+.pagination-links a:hover { border-color: var(--nc-color-primary-subtle-border); background: var(--nc-color-primary-subtle); }
+.pagination-links a > span { font-size: var(--sl-text-xs); line-height: 1.2; }
 .pagination-links a > span > br { display: none; }
 .pagination-links .link-title {
   display: block;
   margin-top: var(--nc-space-2);
   color: var(--nc-color-text);
   font: var(--nc-type-minor);
-  font-size: var(--sl-text-sm);
   font-stretch: var(--nc-type-minor-stretch);
   letter-spacing: var(--nc-type-minor-tracking);
-  line-height: 1.25;
-  text-transform: none;
+  line-height: 1.3;
 }
-.pagination-links svg { color: var(--nc-color-text); width: 1rem; height: 1rem; }
+.pagination-links svg { color: var(--nc-color-text-muted); width: 1rem; height: 1rem; }
+.pagination-links a:hover svg { color: var(--nc-color-primary-text); }
 
 /* ================================================================== 7. On this page */
 
+/* The index is a short list of words beside the sheet. The section being read is said in the brand's colour, on a
+   rule that runs down the list. */
 @media (min-width: 72rem) {
-  .right-sidebar { border-inline-start: 0; }
-  .right-sidebar-panel { padding: var(--nc-space-5) var(--nc-space-3) 0 var(--nc-space-4); }
+  .right-sidebar-panel { padding: 2.75rem var(--nc-space-6) var(--nc-space-6) 0; }
 }
-starlight-toc h2 { margin-bottom: var(--nc-space-3); }
+starlight-toc h2 { margin-bottom: var(--nc-space-4); }
+starlight-toc ul { border-inline-start: var(--nc-border-hair) solid var(--nc-color-border); }
+starlight-toc ul ul { border-inline-start: 0; }
 starlight-toc a {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  display: block;
+  margin-inline-start: -1px;
   padding-block: var(--nc-space-2);
+  border-inline-start: var(--nc-border-hair) solid transparent;
   color: var(--nc-color-text-secondary);
-  font-size: var(--sl-text-xs);
-  line-height: 1.4;
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
 }
 starlight-toc a:hover { color: var(--nc-color-text); }
-/* Every entry has a lamp; the section being read has it lit. */
-starlight-toc a::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--nc-radius-round);
-  box-shadow: inset 0 0 0 1.5px var(--nc-color-lamp-unlit);
-}
-starlight-toc a[aria-current='true'] {
-  color: var(--nc-color-text);
-  font: var(--nc-type-minor);
-  font-size: var(--sl-text-xs);
-  font-stretch: var(--nc-type-minor-stretch);
-  letter-spacing: var(--nc-type-minor-tracking);
-  line-height: 1.4;
-}
-starlight-toc a[aria-current='true']::before {
-  background: var(--nc-color-primary-text);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nc-color-primary-text) 24%, transparent);
+/* Starlight marks a section once it reaches the top of the window. Until then, at the top of a page, the first entry
+   is the one being read. */
+starlight-toc a[aria-current='true'],
+starlight-toc:not(:has(a[aria-current='true'])) nav > ul > li:first-child > a {
+  border-inline-start-color: var(--nc-color-primary-text);
+  color: var(--nc-color-primary-text);
 }
 
 mobile-starlight-toc nav { border-top: 0; background: var(--nc-color-page); }
-mobile-starlight-toc summary { border-bottom: 0; }
+mobile-starlight-toc summary { border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
 mobile-starlight-toc .toggle {
-  border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+  border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-control);
-  background: var(--nc-color-control);
-  box-shadow: 0 1px 0 var(--nc-color-lip);
+  background: none;
   color: var(--nc-color-text-secondary);
 }
 mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-color-border); border-radius: var(--nc-radius-panel); background: var(--nc-color-surface-raised); box-shadow: var(--nc-elevation-floating); }
@@ -864,21 +972,24 @@ mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-co
 /* ================================================================== 8. Screens (code): what ec.config.mjs cannot say */
 
 .expressive-code .frame {
-  --ncode-screen-head: 2.5rem;
-  /* A screen is dark in both themes, so a colour role on it, such as a changed line's, takes its dark value. */
-  color-scheme: dark;
+  --ncode-screen-head: 2.75rem;
+  border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-panel);
-  box-shadow: inset 0 var(--nc-travel) 0 var(--nc-color-screen-shade);
+  overflow: hidden;
 }
 .expressive-code pre { font-stretch: var(--nc-type-code-stretch); }
-.expressive-code .frame.has-title:not(.is-terminal) .header { border: 0; background: var(--nc-color-screen); }
+/* Every listing has a head, so its language and its copy key never stand on a line of code: the file's name when it
+   has one, else the language, and the copy key at its end. A command in a terminal has none unless it has a title. */
+.expressive-code .frame:not(.is-terminal) .header { display: flex; border: 0; background: var(--nc-color-screen); }
+.expressive-code .frame:not(.is-terminal) .header::before { content: none; }
+.expressive-code .frame:not(.is-terminal) pre { border-start-start-radius: 0; border-start-end-radius: 0; }
 .expressive-code .frame .header {
   min-height: var(--ncode-screen-head);
   align-items: center;
   border-start-start-radius: var(--nc-radius-panel);
   border-start-end-radius: var(--nc-radius-panel);
 }
-.expressive-code .frame.has-title .header { border-bottom: var(--nc-border-hair) solid var(--nc-color-screen-border) !important; }
+.expressive-code .frame:is(.has-title, :not(.is-terminal)) .header { border-bottom: var(--nc-border-hair) solid var(--nc-color-screen-border) !important; }
 /* The file's name, with a sheet beside it. */
 .expressive-code .frame.has-title .title {
   display: inline-flex;
@@ -904,7 +1015,7 @@ mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-co
 .expressive-code .frame.is-terminal .header::before { content: none; }
 .expressive-code .frame.is-terminal:not(.has-title) .header { display: none; }
 .expressive-code .frame.is-terminal.has-title .header { justify-content: flex-start; padding: 0; }
-.expressive-code .frame:not(.has-title) pre { border-radius: var(--nc-radius-panel); }
+.expressive-code .frame.is-terminal:not(.has-title) pre { border-radius: var(--nc-radius-panel); }
 .expressive-code .frame pre { box-shadow: none; }
 /* A listing wider than its screen lights the edge it has more code past. The two covers scroll with the
    code and hide each lit edge once that end of the code is in view, so no script measures anything. */
@@ -928,7 +1039,7 @@ mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-co
   color: var(--nc-color-screen-lit);
   user-select: none;
 }
-/* The language, engraved on the screen beside the copy key. */
+/* The language, engraved in the head: beside the copy key under a file's name, and in the name's place without one. */
 .expressive-code .frame pre[data-language]::before {
   position: absolute;
   inset-block-start: 0;
@@ -936,25 +1047,24 @@ mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-co
   height: var(--ncode-screen-head);
   display: flex;
   align-items: center;
-  color: var(--nc-color-screen-lit);
-  font: var(--nc-type-label);
-  font-stretch: var(--nc-type-label-stretch);
-  letter-spacing: var(--nc-type-label-tracking);
-  text-transform: var(--nc-type-label-case);
+  color: var(--nc-color-text-muted);
+  font: var(--nc-type-value);
+  font-size: var(--sl-text-2xs);
+  font-stretch: var(--nc-type-value-stretch);
+  letter-spacing: var(--nc-type-value-tracking);
   pointer-events: none;
   /* Above the head of the screen, which Expressive Code stacks over the code. */
   z-index: 2;
   content: attr(data-language);
 }
-.expressive-code .frame pre:is([data-language='cs'], [data-language='csharp'])::before { content: 'C#'; }
-.expressive-code .frame pre:is([data-language='sh'], [data-language='bash'], [data-language='shell'], [data-language='zsh'])::before { content: 'Shell'; }
-.expressive-code .frame pre:is([data-language='ps'], [data-language='ps1'], [data-language='powershell'], [data-language='pwsh'])::before { content: 'PowerShell'; }
+.expressive-code .frame pre:is([data-language='cs'], [data-language='csharp'])::before { content: 'csharp'; }
+.expressive-code .frame pre:is([data-language='sh'], [data-language='bash'], [data-language='shell'], [data-language='zsh'])::before { content: 'shell'; }
+.expressive-code .frame pre:is([data-language='ps'], [data-language='ps1'], [data-language='powershell'], [data-language='pwsh'])::before { content: 'powershell'; }
 .expressive-code .frame pre:is([data-language='plaintext'], [data-language='text'], [data-language='txt'])::before { content: none; }
-@media (max-width: 50rem) {
-  .expressive-code .frame:not(.has-title) pre[data-language]::before { content: none; }
-}
+.expressive-code .frame:not(.has-title, .is-terminal) pre[data-language]::before { inset-inline: 1.375rem auto; }
+.expressive-code .frame.is-terminal:not(.has-title) pre[data-language]::before { content: none; }
 /* The copy key sits in the head of the screen and is always there, as a key is. */
-.expressive-code .copy { inset-block-start: 0.375rem; inset-inline-end: 0.5rem; }
+.expressive-code .copy { inset-block-start: 0.5rem; inset-inline-end: 0.625rem; }
 .expressive-code .copy button { width: 1.75rem; height: 1.75rem; border-radius: var(--nc-radius-control); background: none; opacity: 1; }
 .expressive-code .frame:hover .copy button:not(:hover) { opacity: 1; }
 .expressive-code .copy button::after { margin: 0.375rem; }
@@ -963,50 +1073,56 @@ mobile-starlight-toc .dropdown { border: var(--nc-border-hair) solid var(--nc-co
 
 /* ================================================================== 9. The landing page */
 
-/* Copy set like a nameplate, straight on the case; the plates below it are the cards. */
-[data-has-hero] main {
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-:root[data-has-hero]:not([data-has-sidebar]) { --sl-content-width: 81rem; }
-/* Beside the selector the landing page has no page index, so its hero and its card grids take the width the index
-   leaves. Everything else keeps the column it has on every other page, and text the measure: the rule has no
-   specificity, so the measure and a part's own width win over it. */
-:root[data-has-hero][data-has-sidebar] .content-panel > .sl-container { max-width: none; }
-:where(:root[data-has-hero][data-has-sidebar] .sl-markdown-content) > :where(:not(.card-grid)) { max-width: var(--sl-content-width); }
-/* A hero with no picture is its copy alone: one column, so the headline has the width of the page. Starlight
-   keeps a second column for the picture whether or not there is one. */
-.hero:not(:has(> img, > picture, > .hero-html)) { grid-template-columns: minmax(0, 1fr); }
-/* Beside the selector the content column is too narrow for a hero's two columns until it is 50rem wide: until then
-   the hero is one column. */
-:root[data-has-hero][data-has-sidebar] .content-panel:has(> .sl-container > .hero) { container-type: inline-size; }
-@container (max-width: 49.99rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-}
-[data-has-hero] .content-panel { padding-inline: var(--nc-space-4); }
-@media (min-width: 50rem) {
-  [data-has-hero] .content-panel { padding-inline: var(--nc-space-6); }
-}
-.hero { padding-block: var(--nc-space-6) var(--nc-space-5); gap: var(--nc-space-7); }
-.hero > .stack { text-align: start; align-items: flex-start; gap: var(--nc-space-6); }
-.hero .copy { align-items: flex-start; gap: var(--nc-space-5); }
-.hero .copy > * { max-width: 56rem; }
-.hero h1 {
+/* The landing page is a page like any other: the same sheet beside the same navigation, with the page index beside
+   it. Its head is the hero, which src/components/overrides/Hero.astro writes from the page's frontmatter and the
+   site's settings: the package's name engraved, the one headline, the line under it, the keys, and the command that
+   installs the package. No picture stands beside it. */
+.ncode-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--nc-space-6); padding-block: var(--nc-space-5) var(--nc-space-8); }
+.ncode-hero__eyebrow { margin: 0; color: var(--nc-color-primary-text); font: var(--nc-type-value); font-stretch: var(--nc-type-value-stretch); letter-spacing: var(--nc-type-value-tracking); text-transform: none; }
+.ncode-hero h1 {
+  max-width: 44rem;
   color: var(--nc-color-text);
   font: var(--nc-type-headline);
-  font-size: clamp(var(--sl-text-4xl), 1.5rem + 2.5vw, var(--sl-text-6xl));
-  font-stretch: var(--nc-type-headline-stretch);
-  letter-spacing: var(--nc-type-headline-tracking);
+  font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem);
+  font-stretch: var(--ncode-heading-stretch);
+  font-weight: var(--ncode-heading-weight);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
-.hero .copy > .tagline { max-width: var(--nc-measure); color: var(--nc-color-text-secondary); font-size: var(--sl-text-lg); line-height: 1.5; text-wrap: pretty; }
-.hero .actions { justify-content: flex-start; gap: var(--nc-space-4); }
-[data-has-hero] .sl-markdown-content > .expressive-code:first-child { max-width: 25rem; }
-[data-has-hero] .sl-markdown-content > * + * { margin-top: var(--nc-space-5); }
-@media (min-width: 72rem) {
-  /* Three claims stand in one row. */
-  [data-has-hero] .card-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ncode-hero__tagline {
+  max-width: 40rem;
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-lead);
+  font-size: var(--sl-text-xl);
+  font-stretch: var(--nc-type-lead-stretch);
+  letter-spacing: var(--nc-type-lead-tracking);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
+.ncode-hero__tagline code { font-size: 0.84em; }
+.ncode-hero__actions { display: flex; flex-wrap: wrap; gap: var(--nc-space-4); margin-top: var(--nc-space-3); }
+.ncode-hero__install { max-width: 32rem; }
+.ncode-hero__install .expressive-code { margin: 0; }
+[data-has-hero] .sl-markdown-content { padding-top: var(--nc-space-8); border-top: var(--nc-border-hair) solid var(--nc-color-border); }
+
+/* The facts of the package, in one row under the landing page's last section: the badges
+   src/components/Badges.astro writes, all of one height. */
+.ncode-badges { display: flex; flex-wrap: wrap; gap: var(--nc-space-3); max-width: none; margin: 0; padding: 0; list-style: none; }
+.ncode-badges li { margin: 0 !important; }
+.ncode-badges a { display: block; border-radius: var(--nc-radius-plate); }
+.ncode-badges img { display: block; height: 1.25rem; width: auto; }
+
+/* "Find your situation": each group is a sentence stem, completed by the guides that answer it. */
+.ncode-situations > ul { display: grid; gap: var(--nc-space-7); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 60rem) {
+  .ncode-situations > ul { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--nc-space-7) var(--nc-space-6); }
+}
+.ncode-situations > ul > li { margin: 0; }
+.ncode-situations > ul > li > strong,
+.ncode-situations > ul > li > p:first-child > strong { display: block; color: var(--nc-color-text); font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); }
+.ncode-situations > ul > li > ul { display: grid; gap: var(--nc-space-3); margin: var(--nc-space-4) 0 0; padding: 0; list-style: none; font-size: var(--sl-text-sm); line-height: 1.5; }
+.ncode-situations > ul > li > ul > li { margin: 0; }
 
 /* ================================================================== 10. Print, and motion */
 

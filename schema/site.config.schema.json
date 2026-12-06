@@ -30,11 +30,47 @@
       "description": "Which lockup the header shows: ncode for a library, ncode-identity for the NCode Identity product. Default: ncode.",
       "enum": ["ncode", "ncode-identity"]
     },
+    "kind": {
+      "description": "Which master page the site is laid out on. library: one package, and the navigation shows every group. product: several packages, hosts or images, so each top-level group of the navigation is a section named in the site bar, and the navigation shows the section being read. Default: library.",
+      "enum": ["library", "product"]
+    },
     "version": {
       "description": "The version label on the header's readout, such as v5. Left out, the header shows none.",
       "type": "string",
       "minLength": 1,
       "maxLength": 16
+    },
+    "package": {
+      "description": "The NuGet package the site documents. The landing page's hero shows the command that installs it, and the Badges component draws its badges from it and from `repository`. Left out, the hero shows no command and Badges draws nothing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "description": "The package's ID on nuget.org, such as NCode.Buffers.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "project": {
+          "description": "The project file whose target frameworks the badge reads, from the repository's root. Default: src/<id>/<id>.csproj.",
+          "type": "string",
+          "pattern": "^[^/\\\\][^\\\\]*\\.csproj$"
+        },
+        "workflow": {
+          "description": "The file name of the workflow whose status the CI badge shows. Default: ci.yml.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\.ya?ml$"
+        },
+        "coverage": {
+          "description": "Whether the project publishes its coverage to Codecov, so the Coverage badge is drawn. Default: false.",
+          "type": "boolean"
+        },
+        "bestPractices": {
+          "description": "The project's number at bestpractices.dev, such as 12345. Left out, no OpenSSF Best Practices badge is drawn.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      }
     },
     "repository": {
       "description": "The library's repository, for the header's link and each page's edit link.",

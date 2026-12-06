@@ -1,0 +1,63 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The site bar. An override because a product's site bar names its sections, the top-level groups of its navigation,
+// between the brand and the search field, which Starlight's own header has no place for. A library's site bar is
+// Starlight's: brand, search, links and the theme switch.
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { site } from 'virtual:ncode-docs/site';
+import { sections } from '../../sections';
+
+const tabs = site.kind === 'product' ? sections(Astro.locals.starlightRoute.sidebar) : [];
+---
+
+<div class="header" data-kind={site.kind}>
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="sl-flex print:hidden ncode-bar">
+    {tabs.length > 0 && (
+      <nav class="ncode-sections sl-hidden md:sl-flex" aria-label="Sections">
+        {tabs.map(({ label, href, current }) => (
+          <a href={href} aria-current={current ? 'true' : undefined}>{label}</a>
+        ))}
+      </nav>
+    )}
+    <Search />
+  </div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>
+
+<style>
+  .header {
+    display: flex;
+    gap: var(--sl-nav-gap);
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+  }
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+  }
+  .right-group,
+  .social-icons {
+    align-items: center;
+  }
+  @media (min-width: 50rem) {
+    .header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-content: center;
+    }
+  }
+</style>

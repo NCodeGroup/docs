@@ -7,7 +7,12 @@ declare module 'virtual:ncode-docs/site' {
     title: string;
     product: string;
     mark: 'ncode' | 'ncode-identity';
+    /** The master page: a library shows its whole navigation, a product one section of it at a time. */
+    kind: 'library' | 'product';
     version?: string;
+    description: string;
+    /** The NuGet package the site documents: the hero's install command and the Badges component read it. */
+    package?: { id: string; project?: string; workflow?: string; coverage?: boolean; bestPractices?: string };
     repository: { url: string; branch: string };
     social: { label: string; href: string }[];
     contentPath: string;

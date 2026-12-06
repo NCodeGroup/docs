@@ -4,6 +4,7 @@
 - **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Supersedes:** 1020
+- **Amends:** 1008
 
 ## Context
 
@@ -22,6 +23,9 @@ view. Starlight's hero is a grid of two columns from 50rem up, whether or not th
 
 **The theme draws one sheet that holds the page and, at its end, the page's index; the navigation stands on the page
 beside it, and a hero with no image is one column.**
+
+`ec.config.mjs` takes `syntax/instrument-code.json`, so a code block is drawn in the page's own theme and not on the
+screen, which amends the part of ADR-1008's third decision that names `syntax/instrument-screen.json`.
 
 1. The frame is no wider than `--ncode-frame`, 90rem, in the middle of a wider window: `--ncode-gutter` is the larger of
    `--nc-space-6` and half of what the window leaves. The navigation stands at the gutter, `--sl-sidebar-width` wide;

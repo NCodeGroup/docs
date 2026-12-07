@@ -138,13 +138,13 @@ describe('a wrong link fails the build', () => {
       writeFileSync(
         join(library, 'docs/site/guides/broken.mdx'),
         page(
-          'A [relative link](../quick-start/), a [link without its slash](/quick-start) and a [missing heading](/quick-start/#no-such-heading).',
+          'A [relative link](../start/quick-start/), a [link without its slash](/start/quick-start) and a [missing heading](/start/quick-start/#no-such-heading).',
         ),
       );
     });
-    assert.match(output, /\.\.\/quick-start\/\s+.*relative link/);
-    assert.match(output, /\/Fixture\/quick-start\s+.*missing trailing slash/);
-    assert.match(output, /\/Fixture\/quick-start\/#no-such-heading\s+.*invalid hash/);
+    assert.match(output, /\.\.\/start\/quick-start\/\s+.*relative link/);
+    assert.match(output, /\/Fixture\/start\/quick-start\s+.*missing trailing slash/);
+    assert.match(output, /\/Fixture\/start\/quick-start\/#no-such-heading\s+.*invalid hash/);
     assert.match(output, /Found 3 invalid links in 1 file/);
   });
 
@@ -152,20 +152,20 @@ describe('a wrong link fails the build', () => {
     const inPage = failingBuild('base-in-link', (library) => {
       writeFileSync(
         join(library, 'docs/site/guides/broken.mdx'),
-        page('See the [quick start](/Fixture/quick-start/).'),
+        page('See the [quick start](/Fixture/start/quick-start/).'),
       );
     });
     assert.match(
       inPage,
-      /docs\/site\/guides\/broken\.mdx: the link \/Fixture\/quick-start\/ starts with the site's base path \/Fixture\. Write it from the site's root, as \/quick-start\//,
+      /docs\/site\/guides\/broken\.mdx: the link \/Fixture\/start\/quick-start\/ starts with the site's base path \/Fixture\. Write it from the site's root, as \/start\/quick-start\//,
     );
     const inHero = failingBuild('base-in-hero', (library) => {
       const file = join(library, 'docs/site/index.mdx');
-      writeFileSync(file, readFileSync(file, 'utf8').replace('link: /quick-start/', 'link: /Fixture/quick-start/'));
+      writeFileSync(file, readFileSync(file, 'utf8').replace('link: /start/quick-start/', 'link: /Fixture/start/quick-start/'));
     });
     assert.match(
       inHero,
-      /docs\/site\/index\.mdx \(hero action "Get started"\): the link \/Fixture\/quick-start\/ starts with the site's base path/,
+      /docs\/site\/index\.mdx \(hero action "Get started"\): the link \/Fixture\/start\/quick-start\/ starts with the site's base path/,
     );
   });
 
@@ -173,12 +173,12 @@ describe('a wrong link fails the build', () => {
     const output = failingBuild('base-in-html', (library) => {
       writeFileSync(
         join(library, 'docs/site/guides/broken.md'),
-        page('See the <a href="/Fixture/quick-start/">quick start</a>.'),
+        page('See the <a href="/Fixture/start/quick-start/">quick start</a>.'),
       );
     });
     assert.match(
       output,
-      /docs\/site\/guides\/broken\.md: the link \/Fixture\/quick-start\/ starts with the site's base path \/Fixture\. Write it from the site's root, as \/quick-start\//,
+      /docs\/site\/guides\/broken\.md: the link \/Fixture\/start\/quick-start\/ starts with the site's base path \/Fixture\. Write it from the site's root, as \/start\/quick-start\//,
     );
   });
 
@@ -208,11 +208,11 @@ describe('a wrong link fails the build', () => {
 
   it('a link a component computes without the base path', () => {
     const output = failingBuild('computed-link', (library) => {
-      writeFileSync(join(library, 'docs/site/guides/broken.mdx'), page("<a href={'/quick-start/'}>computed</a>"));
+      writeFileSync(join(library, 'docs/site/guides/broken.mdx'), page("<a href={'/start/quick-start/'}>computed</a>"));
     });
     assert.match(
       output,
-      /A link leaves the site's base path \/Fixture:\s+\/guides\/broken\/index\.html links to \/quick-start\//,
+      /A link leaves the site's base path \/Fixture:\s+\/guides\/broken\/index\.html links to \/start\/quick-start\//,
     );
   });
 });

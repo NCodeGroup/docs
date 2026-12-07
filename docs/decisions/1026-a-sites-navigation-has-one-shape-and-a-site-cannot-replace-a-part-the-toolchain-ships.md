@@ -1,6 +1,6 @@
 # 1026. A site's navigation has one shape, and a site cannot replace a part the toolchain ships
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1027)
 - **Date:** 2026-12-07
 - **Deciders:** NCode Group
 

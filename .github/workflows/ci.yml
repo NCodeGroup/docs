@@ -136,6 +136,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.consumers.outputs.matrix) }}
+    # The build and the layout check read the same library, content folder and output folder.
+    env:
+      DOCS_LIBRARY: ${{ github.workspace }}/library
+      DOCS_CONTENT: ${{ matrix.content }}
+      DOCS_OUT: ${{ github.workspace }}/site
     steps:
       - name: Check out the toolchain
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,17 +167,9 @@ jobs:
         run: pnpm install --frozen-lockfile --prod --ignore-scripts
       - name: Build the site
         working-directory: toolchain
-        env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library
-          DOCS_CONTENT: ${{ matrix.content }}
-          DOCS_OUT: ${{ github.workspace }}/site
         run: pnpm run site build
       - name: Check the layout
         working-directory: toolchain
-        env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library
-          DOCS_CONTENT: ${{ matrix.content }}
-          DOCS_OUT: ${{ github.workspace }}/site
         run: pnpm run site check
 
   # The one check the default branch's ruleset requires for the sites, whatever consumers.json lists: it fails unless

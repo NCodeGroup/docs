@@ -139,12 +139,19 @@ describe("ci.yml's site matrix", () => {
     assert.match(site, /^ {10}repository: \$\{\{ matrix\.repository \}\}$/m);
     assert.doesNotMatch(site, /token:/);
     assert.match(site, /^ {8}run: pnpm install --frozen-lockfile --prod --ignore-scripts$/m);
-    assert.match(site, /^ {10}DOCS_CONTENT: \$\{\{ matrix\.content \}\}$/m);
-    // The build step and the check step both take the library and the output folder from env.
-    assert.match(site, /^ {10}DOCS_LIBRARY: \$\{\{ github\.workspace \}\}\/library$/m);
-    assert.match(site, /^ {10}DOCS_OUT: \$\{\{ github\.workspace \}\}\/site$/m);
-    assert.equal((site.match(/^ {10}DOCS_LIBRARY: \$\{\{ github\.workspace \}\}\/library$/gm) ?? []).length, 2);
-    assert.equal((site.match(/^ {10}DOCS_OUT: \$\{\{ github\.workspace \}\}\/site$/gm) ?? []).length, 2);
+    // The build step and the check step take the library, the content folder and the output folder from the job's
+    // env, which sets each once, before the steps, so no step can set a value of its own.
+    const jobEnv = [
+      / {4}env:/,
+      / {6}DOCS_LIBRARY: \$\{\{ github\.workspace \}\}\/library/,
+      / {6}DOCS_CONTENT: \$\{\{ matrix\.content \}\}/,
+      / {6}DOCS_OUT: \$\{\{ github\.workspace \}\}\/site/,
+      / {4}steps:/,
+    ];
+    assert.match(site, new RegExp(`^${jobEnv.map((line) => line.source).join('\n')}$`, 'm'));
+    for (const name of ['DOCS_LIBRARY', 'DOCS_CONTENT', 'DOCS_OUT']) {
+      assert.equal((site.match(new RegExp(`^ +${name}:`, 'gm')) ?? []).length, 1, `${name} is set once`);
+    }
     assert.match(site, /^ {8}run: pnpm run site build$/m);
     assert.match(site, /^ {8}run: pnpm run site check$/m);
     // A matrix value reaches a command only through env.

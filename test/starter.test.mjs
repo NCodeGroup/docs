@@ -76,6 +76,36 @@ describe('the release a starter pins', () => {
       rmSync(outside, { recursive: true, force: true });
     }
   });
+
+  it('is none when the newest version tag is not a plain version', () => {
+    const folder = repository('pre-release-tag');
+    git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'One');
+    git(folder, 'tag', 'v1.2.3-rc.1');
+    assert.equal(git(folder, 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*'), 'v1.2.3-rc.1');
+    assert.equal(releaseOf(folder), undefined);
+  });
+
+  it('is none when git cannot list the commit its tag names', () => {
+    const folder = repository('broken-name');
+    git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'One');
+    git(folder, 'tag', 'v1.2.3');
+    // refs/v1.2.3 comes before refs/tags/v1.2.3 when git reads the name, so rev-list meets an object that is not there,
+    // while describe, which reads only tags, still finds v1.2.3.
+    writeFileSync(join(folder, '.git', 'refs', 'v1.2.3'), `${'1'.repeat(40)}\n`);
+    assert.equal(git(folder, 'describe', '--tags', '--abbrev=0'), 'v1.2.3');
+    assert.equal(releaseOf(folder), undefined);
+  });
+
+  it('is none when the commit is not a 40-character object name', () => {
+    const folder = join(work, 'starter-git', 'sha256');
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(folder, { recursive: true });
+    git(folder, 'init', '--quiet', '--object-format=sha256');
+    git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'One');
+    git(folder, 'tag', 'v1.2.3');
+    assert.match(git(folder, 'rev-parse', 'v1.2.3'), /^[0-9a-f]{64}$/);
+    assert.equal(releaseOf(folder), undefined);
+  });
 });
 
 describe('the pinned caller workflow', () => {

@@ -9,10 +9,10 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { badges, checkBadgeImages } from '../src/badges.mjs';
-import { checkLanding, isLandingEntry, LANDING_SLUG } from '../src/landing.mjs';
+import { BADGE_HOSTS, badges, checkBadgeImages } from '../src/badges.mjs';
+import { checkLanding, isLandingEntry, LANDING_SLUG, SECTIONS } from '../src/landing.mjs';
 import { listPages, pageSlug, resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, failingBuild, fixture, productFixture, serve, work } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, fixture, productFixture, root, serve, work } from './helpers.mjs';
 
 let executable;
 let missing;
@@ -144,6 +144,8 @@ describe('a badge image on the landing page', () => {
     const html = strays
       .map((src) => (src.includes('codecov') ? `<img src='${src}'>` : `<img src="${src}">`))
       .join('\n');
+    // One stray from each badge service: the first four are the four hosts the build knows.
+    assert.deepEqual(new Set(strays.slice(0, 4).map((src) => new URL(src).host)), BADGE_HOSTS);
     assert.throws(
       () => check('five', html),
       (error) => {
@@ -176,15 +178,8 @@ describe('the landing page rules', () => {
     tagline: 'It seals a secret.',
     actions: [{ text: 'Get started' }, { text: 'How it works' }],
   };
-  const sections = [
-    'Start here',
-    'At a glance',
-    'What it does, and what it does not',
-    'Find your situation',
-    'In the package',
-  ];
   const headingsOf = (texts) => texts.map((text) => ({ depth: 2, text }));
-  const check = (data, texts = sections) => checkLanding({ data, headings: headingsOf(texts), page });
+  const check = (data, texts = SECTIONS) => checkLanding({ data, headings: headingsOf(texts), page });
 
   it('pass a landing page that keeps them', () => {
     check({ hero });
@@ -193,9 +188,9 @@ describe('the landing page rules', () => {
       data: { hero },
       headings: [
         { depth: 3, text: 'Details' },
-        ...headingsOf(sections.slice(0, 2)),
+        ...headingsOf(SECTIONS.slice(0, 2)),
         { depth: 3, text: 'Details' },
-        ...headingsOf(sections.slice(2)),
+        ...headingsOf(SECTIONS.slice(2)),
       ],
       page,
     });
@@ -256,6 +251,35 @@ describe('the landing page rules', () => {
         return true;
       },
     );
+  });
+});
+
+describe('the landing page in CONTRACT.md', () => {
+  it('lists the sections and the badge hosts the toolchain checks', () => {
+    const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
+    const start = contract.indexOf('### The landing page');
+    const end = contract.indexOf('## 4. ');
+    assert.notEqual(start, -1);
+    assert.notEqual(end, -1);
+    const part = contract.slice(start, end);
+
+    const prefix = '| `## ';
+    const rows = part
+      .split('\n')
+      .filter((line) => line.startsWith(prefix))
+      .map((line) => line.slice(prefix.length, line.indexOf('` |')));
+    assert.deepEqual(rows, [...SECTIONS]);
+
+    const from = part.indexOf('- shows an image from ');
+    const to = part.indexOf(", or a workflow's");
+    assert.notEqual(from, -1);
+    assert.notEqual(to, -1);
+    const hosts = part
+      .slice(from, to)
+      .split('`')
+      .filter((_, index) => index % 2 === 1);
+    assert.equal(hosts.length, BADGE_HOSTS.size);
+    assert.deepEqual(new Set(hosts), BADGE_HOSTS);
   });
 });
 

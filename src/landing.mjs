@@ -6,13 +6,14 @@
 // the landing page as it renders. Hero.astro, src/route-data.ts and astro.config.mjs find the landing page through
 // isLandingEntry and LANDING_SLUG.
 
-const SECTIONS = [
+/** The landing page's sections in their order, as CONTRACT.md section 3's table lists them. */
+export const SECTIONS = Object.freeze([
   'Start here',
   'At a glance',
   'What it does, and what it does not',
   'Find your situation',
   'In the package',
-];
+]);
 
 /**
  * The landing page, the content folder's root index.mdx or index.md, as the toolchain's listPages names it before

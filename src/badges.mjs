@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { openingTags } from './links/built-links.mjs';
 
 /** The services whose images are badges. */
-const BADGE_HOSTS = new Set(['img.shields.io', 'api.scorecard.dev', 'codecov.io', 'www.bestpractices.dev']);
+export const BADGE_HOSTS = new Set(['img.shields.io', 'api.scorecard.dev', 'codecov.io', 'www.bestpractices.dev']);
 /** A GitHub Actions workflow's status badge, which lives on the repository's own host. */
 const WORKFLOW_BADGE = /\/actions\/workflows\/[^/]+\/badge\.svg$/;
 /** What an attribute value written by Astro escapes. */

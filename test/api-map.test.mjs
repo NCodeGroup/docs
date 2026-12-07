@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { readApiMap } from '../src/api-map.mjs';
 import { listPages, resolveLibrary } from '../src/library.mjs';
-import { copyOfFixture, failingBuild, fixture, page } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, fixture, page } from './helpers.mjs';
 
 const MAP = 'docs/site/_components/data/api-map.json';
 const INVALID = `${MAP} is not a valid API map`;
@@ -187,5 +187,104 @@ describe("a site's API map file", () => {
     assert.match(output, /docs\/site\/_components\/data\/api-map\.json is not a valid API map/);
     assert.match(output, /has an unknown key "note"/);
     assert.doesNotMatch(output, /\[build\]/);
+  });
+});
+
+/** The built API map page of a build's output folder. */
+const mapPage = (out) => readFileSync(join(out, 'reference/api-map/index.html'), 'utf8');
+
+/** The row ids of each API map table of a page, in order. */
+const rowIds = (html) =>
+  html
+    .split('<table')
+    .slice(1)
+    .map((table) => [...table.matchAll(/<tr id="([^"]+)"/g)].map((match) => match[1]));
+
+/** The text of every column heading of a page's first table. */
+const headings = (html) => [...html.matchAll(/<th scope="col"[^>]*>([^<>]*)</g)].map((match) => match[1]);
+
+describe("the fixture's API map page", () => {
+  const { code, output, out } = build('api-map');
+  const html = code === 0 ? mapPage(out) : '';
+
+  it('builds', () => {
+    assert.equal(code, 0, output);
+  });
+
+  it('draws one card table for each group, with a row for each entry', () => {
+    assert.equal(html.split('class="ncode-api-map not-content"').length - 1, 2);
+    assert.deepEqual(rowIds(html), [
+      ['vault', 'vault-rent', 'vault-wrap'],
+      ['vault-is-sealed', 'vault-dispose'],
+    ]);
+  });
+
+  it('names the type for a row without a member and the type and member for the others', () => {
+    assert.match(html, /<th scope="row" data-label="Member"[^>]*>\s*<code>Vault<\/code>/);
+    assert.match(html, /<code>Vault\.Rent<\/code>/);
+  });
+
+  it('marks the summary up and links its pages under the base path', () => {
+    assert.match(html, /<code>Span&lt;byte&gt;<\/code>/);
+    assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">quick start<\/a>/);
+    assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">\/start\/quick-start\/<\/a>/);
+  });
+
+  it('draws what each entry throws, and Nothing for an entry that throws nothing', () => {
+    assert.match(html, /data-label="Throws"[^>]*><code>ArgumentOutOfRangeException<\/code>/);
+    assert.match(html, /data-label="Throws"[^>]*>Nothing</);
+  });
+
+  it('links the source, and draws no T column for a file without constraints', () => {
+    assert.match(html, /<a href="https:\/\/github\.com\/NCodeGroup\/Fixture\/blob\/main\/[^"]+" rel="noopener">/);
+    assert.doesNotMatch(html, /data-label="T"/);
+  });
+
+  it('names its columns in order', () => {
+    assert.deepEqual(headings(html).slice(0, 6), [
+      'Member',
+      'Signature',
+      'What it does',
+      'Throws',
+      'Explained on',
+      'Source',
+    ]);
+  });
+
+  it('draws the T column, and not Throws or Source, for entries that carry constraint alone', () => {
+    const library = copyOfFixture('api-map-constraint');
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    for (const entry of map.entries) {
+      entry.constraint = entry.id === 'vault-rent' ? 'unmanaged' : null;
+      delete entry.throws;
+      delete entry.source;
+    }
+    writeFileSync(file, JSON.stringify(map, null, 2));
+    const result = build('api-map-constraint', { library });
+    assert.equal(result.code, 0, result.output);
+    const drawn = mapPage(result.out);
+    assert.match(drawn, /data-label="T"[^>]*><code>unmanaged<\/code>/);
+    assert.match(drawn, /data-label="T"[^>]*>Any</);
+    assert.doesNotMatch(drawn, /data-label="Throws"/);
+    assert.doesNotMatch(drawn, /data-label="Source"/);
+  });
+
+  it('stops the build for a group the file lacks, naming the page and the groups', () => {
+    const output = failingBuild('api-map-group', (library) => {
+      const file = join(library, 'docs/site/reference/api-map.mdx');
+      writeFileSync(file, readFileSync(file, 'utf8').replace('<ApiMap group="renting" />', '<ApiMap group="nope" />'));
+    });
+    assert.match(
+      output,
+      /<ApiMap group="nope" \/> on \/Fixture\/reference\/api-map\/ names no group of docs\/site\/_components\/data\/api-map\.json: its groups are renting, lifetime/,
+    );
+  });
+
+  it('stops the build for a page that draws a map the site does not have', () => {
+    const output = failingBuild('api-map-deleted', (library) => {
+      rmSync(join(library, MAP));
+    });
+    assert.match(output, /draws docs\/site\/_components\/data\/api-map\.json, which the site does not have/);
   });
 });

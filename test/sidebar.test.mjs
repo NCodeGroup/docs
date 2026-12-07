@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { resolveLibrary } from '../src/library.mjs';
-import { copyOfFixture, failingBuild, fixture, productFixture } from './helpers.mjs';
+import { checkSidebar } from '../src/sidebar.mjs';
+import { copyOfFixture, failingBuild, fixture, productFixture, root } from './helpers.mjs';
 
 const CONFIG = 'docs/site/site.config.json';
 
@@ -157,5 +158,15 @@ describe("the navigation's shape", () => {
     });
     assert.match(output, FIRST_GROUP);
     assert.doesNotMatch(output, /\[build\]/);
+  });
+});
+
+describe('the contract', () => {
+  it("CONTRACT.md's sidebar example has the navigation's shape", () => {
+    const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
+    const block = [...contract.matchAll(/```json\n("sidebar": \[[\s\S]*?\n\])\n```/g)];
+    assert.equal(block.length, 1);
+    const { sidebar } = JSON.parse(`{ ${block[0][1]} }`);
+    assert.doesNotThrow(() => checkSidebar({ configName: 'CONTRACT.md', config: { sidebar, kind: 'library' } }));
   });
 });

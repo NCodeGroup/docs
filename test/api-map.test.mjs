@@ -86,6 +86,20 @@ describe("a site's API map file", () => {
     assert.throws(read, /has an unknown key "note"/);
   });
 
+  it('refuses a source address that is not https', () => {
+    const read = withMap('api-map-source-http', (map) => {
+      entryOf(map, 'vault').source = { label: 'Vault.cs', href: 'http://example.test/Vault.cs' };
+    });
+    assert.throws(read, /entry "vault" \(entries\[0\]\)[^\n]*href/);
+  });
+
+  it('refuses an id that is not lower-case words joined by hyphens', () => {
+    const read = withMap('api-map-id-form', (map) => {
+      entryOf(map, 'vault-rent').id = 'Vault_Rent';
+    });
+    assert.throws(read, /entry "Vault_Rent" \(entries\[1\]\)[^\n]*id/);
+  });
+
   it('allows the keys the site coverage check reads', () => {
     const read = withMap('api-map-site-keys', (map) => {
       map.entries[0].api = ['Vault'];

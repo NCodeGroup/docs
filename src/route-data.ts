@@ -9,8 +9,10 @@
 //   2. Sets the edit link and the "last updated" date from the library's repository. Starlight
 //      would work both out from the file it read, which is a copy inside this toolchain.
 //   3. Gives the home page the site's name as its browser title, not "Name | Name".
+//   4. Stops the build on a landing page that breaks one of its rules (src/landing.mjs).
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { site } from 'virtual:ncode-docs/site';
+import { checkLanding, isLandingEntry } from './landing.mjs';
 import { addBase, withBase } from './links/base-links.mjs';
 
 const base = import.meta.env.BASE_URL;
@@ -45,6 +47,9 @@ export const onRequest = defineRouteMiddleware((context) => {
     action.link = addBase(base, action.link, `${page} (hero action "${action.text}")`);
     fixedLinks.add(action);
   }
+  // The landing page (isLandingEntry, src/landing.mjs) is the toolchain's: a page that breaks a rule
+  // stops the build here, named as its author knows it.
+  if (isLandingEntry(entry)) checkLanding({ data: entry.data, headings: route.headings, page });
   for (const side of ['prev', 'next'] as const) {
     const own = entry.data[side];
     if (typeof own === 'object' && own.link !== undefined && !fixedLinks.has(own)) {

@@ -86,6 +86,7 @@ before anything is built:
 | `product` | No | The name beside the mark. Default: `title` |
 | `mark` | No | `ncode` (default) or `ncode-identity` |
 | `kind` | No | `library` (default) or `product`: a product's site bar names its sections, the top-level groups of `sidebar`, and its navigation shows the section being read |
+| `package` | No | The NuGet package: the landing page's install command and badges |
 | `version` | No | The label on the header's readout |
 | `social` | No | The header's links. Default: GitHub |
 | `samples` | No | Globs of the sample files, under the repository root. Default `["tests/**/*.cs"]` |
@@ -216,7 +217,7 @@ A pull request build needs none of it: it builds the site for `site.url`.
 
 ## Writing a page
 
-A page is an `.mdx` file with a `title`. The rest is in [CONTRACT.md](CONTRACT.md); the four rules that matter most:
+A page is an `.mdx` file with a `title`. The rest is in [CONTRACT.md](CONTRACT.md); the five rules that matter most:
 
 ### Samples
 
@@ -259,6 +260,14 @@ Write internal links from the site's root, with a trailing slash, and never with
 root of a custom domain. A broken link, a relative link, a link written with the base path, and a link the build
 could not put the base path on each fail the build, in a page, in its frontmatter and in the sidebar.
 
+### The landing page
+
+The toolchain draws the head of the landing page. An `index.mdx` writes its headline, one line and at most two keys in
+`hero`, and its sections under the headings [CONTRACT.md](CONTRACT.md) section 3 lists, in order, from
+`## Start here`. `<Badges />` under `## In the package` draws the badges from `package`, and `<Situations>` lays out
+"Find your situation". A hero picture, a page without its index, another section and a badge drawn by hand each fail
+the build.
+
 ### Components
 
 ```mdx
@@ -267,8 +276,9 @@ import Diagram from '@site/components/Diagram.astro';
 import lifecycle from '@site/assets/lifecycle.png';
 ```
 
-`@ncodegroup/docs/components` is Starlight's components and this toolchain's own, `Status`, `Readout`, `Braces` and
-`Pitfalls` among them; `@site/…` is the library's `_components/` and `_assets/`. A page imports from nowhere else.
+`@ncodegroup/docs/components` is Starlight's components and this toolchain's own, `Status`, `Readout`, `Braces`,
+`Pitfalls`, `Badges` and `Situations` among them; `@site/…` is the library's `_components/` and `_assets/`. A page
+imports from nowhere else.
 
 A library's component is designed for a content column of about 36rem: [CONTRACT.md](CONTRACT.md) section 7 gives the
 column's width at each window width, and how a component lays out data with many columns. The layout check fails an
@@ -388,7 +398,8 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
-| `src/components/` | The shared components, and the Starlight overrides: four for every site, and the site bar and navigation of a product |
+| `src/landing.mjs`, `src/badges.mjs` | The landing page's rules, the package's badges, and the check of the built landing page for a badge drawn by hand |
+| `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, and the site bar and navigation of a product |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
@@ -418,6 +429,8 @@ holds the page and its "On this page" index, and listings are quiet, on the bran
 the file or the language. The frame is no wider than 90rem, in the middle of a wider window, and a hero with no image is
 one column
 ([ADR-1023](docs/decisions/1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)).
+The landing page's hero, its badges and its situations are the toolchain's, drawn in the sheet beside the page's index
+([ADR-1025](docs/decisions/1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)).
 A product's site bar names its sections and its navigation shows the one being read, from `src/styles/product.css`, which
 only a product loads, so a library's pages are as Starlight lays them out
 ([ADR-1024](docs/decisions/1024-a-site-is-laid-out-on-one-of-two-master-pages.md)).

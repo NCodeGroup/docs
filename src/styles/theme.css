@@ -875,26 +875,91 @@ footer .meta a:hover { color: var(--nc-color-text); }
 }
 .pagination-links svg { color: var(--nc-color-text); width: 1rem; height: 1rem; }
 
-/* ---- The hero: copy set straight on the sheet, flat. The landing page stands in the same sheet as every
-   other page; its redesign is a story of its own, and the browser tests hold these rules (ADR-1023). */
+/* ---- The landing page (ADR-1025): the toolchain's hero, then the page's sections, in the sheet beside its index. */
+.ncode-hero {
+  display: grid;
+  /* One track no wider than the column: a track sized by its content grows to the install command's width on a
+     phone, and the command's frame scrolls inside itself instead. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nc-space-5);
+  padding-bottom: var(--nc-space-7);
+  border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
+}
+.ncode-hero__package {
+  color: var(--nc-color-primary-text);
+  font: var(--nc-type-code);
+  font-size: var(--sl-text-xs);
+  font-stretch: var(--nc-type-code-stretch);
+  letter-spacing: var(--nc-type-code-tracking);
+}
+.ncode-hero h1#_top {
+  color: var(--nc-color-text);
+  font: var(--nc-type-headline);
+  font-stretch: var(--nc-type-headline-stretch);
+  letter-spacing: var(--nc-type-headline-tracking);
+  text-wrap: balance;
+}
+@media (max-width: 49.99rem) {
+  /* On a narrow window the headline takes a page title's size. */
+  .ncode-hero h1#_top { font-size: var(--sl-text-h1); line-height: var(--sl-line-height-headings); }
+}
+.ncode-hero__tagline {
+  max-width: var(--nc-measure);
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-lead);
+  font-stretch: var(--nc-type-lead-stretch);
+  letter-spacing: var(--nc-type-lead-tracking);
+  /* Off the brand's scale: the design sets the hero's line at 20 px, Starlight's --sl-text-xl, a step above the lead
+     role's 18 px, so the one line under the headline reads as its subtitle. */
+  font-size: var(--sl-text-xl);
+  text-wrap: pretty;
+}
+.ncode-hero__actions { display: flex; flex-wrap: wrap; gap: var(--nc-space-4); }
+/* Off the brand's scale: 32rem is the 512 px the design gives the install command, narrower than the measure. */
+.ncode-hero__install { max-width: 32rem; }
+.ncode-hero__install .expressive-code { margin: 0; }
+/* The first section starts a hairline's room under the hero. */
+.ncode-hero + .sl-markdown-content { margin-top: var(--nc-space-7); }
+.ncode-hero + .sl-markdown-content > .sl-heading-wrapper.level-h2:first-child { margin-top: 0; }
+
+/* The package's badges (src/components/Badges.astro): one row of images in their order, each its own link, all of one
+   height, that wraps where the column ends. */
+.ncode-badges { display: flex; flex-wrap: wrap; gap: var(--nc-space-3); padding: 0; list-style: none; }
+.ncode-badges > li + li { margin-top: 0; }
+.ncode-badges a { display: block; }
+/* Off the brand's scale: 1.25rem is the 20 px every badge service draws its badge at. */
+.ncode-badges img { display: block; width: auto; height: 1.25rem; }
+
+/* "Find your situation" (src/components/Situations.astro): each stem in bold over the guides that complete it, side by
+   side where the column has room. */
+/* Off the brand's scale: 14rem holds a stem on two lines at most. */
+.ncode-situations > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--nc-space-7) var(--nc-space-6);
+  padding: 0;
+  list-style: none;
+}
+.ncode-situations > ul > li + li { margin-top: 0; }
+.ncode-situations > ul > li > strong,
+.ncode-situations > ul > li > p:first-child > strong {
+  display: block;
+  color: var(--nc-color-text);
+  font: var(--nc-type-minor);
+  font-stretch: var(--nc-type-minor-stretch);
+  letter-spacing: var(--nc-type-minor-tracking);
+}
+.ncode-situations > ul > li > ul { margin-top: var(--nc-space-4); padding: 0; list-style: none; }
+
+/* ---- Starlight's hero, on a page with one and no navigation, such as the 404 page: copy set straight on the sheet,
+   flat. */
 :root[data-has-hero]:not([data-has-sidebar]) { --sl-content-width: 81rem; }
-/* Beside the navigation the landing page has no page index, so its hero and its card grids take the width the
-   index leaves. Everything else keeps the column it has on every other page, and text the measure: the rule has
-   no specificity, so the measure and a part's own width win over it. */
-:root[data-has-hero][data-has-sidebar] .content-panel > .sl-container { max-width: none; }
-:where(:root[data-has-hero][data-has-sidebar] .sl-markdown-content) > :where(:not(.card-grid)) { max-width: var(--sl-content-width); }
 /* A hero with no picture is its copy alone: one column, so the headline has the width of the page. Starlight
    keeps a second column for the picture whether or not there is one. */
 .hero:not(:has(> img, > picture, > .hero-html)) { grid-template-columns: minmax(0, 1fr); }
-/* Beside the navigation the content column is too narrow for a hero's two columns until it is 50rem wide: until
-   then the hero is one column. */
-:root[data-has-hero][data-has-sidebar] .content-panel:has(> .sl-container > .hero) { container-type: inline-size; }
-@container (max-width: 49.99rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-}
-[data-has-hero] .content-panel { padding-inline: var(--nc-space-4); }
+:root[data-has-hero]:not([data-has-sidebar]) .content-panel { padding-inline: var(--nc-space-4); }
 @media (min-width: 50rem) {
-  [data-has-hero] .content-panel { padding-inline: var(--nc-space-6); }
+  :root[data-has-hero]:not([data-has-sidebar]) .content-panel { padding-inline: var(--nc-space-6); }
 }
 .hero { padding-block: var(--nc-space-6) var(--nc-space-5); gap: var(--nc-space-7); }
 .hero > .stack { text-align: start; align-items: flex-start; gap: var(--nc-space-6); }
@@ -913,12 +978,6 @@ footer .meta a:hover { color: var(--nc-color-text); }
    gives it. */
 .hero .copy > .tagline { max-width: var(--nc-measure); color: var(--nc-color-text-secondary); font-size: var(--sl-text-lg); line-height: 1.5; text-wrap: pretty; }
 .hero .actions { justify-content: flex-start; gap: var(--nc-space-4); }
-[data-has-hero] .sl-markdown-content > .expressive-code:first-child { max-width: 25rem; }
-[data-has-hero] .sl-markdown-content > * + * { margin-top: var(--nc-space-5); }
-@media (min-width: 72rem) {
-  /* Three claims stand in one row. */
-  [data-has-hero] .card-grid:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* ================================================================== 7. The index */
 

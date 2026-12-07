@@ -1,0 +1,26 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The package's badges: the same set in the same order on every NCode site, drawn from `package` and `repository` in
+// site.config.json by `badges` in src/badges.mjs, the list the build checks the landing page against. It takes no
+// props and draws nothing for a site without `package`.
+import { site } from 'virtual:ncode-docs/site';
+import { badges } from '../badges.mjs';
+
+const row = badges(site.package, site.repository);
+---
+
+{
+  row.length > 0 && (
+    <ul class="ncode-badges not-content">
+      {row.map(({ alt, src, href }) => (
+        <li>
+          <a href={href}>
+            <img src={src} alt={alt} loading="lazy" decoding="async" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

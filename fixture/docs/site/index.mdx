@@ -1,50 +1,71 @@
 ---
 title: NCode.Fixture
 description: A stand-in library that seals a secret in a pinned buffer and zeroes it on dispose.
-tableOfContents: false
 hero:
-  image:
-    file: ./_assets/lifecycle.svg
-    alt: A vault is rented, used, then disposed
   title: Secrets that clean up after themselves.
-  tagline: A stand-in library for the documentation toolchain. It seals a secret in a pinned buffer and zeroes it on dispose.
+  tagline: >-
+    A stand-in library for the documentation toolchain. It seals a secret in a pinned buffer and zeroes it when the
+    vault is disposed.
   actions:
     - text: Get started
       link: /quick-start/
       icon: right-arrow
       variant: primary
-    - text: View on GitHub
-      link: https://github.com/NCodeGroup/Fixture
-      icon: external
+    - text: How sealing works
+      link: /concepts/how-sealing-works/
       variant: secondary
 ---
 
-import { Braces, Card, CardGrid, LinkCard } from '@ncodegroup/docs/components';
-import ByteGrid from '@site/components/ByteGrid.astro';
+import { Badges, Braces, Card, CardGrid, LinkCard, Situations } from '@ncodegroup/docs/components';
 
-```sh
-dotnet add package NCode.Fixture
-```
-
-<ByteGrid bytes="D0 17 6B F4 28 A9 4E 73 71 0B E2 5D 86 3C 9A 11" zeroed={6} label="Sixteen bytes of a key, the first six already zeroed" />
-
-<CardGrid>
-  <Card title="Pinned." icon="star">
-    The garbage collector never moves a sealed buffer, so it never leaves a stale copy of a key behind.
-  </Card>
-  <Card title="Zeroed." icon="approve-check">
-    Disposing a vault overwrites all of it. Read [how sealing works](/concepts/how-sealing-works/).
-  </Card>
-  <Card title="Pooled." icon="rocket">
-    A vault rents its buffer from a pool and returns it on dispose.
-  </Card>
-</CardGrid>
-
-## Where to go next
-
-The value a vault holds sits between braces, as the letter of the NCode mark does: <Braces>32 bytes</Braces>.
+## Start here
 
 <CardGrid>
   <LinkCard title="Quick start" description="Seal a secret in five lines." href="/quick-start/" />
   <LinkCard title="Derive a key" description="From a password, with PBKDF2." href="/guides/derive-a-key/" />
+  <LinkCard title="Find your situation" description="Each guide is one situation." href="/#find-your-situation" />
 </CardGrid>
+
+## At a glance
+
+A vault holds its value between the braces of the NCode mark: <Braces>32 bytes</Braces>. It rents a pinned buffer and
+zeroes all of it when it is disposed.
+
+```cs snippet=QuickStart
+```
+
+## What it does, and what it does not
+
+<CardGrid>
+<Card title="It does">
+
+- Keep a sealed buffer where the garbage collector never moves it.
+- Overwrite the whole buffer when the vault is disposed. Read [how sealing works](/concepts/how-sealing-works/).
+
+</Card>
+<Card title="It does not">
+
+- Lock the buffer into memory: the operating system can still page it out.
+- Zero a copy of the secret made outside the vault.
+
+</Card>
+</CardGrid>
+
+## Find your situation
+
+<Situations>
+
+- **I have a secret, and I need to…**
+  - [derive a key from a password](/guides/derive-a-key/)
+  - [call an extension member on a vault](/guides/extension-members/)
+- **I look after a codebase, and I need to…**
+  - [ban the APIs that leak a secret](/guides/ban-apis/)
+  - [know how a vault behaves](/reference/behaviour/)
+
+</Situations>
+
+## In the package
+
+<Badges />
+
+- One assembly, with no runtime state beyond the pool its vaults rent from.

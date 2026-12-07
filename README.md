@@ -50,6 +50,12 @@ has the reasons.
    covers workflow files, so the pinned commit moves with each release of this repository.
 6. Add `*.mdx` to whatever the library's own gate checks for line endings and encoding. Nothing is built inside the
    library, so its `.gitignore` needs no new line.
+7. **List the site in [`consumers.json`](consumers.json)** with a pull request here, once its default branch builds
+   with this repository's newest release: `{ "repository": "NCodeGroup/<name>" }`, with `"content"` when its content
+   folder is not `docs/site` ([`schema/consumers.schema.json`](schema/consumers.schema.json)). CI then builds the
+   site's default branch with each pull request's toolchain and runs the layout check on it, so a change here that
+   breaks the site fails before it is released
+   ([ADR-1028](docs/decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)).
 
 ### Content layout
 
@@ -406,6 +412,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `astro.config.mjs`, `ec.config.mjs` | The Starlight project, and its code blocks |
 | `scripts/site.mjs` | Builds, serves, previews or checks one library's site, and writes a new site's starter |
 | `vendor/brand/vendoring/vendor-brand.mjs` | Brand's script that vendors a release of NCodeGroup/brand and checks the vendored files, vendored with them |
+| `consumers.json`, `schema/consumers.schema.json`, `scripts/consumers.mjs` | The NCode sites CI builds with each pull request's toolchain, the list's schema, and the script that checks the list and prints CI's matrix |
 | `scripts/brand-watch.mjs`, `.github/workflows/brand-watch.yml` | Checks NCodeGroup/brand every day and keeps one issue open while it has a release newer than the vendored one |
 | `src/snippets/` | Reads sample regions and fills `snippet=` blocks |
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
@@ -485,6 +492,11 @@ only a product loads, so a library's pages are as Starlight lays them out
   proposes the next one in each library. A library's site changes only when that pull request merges.
 - **A change a library needs** (a shared component, a configuration key) is made here, released, and then taken by the
   library through its pin. Nothing library-specific is committed here.
+- **A change that breaks a listed site.** CI builds every site in `consumers.json` with the pull request's toolchain,
+  and the check `Every NCode site builds` fails when one does not build or fails its layout check. When the site has
+  to change after the release, the pull request takes the site out of `consumers.json` and files a follow-up to list
+  it again once the site has taken the release
+  ([ADR-1028](docs/decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)).
 
 ## AI-Assisted Workflow
 

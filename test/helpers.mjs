@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Shared by the tests: build a library's site into a folder of its own, make a changed copy of the
-// fixture library, read the built pages, and serve a built site the way GitHub Pages does.
+// fixture library, read the built pages, serve a built site the way GitHub Pages does, and load a page
+// off the network.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BADGE_STAND_IN } from '../src/layout/browser.mjs';
 
 export { siteAbsoluteUrls } from '../src/links/built-links.mjs';
 export { serve } from '../src/layout/serve.mjs';
@@ -116,4 +118,23 @@ export function pages(out) {
   };
   walk(out);
   return found;
+}
+
+/** The tabs whose requests to other origins `visit` already answers. */
+const answered = new WeakSet();
+/**
+ * Loads `url` in a Playwright tab until the network is idle, answering each request to another origin with a blank
+ * 80 by 20 px image, the size of a badge, so a test never waits on another host (ADR-1029).
+ */
+export async function visit(tab, url) {
+  if (!answered.has(tab)) {
+    answered.add(tab);
+    const { origin } = new URL(url);
+    await tab.route('**/*', (route) =>
+      new URL(route.request().url()).origin === origin
+        ? route.continue()
+        : route.fulfill({ contentType: 'image/svg+xml', body: BADGE_STAND_IN }),
+    );
+  }
+  return tab.goto(url, { waitUntil: 'networkidle' });
 }

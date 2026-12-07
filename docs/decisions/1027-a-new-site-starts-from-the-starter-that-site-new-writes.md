@@ -16,8 +16,8 @@ names ([ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md)), and b
 and a caller workflow pinned to a release's commit
 ([ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md)). Put together
 by hand from `fixture/` and `CONTRACT.md`, a first build fails on each rule the author missed, and the fixture's pages
-describe a stand-in library, not the author's. The API map's schema asks for at least one group and one entry, so a new
-site cannot hold the file before it has a type to list.
+describe a stand-in library, not the author's. A new site has no type to list yet, so its API map file must be able to
+hold no groups and no entries.
 
 ## Decision
 

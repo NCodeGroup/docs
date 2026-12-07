@@ -120,21 +120,23 @@ export function pages(out) {
   return found;
 }
 
-/** The tabs whose requests to other origins `visit` already answers. */
-const answered = new WeakSet();
+/** The origin each tab's latest `visit` went to, which its route lets through. */
+const origins = new WeakMap();
 /**
- * Loads `url` in a Playwright tab until the network is idle, answering each request to another origin with a blank
- * 80 by 20 px image, the size of a badge, so a test never waits on another host (ADR-1029).
+ * Loads `url` in a Playwright tab until the network is idle, answering each request to an origin other than the one
+ * the tab's latest `visit` went to with a blank 80 by 20 px image, the size of a badge, so a test never waits on
+ * another host (ADR-1029).
  */
 export async function visit(tab, url) {
-  if (!answered.has(tab)) {
-    answered.add(tab);
-    const { origin } = new URL(url);
+  const { origin } = new URL(url);
+  if (!origins.has(tab)) {
     await tab.route('**/*', (route) =>
-      new URL(route.request().url()).origin === origin
+      new URL(route.request().url()).origin === origins.get(tab)
         ? route.continue()
         : route.fulfill({ contentType: 'image/svg+xml', body: BADGE_STAND_IN }),
     );
   }
+  // Set after the route call and before the goto, so the route always reads the origin of the visit in progress.
+  origins.set(tab, origin);
   return tab.goto(url, { waitUntil: 'networkidle' });
 }

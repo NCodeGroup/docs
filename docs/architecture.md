@@ -85,6 +85,6 @@ CI runs the project's commands on every pull request (`.github/workflows/ci.yml`
 `consumers.json` lists, at the site's default branch, with the pull request's toolchain, then runs the layout check on
 it; the check `Every NCode site builds` passes only when every site does
 ([ADR-1028](decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)).
-`AGENTS.md`'s Landing section sets `release: tag+release`, so `.github/workflows/tag-release.yml` runs CI again on a release's commit, then tags and
-publishes the release as its pull request merges, as
+`AGENTS.md`'s Landing section sets `release: tag+release`, so `.github/workflows/tag-release.yml` runs CI again on a
+release's commit, then tags and publishes the release as its pull request merges, as
 [ADR-0016](decisions/project-template/0016-releases-are-tagged-and-published-when-their-pull-request-merges.md) records.

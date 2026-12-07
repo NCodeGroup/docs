@@ -17,6 +17,7 @@ import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { checkSections } from '../src/product.mjs';
+import { groupsBefore } from '../src/sections.ts';
 import { build, copyOfFixture, failingBuild, pages, productFixture, serve } from './helpers.mjs';
 
 const configName = 'docs/site/site.config.json';
@@ -150,6 +151,25 @@ describe('the product fixture', () => {
         file,
       );
     }
+  });
+
+  it('a group keeps its saved-state index in every section', () => {
+    const html = built.find(({ file }) => file === 'server/configure/index.html')?.html ?? '';
+    const indexes = [...html.matchAll(/<sl-sidebar-restore[^>]*data-index="(\d+)"/g)].map(([, index]) => index);
+    // Start here is group 0, Server 1 and its nested group Operate 2, as in the whole navigation.
+    assert.deepEqual(indexes, ['2']);
+  });
+});
+
+describe('the saved-state index of a section', () => {
+  const group = (label, entries) => ({ type: 'group', label, entries, collapsed: false, badge: undefined });
+  const sidebar = [group('A', []), group('B', [group('Nested', [])]), group('C', [])];
+
+  it('a group keeps its saved-state index: groupsBefore counts the groups ahead of each section', () => {
+    assert.deepEqual(
+      sidebar.map((entry) => groupsBefore(sidebar, { entries: entry.entries })),
+      [1, 2, 4],
+    );
   });
 });
 

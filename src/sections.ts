@@ -34,6 +34,24 @@ function holdsCurrent(entries: Entry[]): boolean {
   return entries.some((entry) => (entry.type === 'link' ? entry.isCurrent : holdsCurrent(entry.entries)));
 }
 
+/** The groups in the entries, at any depth: each group counts itself and the groups inside it. */
+export function countGroups(entries: Entry[]): number {
+  return entries.reduce((total, entry) => total + (entry.type === 'group' ? 1 + countGroups(entry.entries) : 0), 0);
+}
+
+/**
+ * The number of groups, at any depth, that Starlight's own sidebar renders before the section's entries: each
+ * top-level group before the section counts itself and its nested groups, and the section's own group counts 1.
+ */
+export function groupsBefore(sidebar: Entry[], section: Section): number {
+  let count = 0;
+  for (const entry of sidebar) {
+    if (entry.type === 'group' && entry.entries === section.entries) return count + 1;
+    count += entry.type === 'group' ? 1 + countGroups(entry.entries) : 0;
+  }
+  return count;
+}
+
 export function sections(sidebar: Entry[]): Section[] {
   return sidebar.flatMap((entry) =>
     entry.type === 'group'

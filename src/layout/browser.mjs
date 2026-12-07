@@ -29,7 +29,7 @@ const COMMAND_TIMEOUT = 60_000;
  * start.
  *
  * @param {string} executable The path of a Chromium-based browser, or its command on PATH.
- * @returns {Promise<{ newPage: () => Promise<object>, close: () => Promise<void> }>}
+ * @returns {Promise<{ newPage: (options?: { origin?: string }) => Promise<object>, close: () => Promise<void> }>}
  */
 export async function launchBrowser(executable) {
   const profile = mkdtempSync(join(tmpdir(), 'ncode-layout-'));

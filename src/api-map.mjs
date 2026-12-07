@@ -25,6 +25,9 @@ const schema = JSON.parse(readFileSync(join(toolchainRoot, 'schema', 'api-map.sc
 /** The slug of the page a `page` path names: `/` is the landing page, and `/a/b/` is `a/b`. */
 const slugOfPage = (page) => (page === '/' ? 'index' : page.slice(1, -1));
 
+/** An entry as a message names it, by its id and place: entry "vault-rent" (entries[1]). */
+const entryName = (id, index) => `entry "${id}" (entries[${index}])`;
+
 /**
  * Reads and checks the site's API map.
  * @param {{ contentDirectory: string, contentPath: string }} library
@@ -50,7 +53,7 @@ export function readApiMap(library, pages) {
   const problems = validate(data, schema).map((problem) =>
     problem.replace(/^entries\[(\d+)\]/, (place, index) => {
       const id = data.entries[Number(index)]?.id;
-      return typeof id === 'string' ? `entry "${id}" (${place})` : place;
+      return typeof id === 'string' ? entryName(id, index) : place;
     }),
   );
   // The checks below read keys the schema guarantees, so they run on a file that passed it.
@@ -78,7 +81,7 @@ function checkMap({ groups, entries }, pages) {
     path.endsWith('/') && (slugs.has(slugOfPage(path)) || slugs.has(`${slugOfPage(path)}/index`));
   const entryIds = new Set();
   entries.forEach((entry, index) => {
-    const name = `entry "${entry.id}" (entries[${index}])`;
+    const name = entryName(entry.id, index);
     if (entryIds.has(entry.id))
       problems.push(`${name} comes twice: an entry's id is its row's anchor, so each is unique`);
     entryIds.add(entry.id);
@@ -103,7 +106,7 @@ function checkMap({ groups, entries }, pages) {
     entries.forEach((entry, index) => {
       if (!(key in entry))
         problems.push(
-          `entry "${entry.id}" (entries[${index}]) has no "${key}", which other entries carry: every entry carries the same optional keys`,
+          `${entryName(entry.id, index)} has no "${key}", which other entries carry: every entry carries the same optional keys`,
         );
     });
   }

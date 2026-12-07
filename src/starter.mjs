@@ -55,7 +55,8 @@ export function releaseOf(toolchain) {
 /**
  * Sets the caller workflow's placeholder pin to a release.
  * @param {string} text The fixture's caller workflow.
- * @param {{ commit: string, version: string } | undefined} release The release to pin, or undefined to keep the placeholder.
+ * @param {{ commit: string, version: string } | undefined} release The release to pin, or undefined to keep the
+ *   placeholder.
  * @returns {string}
  */
 export function pinWorkflow(text, release) {
@@ -70,7 +71,8 @@ export function pinWorkflow(text, release) {
  * Writes a new site's starter into a library: the content folder from `starter/`, the launcher and the caller
  * workflow from `fixture/`. Every file is computed and every check made before the first write, so a refusal writes
  * nothing.
- * `toolchain` is the folder that holds `starter/` and `fixture/`, this checkout unless a test names another to give the starter a file this checkout does not have.
+ * `toolchain` is the folder that holds `starter/` and `fixture/`, this checkout unless a test names another to give
+ * the starter a file this checkout does not have.
  * @param {string} library The library's folder, absolute; its name is the product's name.
  * @param {{ kind?: string, package?: string, repository?: string, siteUrl?: string, toolchain?: string }} [options]
  * @returns {{ kind: string, files: string[], release: { commit: string, version: string } | undefined }}

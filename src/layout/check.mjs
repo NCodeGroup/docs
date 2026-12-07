@@ -165,7 +165,7 @@ export async function checkLayout({ out, base, pages, browser }) {
     throw error;
   }
   try {
-    const page = await chrome.newPage();
+    const page = await chrome.newPage({ origin: site.origin });
     const problems = [];
     for (const { name, path } of pages) {
       for (const width of WIDTHS) {

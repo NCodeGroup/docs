@@ -93,7 +93,8 @@ function linksIn(html) {
   return [...html.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].map(([, attributes, inner]) => [
     /href="([^"]*)"/.exec(attributes)?.[1],
     /aria-current="([^"]*)"/.exec(attributes)?.[1],
-    inner.replace(/<[^>]*>/g, ''),
+    // Read the text nodes, since stripping tags in one pass can leave a tag behind.
+    [...`>${inner}<`.matchAll(/>([^<>]*)</g)].map((match) => match[1]).join(''),
   ]);
 }
 

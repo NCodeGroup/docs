@@ -34,6 +34,38 @@
       "description": "Which master page the site is laid out on. library: the navigation shows every group. product: each top-level group of sidebar is a section, the site bar names the sections, and the navigation shows the section being read. Default: library.",
       "enum": ["library", "product"]
     },
+    "package": {
+      "description": "The NuGet package the site documents: the landing page's install command and the badges <Badges /> draws. Left out, the landing page has no install command and Badges draws nothing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "description": "The package's ID on nuget.org, such as NCode.Buffers.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+([.-][A-Za-z0-9_]+)*$"
+        },
+        "project": {
+          "description": "The project file, or the props file, from the repository root with forward slashes, whose TargetFramework or TargetFrameworks the target framework badge shows. Default: src/<id>/<id>.csproj.",
+          "type": "string",
+          "pattern": "^[^/\\\\.\\s][^\\\\\\s]*$"
+        },
+        "workflow": {
+          "description": "The file in .github/workflows/ whose status on the default branch the CI badge shows. Default: ci.yml.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+\\.ya?ml$"
+        },
+        "coverage": {
+          "description": "Whether the repository publishes its coverage to Codecov, which the coverage badge shows. Default: false.",
+          "type": "boolean"
+        },
+        "bestPractices": {
+          "description": "The project's number at bestpractices.dev, as a string of digits, such as 16727, which the OpenSSF Best Practices badge shows. Left out, there is no such badge.",
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
     "version": {
       "description": "The version label on the header's readout, such as v5. Left out, the header shows none.",
       "type": "string",

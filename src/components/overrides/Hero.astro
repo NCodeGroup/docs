@@ -12,13 +12,13 @@
 import StarlightHero from '@astrojs/starlight/components/Hero.astro';
 import { Code, LinkButton } from '@astrojs/starlight/components';
 import { site } from 'virtual:ncode-docs/site';
+import { isLandingEntry } from '../../landing.mjs';
 
 const { entry } = Astro.locals.starlightRoute;
 const { title, tagline = site.description, actions } = entry.data.hero;
 const install = site.package && `dotnet add package ${site.package.id}`;
-// Starlight gives the content folder's root index.mdx the id '': a folder's index keeps its folder's
-// id, and is no landing page.
-const landing = entry.id === '';
+// The content folder's root index (src/landing.mjs); any other page with a hero keeps Starlight's.
+const landing = isLandingEntry(entry);
 ---
 
 {

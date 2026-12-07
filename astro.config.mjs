@@ -17,6 +17,7 @@ import { ncodeSite } from './src/integration.mjs';
 import { checkComponentTokens } from './src/brand/tokens.mjs';
 import { headingsPlugin, resolveHeadingRules } from './src/headings/required-headings.mjs';
 import { findIncludedFiles, includesDigest } from './src/includes/files.mjs';
+import { LANDING_SLUG } from './src/landing.mjs';
 import {
   defaultOutFolder,
   libraryPath,
@@ -64,7 +65,7 @@ const snippets = readSnippets({ files: library.sampleFiles, relativeTo: library.
 // The library's pages, which the heading rules and the includes are checked against.
 const pages = listPages(library);
 // The landing page, which the badge check names as its author knows it.
-const landing = pages.find((page) => page.slug === 'index');
+const landing = pages.find((page) => page.slug === LANDING_SLUG);
 // A product's sections each need a page, which the site bar links; checked before Astro starts.
 if (product) checkSections(library, pages);
 // The headings the pages a rule names must have. A rule that matches no page stops the build here;

@@ -3,7 +3,8 @@
 
 // The landing page's rules (CONTRACT.md section 3, "The landing page"; ADR-1025): the toolchain draws its hero from the
 // page's words, and the page keeps its index and the landing page's sections in their order. src/route-data.ts checks
-// the landing page as it renders.
+// the landing page as it renders. Hero.astro, src/route-data.ts and astro.config.mjs find the landing page through
+// isLandingEntry and LANDING_SLUG.
 
 const SECTIONS = [
   'Start here',
@@ -12,6 +13,25 @@ const SECTIONS = [
   'Find your situation',
   'In the package',
 ];
+
+/**
+ * The landing page, the content folder's root index.mdx or index.md, as the toolchain's listPages names it before
+ * Starlight runs: pageSlug in src/library.mjs keeps a folder's index as guides/index, so only the root index has this
+ * slug. It is the same page isLandingEntry recognises as it renders.
+ */
+export const LANDING_SLUG = 'index';
+
+/**
+ * Whether a route entry is the landing page. It is the same page as LANDING_SLUG at render time: Starlight 0.43.2's
+ * normalizeIndexSlug in node_modules/@astrojs/starlight/dist/utils/routing/index.js maps the root index's id `index`
+ * to '', a folder's index keeps its folder's id, such as guides, and the 404 page's id is 404; the site is not
+ * multilingual, so no locale's root index has another id.
+ * @param {{ id: string }} entry Starlight's route entry.
+ * @returns {boolean}
+ */
+export function isLandingEntry(entry) {
+  return entry.id === '';
+}
 
 /**
  * Checks a landing page against the rules of its frontmatter and its sections.

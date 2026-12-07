@@ -12,7 +12,7 @@
 //   4. Stops the build on a landing page that breaks one of its rules (src/landing.mjs).
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { site } from 'virtual:ncode-docs/site';
-import { checkLanding } from './landing.mjs';
+import { checkLanding, isLandingEntry } from './landing.mjs';
 import { addBase, withBase } from './links/base-links.mjs';
 
 const base = import.meta.env.BASE_URL;
@@ -47,10 +47,9 @@ export const onRequest = defineRouteMiddleware((context) => {
     action.link = addBase(base, action.link, `${page} (hero action "${action.text}")`);
     fixedLinks.add(action);
   }
-  // The landing page, the content folder's root index.mdx, which Starlight gives the id '', is the
-  // toolchain's: a page that breaks a rule stops the build here, named as its author knows it. A
-  // folder's index keeps its folder's id and is no landing page.
-  if (entry.id === '') checkLanding({ data: entry.data, headings: route.headings, page });
+  // The landing page (isLandingEntry, src/landing.mjs) is the toolchain's: a page that breaks a rule
+  // stops the build here, named as its author knows it.
+  if (isLandingEntry(entry)) checkLanding({ data: entry.data, headings: route.headings, page });
   for (const side of ['prev', 'next'] as const) {
     const own = entry.data[side];
     if (typeof own === 'object' && own.link !== undefined && !fixedLinks.has(own)) {

@@ -10,8 +10,8 @@ import { after, before, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { badges, checkBadgeImages } from '../src/badges.mjs';
-import { checkLanding } from '../src/landing.mjs';
-import { resolveLibrary } from '../src/library.mjs';
+import { checkLanding, isLandingEntry, LANDING_SLUG } from '../src/landing.mjs';
+import { listPages, pageSlug, resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, failingBuild, fixture, productFixture, serve, work } from './helpers.mjs';
 
 let executable;
@@ -153,6 +153,19 @@ describe('a badge image on the landing page', () => {
       },
     );
     assert.throws(() => check('one', `<img src="${strays[0]}">`), /docs\/site\/index\.mdx shows a badge image outside/);
+  });
+});
+
+describe('the landing page entry', () => {
+  it('recognises the landing page by the id Starlight gives it and by the toolchain slug', () => {
+    assert.equal(isLandingEntry({ id: '' }), true);
+    for (const id of ['guides', '404', 'index']) assert.equal(isLandingEntry({ id }), false, id);
+    const found = listPages(resolveLibrary({ DOCS_LIBRARY: fixture })).filter((page) => page.slug === LANDING_SLUG);
+    assert.deepEqual(
+      found.map((page) => page.path),
+      ['index.mdx'],
+    );
+    assert.notEqual(pageSlug('guides/index.mdx'), LANDING_SLUG);
   });
 });
 

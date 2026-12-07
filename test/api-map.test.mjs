@@ -90,14 +90,14 @@ describe("a site's API map file", () => {
     const read = withMap('api-map-source-http', (map) => {
       entryOf(map, 'vault').source = { label: 'Vault.cs', href: 'http://example.test/Vault.cs' };
     });
-    assert.throws(read, /entry "vault" \(entries\[0\]\)[^\n]*href/);
+    assert.throws(read, /entry "vault" \(entries\[0\]\)\.source\.href \("[^"]*"\) does not have the form/);
   });
 
   it('refuses an id that is not lower-case words joined by hyphens', () => {
     const read = withMap('api-map-id-form', (map) => {
       entryOf(map, 'vault-rent').id = 'Vault_Rent';
     });
-    assert.throws(read, /entry "Vault_Rent" \(entries\[1\]\)[^\n]*id/);
+    assert.throws(read, /entry "Vault_Rent" \(entries\[1\]\)\.id \("Vault_Rent"\) does not have the form/);
   });
 
   it('allows the keys the site coverage check reads', () => {

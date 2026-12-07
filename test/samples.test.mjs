@@ -161,7 +161,10 @@ describe('a wrong link fails the build', () => {
     );
     const inHero = failingBuild('base-in-hero', (library) => {
       const file = join(library, 'docs/site/index.mdx');
-      writeFileSync(file, readFileSync(file, 'utf8').replace('link: /start/quick-start/', 'link: /Fixture/start/quick-start/'));
+      writeFileSync(
+        file,
+        readFileSync(file, 'utf8').replace('link: /start/quick-start/', 'link: /Fixture/start/quick-start/'),
+      );
     });
     assert.match(
       inHero,

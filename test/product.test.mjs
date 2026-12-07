@@ -19,7 +19,7 @@ import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { checkSections } from '../src/product.mjs';
 import { groupsBefore, sections } from '../src/sections.ts';
-import { build, copyOfFixture, failingBuild, pages, productFixture, serve } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, pages, productFixture, serve, visit } from './helpers.mjs';
 
 const configName = 'docs/site/site.config.json';
 
@@ -297,7 +297,7 @@ describe('the product fixture in a browser', { skip: executable ? false : missin
   async function open(path, width, height) {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
-    await page.goto(`${site.origin}${base}${path}`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}${base}${path}`);
     await page.evaluate(() => document.fonts.ready);
     return page;
   }

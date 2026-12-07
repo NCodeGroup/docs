@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 import { BADGE_HOSTS, badges, checkBadgeImages } from '../src/badges.mjs';
 import { checkLanding, isLandingEntry, LANDING_SLUG, SECTIONS } from '../src/landing.mjs';
 import { listPages, pageSlug, resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, failingBuild, fixture, productFixture, root, serve, work } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, fixture, productFixture, root, serve, visit, work } from './helpers.mjs';
 
 let executable;
 let missing;
@@ -517,19 +517,10 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
   /** The landing page at a window size and colour scheme, with its page errors collected in `errors`. */
   async function open(width, colorScheme) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
-    // The badges load from other origins: answering them here keeps the test off the network and every badge one width.
-    await context.route('**/*', (route) =>
-      new URL(route.request().url()).origin === site.origin
-        ? route.continue()
-        : route.fulfill({
-            contentType: 'image/svg+xml',
-            body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"></svg>',
-          }),
-    );
     const page = await context.newPage();
     page.errors = [];
     page.on('pageerror', (error) => page.errors.push(error.message));
-    await page.goto(`${site.origin}${base}`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}${base}`);
     await page.evaluate(() => document.fonts.ready);
     return page;
   }

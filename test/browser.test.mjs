@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
-import { build, root, serve } from './helpers.mjs';
+import { build, root, serve, visit } from './helpers.mjs';
 
 let browser;
 let missing;
@@ -72,7 +72,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('loads a page under the base, with its sample, styles and fonts', async () => {
-    const response = await page.goto(`${site.origin}${BASE}start/quick-start/`, { waitUntil: 'networkidle' });
+    const response = await visit(page, `${site.origin}${BASE}start/quick-start/`);
     assert.equal(response.status(), 200);
     assert.equal(await page.title(), 'Quick start | NCode.Fixture');
     // biome-ignore lint/performance/useDomNodeTextContent: the check reads the page as a reader sees it, which innerText gives and textContent does not.
@@ -105,7 +105,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it("gets the site's own 404 page for a missing URL", async () => {
-    const response = await page.goto(`${site.origin}${BASE}guides/no-such-page/deeper/`, { waitUntil: 'networkidle' });
+    const response = await visit(page, `${site.origin}${BASE}guides/no-such-page/deeper/`);
     assert.equal(response.status(), 404);
     assert.match(await page.title(), /404|not found/i);
     // The page is styled and linked from any depth: its assets and its home link carry the base.
@@ -129,7 +129,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       'reference/api-map/',
       'reference/behaviour/',
     ]) {
-      await phone.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
+      await visit(phone, `${site.origin}${BASE}${path}`);
       await phone.evaluate(() => document.fonts.ready);
       const [scroll, client] = await phone.evaluate(() => [
         document.documentElement.scrollWidth,
@@ -143,7 +143,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('stacks a Markdown table on a phone, each cell under its column name', async () => {
-    await phone.goto(`${site.origin}${BASE}reference/api/`, { waitUntil: 'networkidle' });
+    await visit(phone, `${site.origin}${BASE}reference/api/`);
     await phone.evaluate(() => document.fonts.ready);
     const stacked = await phone.evaluate(() => {
       const table = document.querySelector('.sl-markdown-content table');
@@ -157,7 +157,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     });
     assert.deepEqual(stacked, { fits: true, labels: ['"Member"', '"Returns"', '"Notes"'], head: 1 });
 
-    await page.goto(`${site.origin}${BASE}reference/api/`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}${BASE}reference/api/`);
     await page.evaluate(() => document.fonts.ready);
     const wide = await page.evaluate(() => {
       const cell = document.querySelector('.sl-markdown-content tbody td');
@@ -169,7 +169,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('keeps a wide Markdown table inside the content column at 1440, 1280 and 1024 px', async () => {
     for (const width of [1440, 1280, 1024]) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      await tab.goto(`${site.origin}${BASE}reference/behaviour/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}reference/behaviour/`);
       await tab.evaluate(() => document.fonts.ready);
       const [past, hidden] = await tab.evaluate(() => {
         const column = document.querySelector('.sl-markdown-content').getBoundingClientRect();
@@ -186,7 +186,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('breaks code in a Markdown table cell only between its words, beside a column of prose, at 1280 and 1024 px', async () => {
     for (const width of [1280, 1024]) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      await tab.goto(`${site.origin}${BASE}reference/behaviour/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}reference/behaviour/`);
       await tab.evaluate(() => document.fonts.ready);
       const { past, hidden, broken } = await tab.evaluate(() => {
         const column = document.querySelector('.sl-markdown-content').getBoundingClientRect();
@@ -220,7 +220,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('keeps a hero with no picture one column, so its headline has the width of the page', async () => {
     // The toolchain's own 404 page: a hero of a tagline and a key, in the wide layout.
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await tab.goto(`${site.origin}${BASE}no-such-page/`, { waitUntil: 'networkidle' });
+    await visit(tab, `${site.origin}${BASE}no-such-page/`);
     const found = await tab.evaluate(() => {
       const hero = document.querySelector('.hero');
       return {
@@ -236,7 +236,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('draws a documentation page at 1440 px as the design measures it, in the light and the dark scheme', async () => {
     for (const colorScheme of ['light', 'dark']) {
       const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
-      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
       await tab.evaluate(() => document.fonts.ready);
       const found = await tab.evaluate(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -292,7 +292,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
 
     // In a wide window the frame stands in the middle, and the sheet ends at the gutter the navigation starts at.
     const tab = await browser.newPage({ viewport: { width: 2400, height: 900 } });
-    await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
     await tab.evaluate(() => document.fonts.ready);
     const wide = await tab.evaluate(() => {
       const box = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -312,7 +312,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it("draws the index's first entry, and no other, in the current colour at the top of a page", async () => {
     for (const colorScheme of ['light', 'dark']) {
       const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
-      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
       await tab.evaluate(() => document.fonts.ready);
       await tab.evaluate(() => window.scrollTo(0, 0));
       const found = await tab.evaluate(() => {
@@ -350,7 +350,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     for (const width of [1440, 390]) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
       for (const path of ['guides/derive-a-key/', 'start/quick-start/']) {
-        await tab.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
+        await visit(tab, `${site.origin}${BASE}${path}`);
         await tab.evaluate(() => document.fonts.ready);
         const found = await tab.evaluate(
           ({ path, width }) => {
@@ -407,7 +407,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     };
 
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
     await tab.evaluate(() => document.fonts.ready);
     /** The content column in a window `width` px wide, and the widest the brand lets it be, in px. */
     const column = async (width) => {
@@ -454,7 +454,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('makes a navigation entry a small control high and a link button a large one, in every window', async () => {
     const heights = async (width) => {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      await tab.goto(`${site.origin}${BASE}`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}`);
       const found = await tab.evaluate(() => {
         // A control token is a length, so an element that high gives it in px.
         const token = (name) => {
@@ -485,7 +485,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it("sets the navigation's current entry in the brand's nav-current role, a weight above the others, in every window", async () => {
     for (const width of [1440, 390]) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
       await tab.evaluate(() => document.fonts.ready);
       const { current, other, roles } = await tab.evaluate(() => {
         const font = (element) => {
@@ -526,7 +526,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('lights the edge of a code listing that has more code past it', async () => {
-    await phone.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await visit(phone, `${site.origin}${BASE}guides/derive-a-key/`);
     await phone.evaluate(() => document.fonts.ready);
     const listing = phone.locator('.expressive-code pre').first();
     await listing.scrollIntoViewIfNeeded();
@@ -546,7 +546,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('draws the focus ring of a code listing in the focus colour, inside its edge', async () => {
-    await phone.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await visit(phone, `${site.origin}${BASE}guides/derive-a-key/`);
     await phone.evaluate(() => document.fonts.ready);
     const listing = phone.locator('.expressive-code pre').first();
     await listing.focus();
@@ -567,7 +567,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('lays out the pitfalls as a list, each label italic in the secondary text colour', async () => {
-    await page.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await visit(page, `${site.origin}${BASE}guides/derive-a-key/`);
     const pitfalls = await page.evaluate(() => {
       const list = getComputedStyle(document.querySelector('.ncode-pitfalls > ul'));
       const label = document.querySelector('.ncode-pitfalls > ul > li > ul > li > em');
@@ -592,7 +592,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it("draws inline code on the brand's code tint, with no edge, in the light and the dark scheme", async () => {
     const drawn = async (colorScheme) => {
       const tab = await browser.newPage({ colorScheme });
-      await tab.goto(`${site.origin}${BASE}start/quick-start/`, { waitUntil: 'networkidle' });
+      await visit(tab, `${site.origin}${BASE}start/quick-start/`);
       const found = await tab.evaluate(() => {
         const probe = document.body.appendChild(document.createElement('span'));
         probe.style.backgroundColor = 'var(--nc-color-code-tint)';

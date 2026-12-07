@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The vendored brand files are the files brand.lock.json pins, and every custom property the theme reads is one the
-// brand's stylesheets or the theme define, and none is a step of the brand's colour ramps or type scale.
+// brand's stylesheets or the theme define, and none is a step of the brand's colour ramps or type scale. The theme
+// reads no raised, lit or screen token (no travel, lip, glint, shade, screen or elevation but the overlay's), and
+// sets text-transform once, through the label role, on the index's name.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, readFileSync, rmSync } from 'node:fs';
@@ -32,7 +34,10 @@ const readers = () => {
   // An empty or partial list would let the scans below pass while they check nothing.
   for (const path of [
     'src/styles/theme.css',
+    'src/styles/product.css',
     'src/components/overrides/SiteTitle.astro',
+    'src/components/overrides/Header.astro',
+    'src/components/overrides/TwoColumnContent.astro',
     'fixture/docs/site/_components/ByteGrid.astro',
   ])
     assert.ok(paths.includes(path), `git ls-files lists no ${path}`);
@@ -42,7 +47,7 @@ const readers = () => {
 /** The custom properties a file reads, with or without a fallback. */
 const reads = (path, text) => {
   const names = readProperties(text);
-  // ec.config.mjs names a colour token by its role, token('screen'), for var(--nc-color-screen).
+  // ec.config.mjs names a colour token by its role, token('code-surface'), for var(--nc-color-code-surface).
   if (path === 'ec.config.mjs')
     names.push(...[...text.matchAll(/token\('([a-z0-9-]+)'\)/g)].map((m) => `--nc-color-${m[1]}`));
   return names;
@@ -108,6 +113,23 @@ describe('the vendored brand', () => {
       readers().flatMap((path) => primitiveReads(path, read(path))),
       [],
     );
+  });
+
+  it('reads no raised, lit or screen token in the theme', () => {
+    // The calm style is flat: no lip, glint, shade or travel, no screen, and no elevation but the overlay's.
+    const raised = /^--nc-(travel$|color-(lip|glint|shade)$|color-screen|elevation-(?!overlay$))/;
+    assert.deepEqual(
+      readProperties(read('src/styles/theme.css') + read('src/styles/product.css')).filter((name) => raised.test(name)),
+      [],
+    );
+  });
+
+  it('sets text-transform only through the label role, on the index name', () => {
+    const css = read('src/styles/theme.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter((m) => /text-transform\s*:/.test(m[2]))
+      .map((m) => [m[1].trim(), /text-transform\s*:\s*([^;]*)/.exec(m[2])[1].trim()]);
+    assert.deepEqual(rules, [['starlight-toc h2', 'var(--nc-type-label-case)']]);
   });
 
   it('reports a read of an undefined custom property or of a primitive, with or without a fallback', () => {

@@ -1,6 +1,6 @@
 # 1020. The sidebar, the page and the page index stand together in the middle of a wide window, and a hero with no image is one column
 
-- **Status:** Accepted
+- **Status:** Superseded by 1023
 - **Date:** 2026-11-24
 - **Deciders:** NCode Group
 

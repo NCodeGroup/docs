@@ -1,0 +1,164 @@
+/* Copyright © NCode Group */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/*
+ * The site bar and the navigation of a product (ADR-1024).
+ *
+ * customCss in astro.config.mjs loads this file after theme.css for a product site only, so a library's
+ * stylesheet, and with it every asset name of its pages, is untouched. The rules lay out the markup of
+ * src/components/overrides/Header.astro and Sidebar.astro, which copy Starlight 0.43.2's header and sidebar,
+ * so Starlight's own scoped rules do not reach them. Like theme.css it reads only the brand's public
+ * tokens and Starlight's own properties.
+ *
+ * Starlight's utility classes sl-hidden, md:sl-flex and md:sl-hidden show and hide the sections at 50rem from
+ * its cascade layer, which an unlayered display would beat: so display is set on .ncode-sections only
+ * inside a media query.
+ */
+
+/* ================================================================== 1. The site bar */
+.ncode-bar {
+  display: flex;
+  gap: var(--sl-nav-gap);
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+}
+
+/* Off the brand's scale: the 0.25rem of room, taken back by the negative margin, is what Starlight's own header
+   gives the brand's focus ring, which overflow would otherwise clip. */
+.ncode-bar .title-wrapper {
+  overflow: clip;
+  padding: 0.25rem;
+  margin: -0.25rem;
+  min-width: 0;
+}
+
+.ncode-bar :is(.right-group, .social-icons) {
+  align-items: center;
+}
+
+@media (min-width: 50rem) {
+  .page > .header > .header.ncode-bar {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .ncode-bar > .title-wrapper,
+  .ncode-bar > .right-group {
+    align-self: center;
+  }
+
+  .ncode-bar__search {
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .ncode-bar__search site-search {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ncode-bar site-search > button[data-open-modal] {
+    width: min(var(--sl-sidebar-width), 100%);
+    min-width: 0;
+  }
+}
+
+/* ================================================================== 2. The sections */
+@media (min-width: 50rem) {
+  .ncode-sections:not(.ncode-sections--menu) {
+    gap: var(--nc-space-6);
+  }
+
+  .ncode-sections:not(.ncode-sections--menu) a {
+    display: flex;
+    align-items: center;
+    border-block: var(--nc-border-bold) solid transparent;
+  }
+}
+
+.ncode-sections a {
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-nav);
+  font-stretch: var(--nc-type-nav-stretch);
+  letter-spacing: var(--nc-type-nav-tracking);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ncode-sections a:hover {
+  color: var(--nc-color-text);
+}
+
+/* Off the brand's scale: 600 is the weight of the nav-group role, which the brand sets with its own 1rem size;
+   the nav role keeps the bar's words one size, so the weight is stated here. */
+.ncode-sections a[aria-current='true'] {
+  border-block-end-color: var(--nc-color-primary-text);
+  color: var(--nc-color-text);
+  font-weight: 600;
+}
+
+/* ================================================================== 3. The menu below 50rem */
+@media (max-width: 49.99rem) {
+  .ncode-sections--menu {
+    display: flex;
+    flex-direction: column;
+    margin-block-end: var(--nc-space-5);
+    padding-block-end: var(--nc-space-5);
+    border-block-end: var(--nc-border-hair) solid var(--nc-color-border);
+  }
+
+  .ncode-sections--menu a {
+    display: flex;
+    align-items: center;
+    min-height: var(--nc-control-lg);
+    padding-inline-start: var(--nc-space-5);
+    border-inline-start: var(--nc-border-bold) solid transparent;
+    font-size: var(--sl-text-base);
+  }
+
+  .ncode-sections--menu a[aria-current='true'] {
+    border-inline-start-color: var(--nc-color-primary-text);
+  }
+}
+
+/* ================================================================== 4. The section in the navigation */
+.ncode-section__name {
+  margin: 0;
+  padding: 0 0 var(--nc-space-3);
+  color: var(--nc-color-text);
+  font: var(--nc-type-nav-group);
+  font-stretch: var(--nc-type-nav-group-stretch);
+  letter-spacing: var(--nc-type-nav-group-tracking);
+}
+
+.sidebar-content .ncode-section > .top-level {
+  border-inline-start: var(--nc-border-hair) solid var(--nc-color-border);
+}
+
+.sidebar-content .ncode-section > .top-level > li + li {
+  margin-top: 0;
+}
+
+.sidebar-content .ncode-section > .top-level > li > details > summary {
+  padding: var(--nc-space-2) 0 var(--nc-space-2) var(--nc-space-5);
+  color: var(--nc-color-text-secondary);
+  font: var(--nc-type-nav);
+  font-stretch: var(--nc-type-nav-stretch);
+  letter-spacing: var(--nc-type-nav-tracking);
+}
+
+.sidebar-content .ncode-section > .top-level > li > details > summary :is(.large, .group-label) {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.sidebar-content .ncode-section > .top-level > li > details > ul {
+  margin-inline-start: var(--nc-space-5);
+}

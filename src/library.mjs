@@ -184,6 +184,7 @@ export function resolveLibrary(environment = process.env) {
       description: config.description,
       product: config.product ?? config.title,
       mark: config.mark ?? 'ncode',
+      kind: config.kind ?? 'library',
       version: config.version,
       repository,
       siteUrl: config.site.url,

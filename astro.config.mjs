@@ -32,12 +32,16 @@ import {
 } from './src/library.mjs';
 import { baseLinks } from './src/links/base-links.mjs';
 import { checkBuiltLinks } from './src/links/built-links.mjs';
+import { checkSections } from './src/product.mjs';
 import { readSnippets } from './src/snippets/catalog.mjs';
 import { snippetsPlugin, watchLibraryFiles } from './src/snippets/satteri.mjs';
 import { stackedTables } from './src/tables/stacked-tables.mjs';
 
 const library = resolveLibrary();
 const { config } = library;
+// A library's build loads none of the product's overrides or styles, so its pages stay as Starlight
+// lays them out (ADR-1024).
+const product = config.kind === 'product';
 const run = runFolder();
 // The run's folder is Astro's root, so every toolchain file is named by its full path.
 const fromToolchain = (path) => join(toolchainRoot, ...path.split('/'));
@@ -58,6 +62,8 @@ const snippets = readSnippets({ files: library.sampleFiles, relativeTo: library.
 
 // The library's pages, which the heading rules and the includes are checked against.
 const pages = listPages(library);
+// A product's sections each need a page, which the site bar links; checked before Astro starts.
+if (product) checkSections(library, pages);
 // The headings the pages a rule names must have. A rule that matches no page stops the build here;
 // a page that lacks a heading stops it when the page renders.
 const headingRules = resolveHeadingRules(config.requiredHeadings, pages, library);
@@ -105,6 +111,7 @@ export default defineConfig({
         title: config.title,
         product: config.product,
         mark: config.mark,
+        kind: config.kind,
         version: config.version,
         repository: config.repository,
         social: config.social,
@@ -133,11 +140,19 @@ export default defineConfig({
         fromToolchain('vendor/brand/css/fonts.css'),
         fromToolchain('vendor/brand/css/starlight.css'),
         fromToolchain('src/styles/theme.css'),
+        ...(product ? [fromToolchain('src/styles/product.css')] : []),
       ],
       components: {
         SiteTitle: fromToolchain('src/components/overrides/SiteTitle.astro'),
         SocialIcons: fromToolchain('src/components/overrides/SocialIcons.astro'),
         PageTitle: fromToolchain('src/components/overrides/PageTitle.astro'),
+        TwoColumnContent: fromToolchain('src/components/overrides/TwoColumnContent.astro'),
+        ...(product
+          ? {
+              Header: fromToolchain('src/components/overrides/Header.astro'),
+              Sidebar: fromToolchain('src/components/overrides/Sidebar.astro'),
+            }
+          : {}),
       },
       routeMiddleware: fromToolchain('src/route-data.ts'),
       // The middleware sets both from the library's repository; see src/route-data.ts.

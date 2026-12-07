@@ -1,0 +1,30 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The site bar of a product. An override, registered for a product only, because a product's site bar
+// names its sections between the brand and the search, which Starlight's header has no place for. The
+// markup is Starlight 0.43.2's header with that `nav` added, and src/styles/product.css lays it out.
+// It always renders the search: the toolchain never turns Pagefind off.
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { sections } from '../../sections';
+
+const all = sections(Astro.locals.starlightRoute.sidebar);
+---
+
+<div class="header ncode-bar">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <nav class="ncode-sections sl-hidden md:sl-flex print:hidden" aria-label="Sections">
+    {all.map(({ href, label, current }) => <a href={href} aria-current={current ? 'true' : undefined}>{label}</a>)}
+  </nav>
+  <div class="sl-flex print:hidden ncode-bar__search"><Search /></div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>

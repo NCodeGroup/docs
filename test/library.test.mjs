@@ -28,6 +28,7 @@ const FIXTURE_PAGES = [
   'guides/derive-a-key.mdx',
   'guides/extension-members.mdx',
   'index.mdx',
+  'reference/api-map.mdx',
   'reference/api.mdx',
   'reference/behaviour.mdx',
   'start/quick-start.mdx',

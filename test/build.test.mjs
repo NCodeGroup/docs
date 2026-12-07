@@ -28,6 +28,7 @@ const EXPECTED_PAGES = [
   'guides/derive-a-key/index.html',
   'guides/extension-members/index.html',
   'index.html',
+  'reference/api-map/index.html',
   'reference/api/index.html',
   'reference/behaviour/index.html',
   'start/quick-start/index.html',

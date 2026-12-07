@@ -125,6 +125,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       'guides/ban-apis/',
       'concepts/how-sealing-works/',
       'reference/api/',
+      'reference/api-map/',
       'reference/behaviour/',
     ]) {
       await phone.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });

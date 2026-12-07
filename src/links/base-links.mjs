@@ -26,6 +26,12 @@ const prefixOf = (base) => `/${base.replace(/^\/|\/$/g, '')}`;
 export const siteAbsolute = (link) => typeof link === 'string' && link.startsWith('/') && !link.startsWith('//');
 
 /**
+ * A link in the API map's text, `[label](href)`: the one pattern that `inline` renders and `src/api-map.mjs` checks.
+ * `String.prototype.replace` and `matchAll` each start it from the beginning, so the one global object is safe to share.
+ */
+export const TEXT_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/**
  * `/x/` with the base in front; anything that is not site-absolute, or already has it, unchanged.
  * For links Starlight may already have put the base on (`prev` and `next`).
  */

@@ -9,12 +9,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validate } from './json-schema.mjs';
 import { toolchainRoot } from './library.mjs';
+import { siteAbsolute, TEXT_LINK } from './links/base-links.mjs';
 
 // The one place the API map's path under a site's content folder is written.
 const API_MAP_PATH = '_components/data/api-map.json';
 
 /** The optional keys of an entry the map draws as columns, in the order of the columns. */
 const COLUMN_KEYS = ['constraint', 'throws', 'source'];
+
+/** The text fields an entry's card marks up with inline (src/components/text.ts). */
+const TEXT_KEYS = ['summary', 'throws'];
 
 const schema = JSON.parse(readFileSync(join(toolchainRoot, 'schema', 'api-map.schema.json'), 'utf8'));
 
@@ -69,6 +73,9 @@ function checkMap({ groups, entries }, pages) {
     groupIds.add(group.id);
   });
   const slugs = new Set(pages.map((page) => page.slug));
+  // A path without its trailing slash is no page (ADR-1003).
+  const hasPage = (path) =>
+    path.endsWith('/') && (slugs.has(slugOfPage(path)) || slugs.has(`${slugOfPage(path)}/index`));
   const entryIds = new Set();
   entries.forEach((entry, index) => {
     const name = `entry "${entry.id}" (entries[${index}])`;
@@ -77,9 +84,19 @@ function checkMap({ groups, entries }, pages) {
     entryIds.add(entry.id);
     if (!groupIds.has(entry.group))
       problems.push(`${name} is in the group "${entry.group}", which the file does not have`);
-    const slug = slugOfPage(entry.page);
-    if (!slugs.has(slug) && !slugs.has(`${slug}/index`))
-      problems.push(`${name} names the page ${entry.page}, which the site does not have`);
+    if (!hasPage(entry.page)) problems.push(`${name} names the page ${entry.page}, which the site does not have`);
+    // The built-link check reports such a link only by built page and URL; here it is named by entry and field,
+    // before Astro starts.
+    for (const key of TEXT_KEYS) {
+      if (typeof entry[key] !== 'string') continue;
+      for (const [, , href] of entry[key].matchAll(TEXT_LINK)) {
+        if (!siteAbsolute(href)) continue;
+        if (!hasPage(href.split(/[?#]/)[0]))
+          problems.push(
+            `${name}.${key} links to ${href}, which the site does not have: a link from the site's root names a page by its path, with its trailing slash`,
+          );
+      }
+    }
   });
   for (const key of COLUMN_KEYS) {
     if (!entries.some((entry) => key in entry)) continue;

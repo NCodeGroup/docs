@@ -549,7 +549,9 @@ fields. Each row is anchored by its entry's `id`.
 Before Astro starts, `src/api-map.mjs` stops the build, naming each entry by its id and place, such as
 `entry "vault-rent" (entries[1])`, on a file that is not JSON or does not match the schema, a group id or entry id that
 comes twice, an entry whose `group` the file does not have, an entry whose `page` the site does not have (`/` is the
-landing page), and an optional key that some entries carry and others lack. The build also stops on an `<ApiMap>` whose
+landing page), a link from the site's root in an entry's `summary` or `throws` to a page the site does not have (named
+by entry and field, such as `entry "vault" (entries[0]).summary`; a fragment is not checked and an external link is
+left alone), and an optional key that some entries carry and others lack. The build also stops on an `<ApiMap>` whose
 group the file lacks, and on one drawn by a site with no file. A site's own check that the map covers its public API
 stays in the site.
 
@@ -646,8 +648,8 @@ the key or the link:
     `## Start here`, or a badge image outside `<Badges />` (section 3).
 11. A `sidebar` that breaks the navigation's shape (section 2).
 12. A file under `_components/` named like a part the toolchain ships (section 7).
-13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, gives an id
-    twice or carries an optional key on some entries only, named by entry; an `<ApiMap>` whose group the file lacks, or
+13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, links from `summary` or `throws` to a page that does not exist, gives an
+    id twice or carries an optional key on some entries only, named by entry; an `<ApiMap>` whose group the file lacks, or
     with no file (section 7).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element

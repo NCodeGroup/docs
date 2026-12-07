@@ -33,7 +33,8 @@ toolchain ships, and the build refuses a `sidebar` that breaks the navigation's 
    the same fields and the hidden table head matches every row. Its labels are sentence case and its cards flat, and
    its styles stand in section 6 of `src/styles/theme.css` under the class `ncode-api-map`.
 2. `schema/api-map.schema.json` describes the file, and `src/api-map.mjs` checks it before Astro starts: the schema;
-   each entry's `group` names a group; group ids and entry ids are each unique; each `page` is a page of the site; the
+   each entry's `group` names a group; group ids and entry ids are each unique; each `page` is a page of the site; each link
+   from the site's root in an entry's `summary` and `throws` names a page of the site, in the form ADR-1003 gives; the
    optional keys are the same on every entry. A message names the entry by its id and its place, `entry "vault-rent"
    (entries[1])`. `source` is `{ "label", "href" }` with an `https://` href, because the toolchain cannot read a site's
    `evidence.json`. `api` and `package` are keys the site's own coverage check reads and nothing draws. The component

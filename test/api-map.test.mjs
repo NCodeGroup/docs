@@ -165,6 +165,32 @@ describe("a site's API map file", () => {
     );
   });
 
+  it('refuses a link in a summary to a page the site does not have', () => {
+    const read = withMap('api-map-summary-link', (map) => {
+      entryOf(map, 'vault').summary = 'Holds a secret, as [the guide](/nowhere/) shows.';
+    });
+    assert.throws(read, /entry "vault" \(entries\[0\]\)\.summary links to \/nowhere\/, which the site does not have/);
+  });
+
+  it('refuses a link in what an entry throws to a page without its trailing slash', () => {
+    const read = withMap('api-map-throws-link', (map) => {
+      entryOf(map, 'vault-wrap').throws =
+        'An exception when the span is empty, as [the guide](/guides/derive-a-key) says.';
+    });
+    assert.throws(
+      read,
+      /entry "vault-wrap" \(entries\[2\]\)\.throws links to \/guides\/derive-a-key, which the site does not have/,
+    );
+  });
+
+  it('takes links to pages with a fragment, the landing page and other sites', () => {
+    const read = withMap('api-map-link-forms', (map) => {
+      entryOf(map, 'vault').summary =
+        'See [the quick start](/start/quick-start/#seal-a-secret), [the overview](/) and [the runtime](https://example.test/docs/).';
+    });
+    assert.doesNotThrow(read);
+  });
+
   it('names every entry that lacks a key other entries carry', () => {
     const read = withMap('api-map-same-keys', (map) => {
       entryOf(map, 'vault-rent').constraint = 'unmanaged';

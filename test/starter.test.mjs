@@ -204,6 +204,21 @@ describe('the starter site new writes', () => {
     assert.throws(() => writeStarter(url, { siteUrl: 'ftp://x' }), /site\.url/);
     for (const folder of [tool, bad, package_, url]) assert.equal(existsSync(join(folder, 'docs')), false);
   });
+
+  it('names a token of the starter it has no value for, and writes nothing', () => {
+    const toolchain = join(work, 'starter-toolchain', 'unknown-token');
+    rmSync(toolchain, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    for (const part of ['shared', 'library']) {
+      mkdirSync(join(toolchain, 'starter', part, 'docs', 'site'), { recursive: true });
+    }
+    writeFileSync(join(toolchain, 'starter', 'shared', 'docs', 'site', 'page.mdx'), 'Version {{version}}\n');
+    const folder = folderFor('Unknown');
+    assert.throws(
+      () => writeStarter(folder, { toolchain }),
+      /starter\/shared\/docs\/site\/page\.mdx names \{\{version\}\}, which site new has no value for/,
+    );
+    assert.equal(existsSync(join(folder, 'docs')), false);
+  });
 });
 
 describe('the site new command', () => {

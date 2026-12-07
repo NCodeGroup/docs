@@ -55,11 +55,15 @@ export function pinWorkflow(text, release) {
  * Writes a new site's starter into a library: the content folder from `starter/`, the launcher and the caller
  * workflow from `fixture/`. Every file is computed and every check made before the first write, so a refusal writes
  * nothing.
+ * `toolchain` is the folder that holds `starter/` and `fixture/`, this checkout unless a test names another to give the starter a file this checkout does not have.
  * @param {string} library The library's folder, absolute; its name is the product's name.
- * @param {{ kind?: string, package?: string, repository?: string, siteUrl?: string }} [options]
+ * @param {{ kind?: string, package?: string, repository?: string, siteUrl?: string, toolchain?: string }} [options]
  * @returns {{ kind: string, files: string[], release: { commit: string, version: string } | undefined }}
  */
-export function writeStarter(library, { kind = 'library', package: packageId, repository, siteUrl } = {}) {
+export function writeStarter(
+  library,
+  { kind = 'library', package: packageId, repository, siteUrl, toolchain = toolchainRoot } = {},
+) {
   if (!existsSync(library) || !statSync(library).isDirectory()) {
     throw new Error(
       `No folder at ${library}: site new writes into a library's repository, so clone or create it first.`,
@@ -88,7 +92,7 @@ export function writeStarter(library, { kind = 'library', package: packageId, re
 
   const outputs = new Map();
   for (const part of ['shared', kind]) {
-    for (const { file, path } of listFiles(join(toolchainRoot, 'starter', part))) {
+    for (const { file, path } of listFiles(join(toolchain, 'starter', part))) {
       const text = readFileSync(file, 'utf8').replace(/\{\{(\w+)\}\}/g, (_, key) => {
         if (!Object.hasOwn(values, key)) {
           throw new Error(`starter/${part}/${path} names {{${key}}}, which site new has no value for`);
@@ -113,11 +117,11 @@ export function writeStarter(library, { kind = 'library', package: packageId, re
   }
 
   // The launcher keeps its bytes; the workflow gets the release's pin.
-  const release = releaseOf(toolchainRoot);
-  outputs.set('build/site.mjs', readFileSync(join(toolchainRoot, 'fixture', 'build', 'site.mjs')));
+  const release = releaseOf(toolchain);
+  outputs.set('build/site.mjs', readFileSync(join(toolchain, 'fixture', 'build', 'site.mjs')));
   outputs.set(
     '.github/workflows/docs.yml',
-    pinWorkflow(readFileSync(join(toolchainRoot, 'fixture', '.github', 'workflows', 'docs.yml'), 'utf8'), release),
+    pinWorkflow(readFileSync(join(toolchain, 'fixture', '.github', 'workflows', 'docs.yml'), 'utf8'), release),
   );
 
   for (const [path, content] of outputs) {

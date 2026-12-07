@@ -26,26 +26,45 @@ const TEXT_ONLY = new Set(['script', 'style', 'textarea', 'title']);
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'poster']);
 
 /**
+ * Each opening tag of a page as `{ name, attributes }`: the name lower-cased, the attributes as `[name, value][]`
+ * with each value as written, or `''` when it has none. Comments and the content of scripts, styles and the like
+ * are skipped.
+ * @param {string} html
+ * @returns {Generator<{ name: string, attributes: [string, string][] }>}
+ */
+export function* openingTags(html) {
+  // A pattern for each call: two readers of two pages may interleave.
+  const tags = new RegExp(TAG.source, 'g');
+  for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
+    if (tag[1] === undefined) continue;
+    const name = tag[1].toLowerCase();
+    yield {
+      name,
+      attributes: [...tag[2].matchAll(ATTRIBUTE)].map(([, attribute, double, single, bare]) => [
+        attribute,
+        double ?? single ?? bare ?? '',
+      ]),
+    };
+    if (TEXT_ONLY.has(name)) {
+      const close = new RegExp(`</${name}\\b`, 'gi');
+      close.lastIndex = tags.lastIndex;
+      tags.lastIndex = close.exec(html)?.index ?? html.length;
+    }
+  }
+}
+
+/**
  * Every site-absolute URL a page links to or loads: one slash at the start, not two. Only the
  * attributes of the page's own tags are read. HTML a page shows as text, such as `<a href="/x/">`
  * in a line of code, is escaped there and is no tag; comments, scripts and styles are skipped.
  */
 export function siteAbsoluteUrls(html) {
   const urls = [];
-  TAG.lastIndex = 0;
-  for (let tag = TAG.exec(html); tag; tag = TAG.exec(html)) {
-    if (tag[1] === undefined) continue;
-    const name = tag[1].toLowerCase();
-    for (const [, attribute, double, single, bare] of tag[2].matchAll(ATTRIBUTE)) {
-      const value = double ?? single ?? bare ?? '';
+  for (const { attributes } of openingTags(html)) {
+    for (const [attribute, value] of attributes) {
       if (URL_ATTRIBUTES.has(attribute.toLowerCase())) urls.push(value);
       else if (attribute.toLowerCase() === 'srcset')
         urls.push(...value.split(',').map((entry) => entry.trim().split(/\s+/)[0]));
-    }
-    if (TEXT_ONLY.has(name)) {
-      const close = new RegExp(`</${name}\\b`, 'gi');
-      close.lastIndex = TAG.lastIndex;
-      TAG.lastIndex = close.exec(html)?.index ?? html.length;
     }
   }
   return urls.filter((url) => url.startsWith('/') && !url.startsWith('//'));

@@ -320,6 +320,24 @@ describe('a site without a package', () => {
   });
 });
 
+describe('a landing page with no keys', () => {
+  it('draws no row of keys when the landing page has no hero.actions', () => {
+    const library = copyOfFixture('landing-no-actions');
+    const file = join(library, 'docs/site/index.mdx');
+    const source = readFileSync(file, 'utf8');
+    const start = source.indexOf('  actions:\n');
+    const endMarker = '      variant: secondary\n';
+    const end = source.indexOf(endMarker, start) + endMarker.length;
+    assert.ok(start !== -1 && end > start, "the fixture's landing page has no hero.actions");
+    writeFileSync(file, source.slice(0, start) + source.slice(end));
+    const result = build('landing-no-actions', { library });
+    assert.equal(result.code, 0, result.output);
+    const index = readFileSync(join(result.out, 'index.html'), 'utf8');
+    assert.match(index, /class="ncode-hero not-content"/);
+    assert.doesNotMatch(index, /ncode-hero__actions/);
+  });
+});
+
 describe('a folder index page', () => {
   it('is no landing page: it keeps Starlight hero and the rules of any other page', () => {
     const library = copyOfFixture('landing-folder-index');

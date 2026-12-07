@@ -5,7 +5,7 @@
 // and refuses to write over a site.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -220,6 +220,25 @@ describe('the starter site new writes', () => {
         error.message.includes(join(parts, '.github', 'workflows', 'docs.yml')),
     );
     assert.equal(existsSync(join(parts, 'docs')), false);
+  });
+
+  it('counts a symbolic link that points nowhere as a file in the way', () => {
+    const folder = folderFor('Linked');
+    mkdirSync(join(folder, 'docs'), { recursive: true });
+    mkdirSync(join(folder, 'build'), { recursive: true });
+    symlinkSync(join(folder, 'nowhere'), join(folder, 'docs', 'site'));
+    symlinkSync(join(folder, 'elsewhere.mjs'), join(folder, 'build', 'site.mjs'));
+    assert.equal(existsSync(join(folder, 'docs', 'site')), false);
+    assert.throws(
+      () => writeStarter(folder),
+      (error) =>
+        error.message.includes(join(folder, 'docs', 'site')) &&
+        error.message.includes(join(folder, 'build', 'site.mjs')) &&
+        /Nothing was written/.test(error.message),
+    );
+    assert.equal(existsSync(join(folder, 'nowhere')), false);
+    assert.equal(existsSync(join(folder, 'elsewhere.mjs')), false);
+    assert.equal(existsSync(join(folder, '.github')), false);
   });
 
   it('refuses a missing folder, an unknown kind, a folder name and values the configuration cannot hold', () => {

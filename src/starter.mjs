@@ -3,7 +3,7 @@
 
 // Writes a new site's starter into a library (CONTRACT.md section 9, ADR-1027), for `node scripts/site.mjs new`.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { validate } from './json-schema.mjs';
 import { listFiles, toolchainRoot } from './library.mjs';
@@ -13,7 +13,22 @@ const KINDS = ['library', 'product'];
 // What a site owns in a library: new writes none of it over a file that is there.
 const TARGETS = ['docs/site', 'build/site.mjs', '.github/workflows/docs.yml'];
 
-// The text after site.yml on the uses: line of fixture/.github/workflows/docs.yml, which a release's pin replaces.
+/**
+ * Whether anything is at a path, a symbolic link that points nowhere included: existsSync follows a link and says no,
+ * but a write would follow it out of the library.
+ * @param {string} path
+ * @returns {boolean}
+ */
+function taken(path) {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The text after site.yml on the uses: line of fixture/.github/workflows/docs.yml; pinWorkflow sets a release there.
 export const PLACEHOLDER_PIN = "@0000000000000000000000000000000000000000 # v0.0.0, replace with a release's commit";
 
 /**
@@ -83,7 +98,7 @@ export function writeStarter(
     repository: repository ?? `https://github.com/NCodeGroup/${name}`,
     siteUrl: siteUrl ?? `https://${name.toLowerCase()}.ncode.io`,
   };
-  const found = TARGETS.map((target) => join(library, ...target.split('/'))).filter(existsSync);
+  const found = TARGETS.map((target) => join(library, ...target.split('/'))).filter(taken);
   if (found.length > 0) {
     throw new Error(
       `Nothing was written, because site new never writes over a site: ${found.join(', ')} ${found.length === 1 ? 'exists' : 'exist'}. Move ${found.length === 1 ? 'it' : 'them'} aside, or start the site in another folder.`,

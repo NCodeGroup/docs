@@ -191,6 +191,53 @@ describe("a site's API map file", () => {
     assert.doesNotThrow(read);
   });
 
+  it('checks a link with a query or a fragment against its path alone', () => {
+    const refused = withMap('api-map-link-query-refused', (map) => {
+      entryOf(map, 'vault').summary = 'See [the guide](/nowhere/?a=1#b).';
+    });
+    assert.throws(refused, /links to \/nowhere\/\?a=1#b, which the site does not have/);
+    const taken = withMap('api-map-link-query', (map) => {
+      entryOf(map, 'vault').summary = 'See [the start](/start/quick-start/?a=1).';
+    });
+    assert.doesNotThrow(taken);
+  });
+
+  it('takes a link to a folder page as it takes a page', () => {
+    const toGuides = (map) => {
+      entryOf(map, 'vault').summary = 'See [the guides](/guides/).';
+    };
+    const read = withMap('api-map-link-folder-index', (map, library) => {
+      toGuides(map);
+      writeFileSync(join(library, 'docs/site/guides/index.mdx'), page('A folder page.'));
+    });
+    assert.doesNotThrow(read);
+    assert.throws(
+      withMap('api-map-link-folder-no-index', toGuides),
+      /links to \/guides\/, which the site does not have/,
+    );
+  });
+
+  it('leaves a link in a field other than summary and throws alone', () => {
+    const read = withMap('api-map-link-constraint', (map) => {
+      // Every entry carries the key, as the map requires; only the one with the link is under test.
+      for (const entry of map.entries) entry.constraint = '`unmanaged`';
+      entryOf(map, 'vault-rent').constraint = '`unmanaged`, see [nothing](/nowhere/)';
+    });
+    assert.doesNotThrow(read);
+  });
+
+  it('leaves a link to another host written with two slashes as written', () => {
+    let library = '';
+    const read = withMap('api-map-link-host', (map, folder) => {
+      library = folder;
+      entryOf(map, 'vault').summary = 'See [the runtime](//example.test/docs/).';
+    });
+    assert.doesNotThrow(read);
+    const { code, output, out } = build('api-map-link-forms', { library });
+    assert.equal(code, 0, output);
+    assert.match(mapPage(out), /<a href="\/\/example\.test\/docs\/">the runtime<\/a>/);
+  });
+
   it('names every entry that lacks a key other entries carry', () => {
     const read = withMap('api-map-same-keys', (map) => {
       entryOf(map, 'vault-rent').constraint = 'unmanaged';

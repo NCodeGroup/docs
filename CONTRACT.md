@@ -648,9 +648,9 @@ the key or the link:
     `## Start here`, or a badge image outside `<Badges />` (section 3).
 11. A `sidebar` that breaks the navigation's shape (section 2).
 12. A file under `_components/` named like a part the toolchain ships (section 7).
-13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, links from `summary` or `throws` to a page that does not exist, gives an
-    id twice or carries an optional key on some entries only, named by entry; an `<ApiMap>` whose group the file lacks, or
-    with no file (section 7).
+13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, links from
+    `summary` or `throws` to a page that does not exist, gives an id twice or carries an optional key on some entries
+    only, named by entry; an `<ApiMap>` whose group the file lacks, or with no file (section 7).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element
 of a page's content that extends past its content column, and on a scroll container in it that hides part of its

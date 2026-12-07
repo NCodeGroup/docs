@@ -17,7 +17,7 @@ import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { checkSections } from '../src/product.mjs';
-import { groupsBefore } from '../src/sections.ts';
+import { groupsBefore, sections } from '../src/sections.ts';
 import { build, copyOfFixture, failingBuild, pages, productFixture, serve } from './helpers.mjs';
 
 const configName = 'docs/site/site.config.json';
@@ -154,11 +154,50 @@ describe('the product fixture', () => {
     }
   });
 
-  it('a group keeps its saved-state index in every section', () => {
-    const html = built.find(({ file }) => file === 'server/configure/index.html')?.html ?? '';
+  it('a group keeps its saved-state index on the pages of every section', () => {
+    // Only Server holds a nested group, Operate, whose index in the whole navigation is 2 (Start here is 0, Server 1).
+    const indexesOfSection = { 'Start here': [], Server: ['2'], Clients: [] };
+    for (const { file, html } of built) {
+      if (file === '404.html') continue;
+      const indexes = [...html.matchAll(/<sl-sidebar-restore[^>]*data-index="(\d+)"/g)].map(([, index]) => index);
+      assert.deepEqual(indexes, indexesOfSection[sectionOfPage[file]], file);
+    }
+  });
+});
+
+describe('a product page that no section holds', () => {
+  const library = copyOfFixture('product-unlisted-page', productFixture);
+  writeFileSync(
+    join(library, 'docs', 'site', 'extra.mdx'),
+    '---\ntitle: Release notes\n---\n\nA page the sidebar does not list.\n',
+  );
+  const result = build('product-unlisted-page', { library });
+
+  it('shows the whole navigation on a page no section holds, and marks no section', () => {
+    assert.equal(result.code, 0, result.output);
+    const html = readFileSync(join(result.out, 'extra', 'index.html'), 'utf8');
+    const links = barSections(html);
+    assert.deepEqual(
+      links.map(([href, , text]) => [text, href]),
+      sectionLinks,
+    );
+    assert.deepEqual(
+      links.filter(([, current]) => current === 'true'),
+      [],
+    );
+    const pane = /<sl-sidebar-pane.*?<\/sl-sidebar-pane>/s.exec(html)?.[0] ?? '';
+    assert.ok(!pane.includes('ncode-section__name'), 'the navigation names a section');
+    const navigation = pane.slice(
+      pane.indexOf('<sl-sidebar-state-persist'),
+      pane.indexOf('</sl-sidebar-state-persist>'),
+    );
+    assert.deepEqual(
+      linksIn(navigation).map(([href]) => href),
+      [...entriesOfSection['Start here'], ...entriesOfSection.Server, ...entriesOfSection.Clients],
+    );
     const indexes = [...html.matchAll(/<sl-sidebar-restore[^>]*data-index="(\d+)"/g)].map(([, index]) => index);
-    // Start here is group 0, Server 1 and its nested group Operate 2, as in the whole navigation.
-    assert.deepEqual(indexes, ['2']);
+    // Start here is group 0, Server 1, Operate 2 and Clients 3.
+    assert.deepEqual(indexes, ['0', '1', '2', '3']);
   });
 });
 
@@ -171,6 +210,57 @@ describe('the saved-state index of a section', () => {
       sidebar.map((entry) => groupsBefore(sidebar, { entries: entry.entries })),
       [1, 2, 4],
     );
+    // A section the sidebar does not hold counts every group.
+    assert.equal(groupsBefore(sidebar, { entries: [] }), 4);
+  });
+});
+
+describe('the first page of a section', () => {
+  const group = (label, entries) => ({ type: 'group', label, entries, collapsed: false, badge: undefined });
+  const link = (label, href) => ({ type: 'link', label, href, isCurrent: false, badge: undefined, attrs: {} });
+
+  it('links the first page of the site past an external link, and nothing when a section holds only external links', () => {
+    const found = sections([
+      group('A', [link('Issues', 'https://example.test/'), link('Start', '/Base/start/')]),
+      group('B', [link('Issues', 'https://example.test/'), group('Nested', [link('Inner', '/Base/inner/')])]),
+      group('C', [link('Issues', 'https://example.test/'), link('Mirror', '//mirror.test/')]),
+    ]);
+    assert.deepEqual(
+      found.map((section) => section.href),
+      ['/Base/start/', '/Base/inner/', undefined],
+    );
+  });
+
+  it("the build's rule and the site bar agree on which sections hold a page", () => {
+    const external = { label: 'Issues', link: 'https://example.test/' };
+    const home = { label: 'Home', link: '/start/' };
+    const configured = [
+      { label: 'Slug', items: ['index'] },
+      { label: 'Site link', items: [home] },
+      { label: 'External', items: [external] },
+      { label: 'Folder', items: [{ autogenerate: { directory: 'guides' } }] },
+      { label: 'Nested', items: [{ label: 'Group', items: [external, home] }] },
+    ];
+    // The route sidebar Starlight resolves the same items to.
+    const routed = [
+      group('Slug', [link('Home', '/')]),
+      group('Site link', [link('Home', '/start/')]),
+      group('External', [link('Issues', 'https://example.test/')]),
+      group('Folder', [link('A', '/guides/a/')]),
+      group('Nested', [group('Group', [link('Issues', 'https://example.test/'), link('Home', '/start/')])]),
+    ];
+    const barless = sections(routed)
+      .map((section, index) => (section.href === undefined ? index : -1))
+      .filter((index) => index >= 0);
+    let thrown = '';
+    try {
+      checkSections({ configName, config: { sidebar: configured } }, [{ slug: 'index' }, { slug: 'guides/a' }]);
+    } catch (error) {
+      thrown = error.message;
+    }
+    const named = [...thrown.matchAll(/sidebar\[(\d+)\]/g)].map(([, index]) => Number(index));
+    assert.deepEqual(barless, named);
+    assert.deepEqual(barless, [2]);
   });
 });
 

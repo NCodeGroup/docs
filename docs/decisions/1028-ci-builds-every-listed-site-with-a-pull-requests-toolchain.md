@@ -38,7 +38,8 @@ the toolchain of every pull request, push to `main` and merge queue entry, and r
    public, so the job's own read token checks them out. Every action is pinned by commit, and nothing is cached.
 5. The `sites` job, `Every NCode site builds`, fails unless the list was read and every site job passed. The default
    branch's ruleset requires that one check, so a site added to or taken from the list changes no ruleset. A
-   maintainer adds it to the ruleset once it has passed on the default branch.
+   maintainer adds it to the ruleset once it has passed on the default branch
+   ([#115](https://github.com/NCodeGroup/docs/issues/115)).
 6. A new site joins the list once its default branch builds with the toolchain's newest release, as the README's
    "Adopting it in a library" says. A pull request here that breaks a listed site on purpose, because the site has to
    change after the release, takes that site out of `consumers.json` in the same pull request and files a follow-up
@@ -62,11 +63,12 @@ the toolchain of every pull request, push to `main` and merge queue entry, and r
   again on a release's commit, tags it.
 - A site whose default branch breaks on its own fails this repository's CI too, until the site is fixed or taken out
   of the list in a pull request here.
-- Each pull request runs one more job per site, each a few minutes long.
+- Each pull request runs one more job per site.
 
 ## References
 
 - [#107](https://github.com/NCodeGroup/docs/issues/107)
+- [#115](https://github.com/NCodeGroup/docs/issues/115)
 - [ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md),
   [ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md),
   [ADR-1022](1022-the-toolchain-installs-with-pnpm-and-the-site-workflow-installs-its-production-packages-without-scripts.md)

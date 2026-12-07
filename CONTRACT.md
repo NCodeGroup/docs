@@ -13,10 +13,11 @@ root unless they start with `src/`, `scripts/` or `schema/`, which are in this r
 docs/site/                                the content folder (the workflow's content-path input names another)
   site.config.json                        required: the site's settings (section 2)
   index.mdx                               the landing page, served at the site's root
-  quick-start.mdx                         a page, served at /quick-start/
+  start/quick-start.mdx                   the quick start, served at /start/quick-start/
   guides/derive-a-key.mdx                 a page, served at /guides/derive-a-key/
   404.mdx                                 optional: the page a missing URL gets (or 404.md)
   _components/Diagram.astro               optional: the library's own components
+  _components/data/api-map.json           optional: the API map's data (section 7)
   _assets/lifecycle.png                   optional: the library's own images
 tests/**/*.cs                             the sample files (the samples setting names other globs)
 Directory.Build.props, BannedSymbols.txt  any file of the repository a page shows (section 4)
@@ -93,6 +94,30 @@ A slug is a page's path under the content folder without the extension. The land
 `{ "slug": "index", "label": "Overview" }` lists it. A folder's pages are ordered by each page's
 `sidebar.order` frontmatter, then by file name. A `badge` is a string, or `{ "text", "variant" }` with variant `note`,
 `tip`, `caution`, `danger`, `success` or `default`. A slug that names no page stops the build.
+
+The navigation has one shape, and the build stops on a `sidebar` that breaks it, naming each rule:
+
+- Every top-level entry is a group.
+- The first group is `Start`. Its first entry is `{ "slug": "index", "label": "Overview" }` and its second is
+  `start/quick-start`.
+- A library has a `Guides` group, ends with a `Reference` group, and collapses no top-level group (a nested group may be
+  `"collapsed": true`). The groups between `Guides` and `Reference` are the site's own.
+
+On a product site the rules of `Start` hold for its first section, and each section may have groups of its own. A
+library's `sidebar` looks like this, and `src/sidebar.mjs` checks it
+([ADR-1026](docs/decisions/1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md)):
+
+```json
+"sidebar": [
+  {
+    "label": "Start",
+    "items": [{ "slug": "index", "label": "Overview" }, "start/quick-start"]
+  },
+  { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
+  { "label": "Concepts", "items": ["concepts/lifecycle"] },
+  { "label": "Reference", "items": ["reference/api-map"] }
+]
+```
 
 ### `kind`
 
@@ -191,7 +216,7 @@ hero:
     Buffers rents memory that is zeroed when you are done with it.
   actions:
     - text: Quick start
-      link: /quick-start/
+      link: /start/quick-start/
       icon: right-arrow
     - text: API map
       link: /reference/api-map/

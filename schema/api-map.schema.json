@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/NCodeGroup/docs/main/schema/api-map.schema.json",
+  "title": "NCode documentation site API map",
+  "description": "The public types and members a site's pages explain, which <ApiMap /> draws. The file is _components/data/api-map.json in the library's content folder (docs/site/ by default). CONTRACT.md section 7 in NCodeGroup/docs describes each key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["groups", "entries"],
+  "properties": {
+    "$schema": {
+      "description": "The URL of this schema, for editors.",
+      "type": "string"
+    },
+    "$comment": {
+      "description": "A note to the file's editors, drawn nowhere.",
+      "type": "string"
+    },
+    "groups": {
+      "description": "The groups a page draws, each by its id: <ApiMap group=\"id\" /> draws the entries of one group.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "entries": {
+      "description": "The types and members, in the order a page draws them.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Lower-case words joined by hyphens, such as vault-rent.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "text": {
+      "description": "Text that may hold `code` and [links](/x/) from the site's root.",
+      "type": "string",
+      "minLength": 1
+    },
+    "group": {
+      "description": "A set of entries one <ApiMap /> draws, under one heading of a page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "description": "The name a page gives <ApiMap /> in its group prop.",
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "description": "The table's label for a screen reader, such as Renting a vault.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "entry": {
+      "description": "One type, or one member of a type: a row of the map, drawn as a card.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "type", "member", "signatures", "summary", "page"],
+      "properties": {
+        "id": {
+          "description": "The entry's name, the anchor of its row. Unique in the file.",
+          "$ref": "#/$defs/id"
+        },
+        "group": {
+          "description": "The id of the group the entry belongs to.",
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "description": "The type's name, such as Vault.",
+          "type": "string",
+          "minLength": 1
+        },
+        "member": {
+          "description": "The member's name, such as Rent; null for the type's own entry.",
+          "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+        },
+        "signatures": {
+          "description": "The declarations, one line of code each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "summary": {
+          "description": "What it does, in a sentence.",
+          "$ref": "#/$defs/text"
+        },
+        "page": {
+          "description": "The page that explains it, by its path from the site's root with its trailing slash, such as /guides/derive-a-key/.",
+          "type": "string",
+          "pattern": "^/([^\\s#?]+/)?$"
+        },
+        "constraint": {
+          "description": "The constraint on the type parameter T, drawn in the T column; null draws Any. When one entry has it, every entry has it.",
+          "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+        },
+        "throws": {
+          "description": "What it throws, drawn in the Throws column; null draws Nothing. When one entry has it, every entry has it.",
+          "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }]
+        },
+        "source": {
+          "description": "The entry's source file, drawn as a link in the Source column. When one entry has it, every entry has it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "href"],
+          "properties": {
+            "label": {
+              "description": "The link's text, such as Vault.cs.",
+              "type": "string",
+              "minLength": 1
+            },
+            "href": {
+              "description": "The link's address, which starts with https://.",
+              "type": "string",
+              "pattern": "^https://\\S+$"
+            }
+          }
+        },
+        "package": {
+          "description": "The package that holds the type. The site's own check of its public API reads it; the map draws nothing from it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "api": {
+          "description": "The public API names the entry covers. The site's own check of its public API reads them; the map draws nothing from them.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

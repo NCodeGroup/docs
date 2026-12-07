@@ -91,3 +91,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md) | The sheet holds the page and its index, and the navigation stands on the page (supersedes 1020, amends 1008) | Accepted (amended by 1025) |
 | [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md) | A site is laid out on one of two master pages | Accepted |
 | [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md) | The landing page is the toolchain's, and a site supplies its words (amends 1023) | Accepted |
+| [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted |

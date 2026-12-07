@@ -590,8 +590,8 @@ an author is what a page says and how it is organised, and a page reads calmly w
 - No page-kind plate: no label such as "GUIDE · reach a goal" above a title. The sidebar group says what kind of page
   it is.
 - No "You'll use …" line under a guide's title.
-- A short sidebar: guide groups are `"collapsed": true`, and every label fits on one line, while page titles may stay
-  long.
+- A short sidebar: every label fits on one line, while page titles may stay long, and a long run of guides may sit in
+  a nested group with `"collapsed": true`. A library's top-level groups stay open, as section 2's `sidebar` says.
 - Pitfalls as a list, not packed bullets: `<Pitfalls>` around a Markdown list, each entry a bold title, then one line
   each for *You write*, *What happens:* and *Write instead:*, with italic labels. A pitfall that has a heading of its
   own uses the same labels, each starting its own paragraph.

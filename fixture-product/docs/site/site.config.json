@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../schema/site.config.schema.json",
+  "title": "NCode.FixtureProduct",
+  "description": "A stand-in product with a server and two clients, laid out on the product master page.",
+  "product": "FixtureProduct",
+  "kind": "product",
+  "repository": {
+    "url": "https://github.com/NCodeGroup/FixtureProduct"
+  },
+  "site": {
+    "url": "https://ncodegroup.github.io/FixtureProduct"
+  },
+  "sidebar": [
+    { "label": "Start here", "items": [{ "slug": "index", "label": "Overview" }, "quick-start"] },
+    { "label": "Server", "items": ["server/configure", { "label": "Operate", "items": ["server/upgrade"] }] },
+    {
+      "label": "Clients",
+      "items": [
+        { "autogenerate": { "directory": "clients" } },
+        { "label": "Issues", "link": "https://github.com/NCodeGroup/FixtureProduct/issues" }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ export { serve } from '../src/layout/serve.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const fixture = join(root, 'fixture');
+export const productFixture = join(root, 'fixture-product');
 /** Everything the tests write, ignored by git. */
 export const work = join(root, '.work');
 
@@ -66,21 +67,28 @@ export function build(name, { library = fixture, args = [], env = {} } = {}) {
 }
 
 /**
- * A copy of the fixture library, for a test to break.
+ * A copy of a fixture library, for a test to break.
  * @param {string} name The copy is .work/libraries/<name>.
+ * @param {string} [from] The library to copy: the fixture, or `productFixture`.
  * @returns {string} Its folder.
  */
-export function copyOfFixture(name) {
+export function copyOfFixture(name, from = fixture) {
   const copy = join(work, 'libraries', name);
   rmSync(copy, { recursive: true, force: true });
   mkdirSync(join(work, 'libraries'), { recursive: true });
-  cpSync(fixture, copy, { recursive: true });
+  cpSync(from, copy, { recursive: true });
   return copy;
 }
 
-/** Builds a copy of the fixture after `change` has edited it, and expects the build to fail. */
-export function failingBuild(name, change) {
-  const library = copyOfFixture(name);
+/**
+ * Builds a copy of a fixture after `change` has edited it, and expects the build to fail.
+ * @param {string} name The copy is .work/libraries/<name>.
+ * @param {(library: string) => void} change Edits the copy, given its folder.
+ * @param {string} [from] The library to copy: the fixture, or `productFixture`.
+ * @returns {string} Everything the build printed.
+ */
+export function failingBuild(name, change, from = fixture) {
+  const library = copyOfFixture(name, from);
   change(library);
   const result = build(name, { library });
   assert.notEqual(result.code, 0, `the build should have failed:\n${result.output}`);

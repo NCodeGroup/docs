@@ -1,14 +1,13 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The built site in a real browser, served under its base path the way GitHub Pages serves it: a
-// page loads, the search finds a page, a missing URL gets the site's own 404 page, and the browser
-// asks no other origin for anything. In a phone's window no page scrolls sideways and a Markdown
-// table is a stack of labelled rows, from 40rem up a wide one fits the content column and breaks the
-// code in its cells only between words, even beside a column of prose, and a code listing that
-// scrolls lights its edge and keeps its focus ring in view. In a wide window the
-// selector, the page and the page index stand together in the middle, a hero with no picture is one
-// column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
+// The built site in a real browser, served under its base path the way GitHub Pages serves it: a page loads, the search
+// finds a page, a missing URL gets the site's own 404 page, and the browser asks no other origin for anything. In a
+// phone's window no page scrolls sideways and a Markdown table is a stack of labelled rows, from 40rem up a wide one
+// fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
+// code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
+// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, a hero with
+// no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
@@ -273,74 +272,177 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     assert.equal(Number(stated?.[1]), Math.round(found.hero / 16), 'the width CONTRACT.md gives a landing page');
   });
 
-  it('stands the selector, the page and the page index together in the middle of a wide window', async () => {
-    const frame = async (width) => {
-      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+  it('draws a documentation page at 1440 px as the design measures it, in the light and the dark scheme', async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
       await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
       await tab.evaluate(() => document.fonts.ready);
       const found = await tab.evaluate(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-        const style = getComputedStyle(document.documentElement);
-        const rem = Number.parseFloat(style.fontSize);
-        const [brand, tools, search, selector, sheet, index, column] = [
-          'header a.site-title',
-          'header .right-group',
-          'site-search > button[data-open-modal]',
-          '.sidebar-content',
-          'main',
-          'starlight-toc',
-          '.sl-markdown-content',
-        ].map(box);
+        const header = box('header.header');
+        const pane = box('.sidebar-pane');
+        const sheet = box('.ncode-sheet');
+        const index = box('starlight-toc');
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.backgroundColor = 'var(--nc-color-sheet)';
+        const surface = getComputedStyle(probe).backgroundColor;
+        probe.remove();
         return {
-          window: document.documentElement.clientWidth,
-          before: Math.round(brand.left),
-          after: Math.round(document.documentElement.clientWidth - tools.right),
-          search: Math.round(search.left),
-          selector: Math.round(selector.right),
-          sheet: [Math.round(sheet.left), Math.round(sheet.right)],
-          index: Math.round(index.left),
-          column: Math.round(column.width),
-          content: Math.round(Number.parseFloat(style.getPropertyValue('--sl-content-width')) * rem),
+          header: Math.round(header.height),
+          pane: Math.round(pane.width),
+          gap: Math.round(sheet.left - pane.right),
+          drop: Math.round(sheet.top - header.bottom),
+          holds: document.querySelector('.ncode-sheet').contains(document.querySelector('starlight-toc')),
+          inside:
+            index.left >= sheet.left &&
+            index.right <= sheet.right &&
+            index.top >= sheet.top &&
+            index.bottom <= sheet.bottom,
+          size: getComputedStyle(document.querySelector('.sl-markdown-content')).fontSize,
+          measure: getComputedStyle(document.querySelector('.sl-markdown-content > p')).maxWidth,
+          surface,
+          background: getComputedStyle(document.querySelector('.ncode-sheet')).backgroundColor,
         };
       });
       await tab.close();
-      return found;
-    };
-    const wide = await frame(2400);
+      // An undefined token computes to transparent on the sheet and on the probe alike, so equality alone would pass.
+      assert.notEqual(
+        found.surface,
+        'rgba(0, 0, 0, 0)',
+        `the brand defines no sheet colour in the ${colorScheme} scheme`,
+      );
+      assert.deepEqual(
+        found,
+        {
+          header: 64,
+          pane: 272,
+          gap: 24,
+          drop: 24,
+          holds: true,
+          inside: true,
+          size: '17px',
+          measure: '672px',
+          surface: found.surface,
+          background: found.surface,
+        },
+        `the page at 1440 px in the ${colorScheme} scheme`,
+      );
+    }
+
+    // In a wide window the frame stands in the middle, and the sheet ends at the gutter the navigation starts at.
+    const tab = await browser.newPage({ viewport: { width: 2400, height: 900 } });
+    await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+    await tab.evaluate(() => document.fonts.ready);
+    const wide = await tab.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const window = document.documentElement.clientWidth;
+      return {
+        before: Math.round(box('a.site-title').left),
+        after: Math.round(window - box('.right-group').right),
+        edge: window - box('.sidebar-pane').left - box('.ncode-sheet').right,
+      };
+    });
+    await tab.close();
     assert.ok(wide.before > 200, `a 2400 px window leaves a margin, not ${wide.before} px`);
     assert.ok(Math.abs(wide.before - wide.after) <= 1, `the margins differ: ${wide.before} and ${wide.after} px`);
-    // The three parts touch but for their gutters, and the sheet is as wide as a listing of full width.
-    assert.ok(
-      wide.sheet[0] - wide.selector <= 16,
-      `the sheet starts ${wide.sheet[0] - wide.selector} px after the selector`,
-    );
-    assert.ok(
-      wide.index - wide.sheet[1] <= 32,
-      `the page index starts ${wide.index - wide.sheet[1]} px after the sheet`,
-    );
-    assert.equal(wide.column, wide.content, 'the content column is as wide as the brand sets it');
-    assert.ok(Math.abs(wide.search - wide.sheet[0]) <= 1, 'the search field starts where the page does');
+    assert.ok(Math.abs(wide.edge) <= 1, `the sheet ends ${wide.edge} px from the gutter the navigation starts at`);
+  });
 
-    // A window the frame fills has no margin, and the page takes what the selector and the index leave.
-    const narrow = await frame(1280);
-    assert.equal(narrow.before, narrow.after);
-    assert.ok(narrow.before <= 24, `a 1280 px window has a margin of ${narrow.before} px`);
-    assert.ok(narrow.column < narrow.content);
+  it("draws the index's first entry, and no other, in the current colour at the top of a page", async () => {
+    for (const colorScheme of ['light', 'dark']) {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
+      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await tab.evaluate(() => document.fonts.ready);
+      await tab.evaluate(() => window.scrollTo(0, 0));
+      const found = await tab.evaluate(() => {
+        // No fixture page has an h3, so nest a copy of the list under the first entry, as Starlight renders an h3's entries.
+        const list = document.querySelector('starlight-toc nav > ul');
+        const copy = list.cloneNode(true);
+        for (const link of copy.querySelectorAll('a')) link.removeAttribute('aria-current');
+        list.querySelector(':scope > li').append(copy);
+        const colour = (selector) => getComputedStyle(document.querySelector(selector)).color;
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.color = 'var(--nc-color-primary-text)';
+        const current = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          first: colour('starlight-toc nav > ul > li:first-child > a'),
+          second: colour('starlight-toc nav > ul > li:nth-child(2) > a'),
+          current,
+          currents: [...document.querySelectorAll('starlight-toc a')]
+            .filter((a) => getComputedStyle(a).color === current)
+            .map((a) => a.getAttribute('href')),
+          nested: document.querySelectorAll('starlight-toc nav > ul > li > ul a').length,
+        };
+      });
+      await tab.close();
+      assert.ok(found.nested > 0, 'the index has a nested list');
+      assert.deepEqual(found.currents, ['#_top'], `the entries in the current colour in the ${colorScheme} scheme`);
+      assert.equal(found.first, found.current, `the first entry in the ${colorScheme} scheme`);
+      assert.notEqual(found.second, found.current, `the second entry in the ${colorScheme} scheme`);
+    }
+  });
+
+  it("keeps each listing's head and copy key off its lines of code at 1440 and 390 px", async () => {
+    const failures = [];
+    let checked = 0;
+    for (const width of [1440, 390]) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      for (const path of ['guides/derive-a-key/', 'quick-start/']) {
+        await tab.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
+        await tab.evaluate(() => document.fonts.ready);
+        const found = await tab.evaluate(
+          ({ path, width }) => {
+            const out = [];
+            const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+            const frames = [...document.querySelectorAll('.expressive-code .frame')];
+            frames.forEach((frame, index) => {
+              const name = `${path} at ${width} px, frame ${index}`;
+              const button = frame.querySelector('.copy button')?.getBoundingClientRect();
+              for (const code of frame.querySelectorAll('.ec-line .code')) {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const text = range.getBoundingClientRect();
+                if (button && text.width > 0 && meets(button, text))
+                  out.push(`${name}: the copy key meets a line of code`);
+              }
+              const head = frame.querySelector('figcaption.header');
+              const line = frame.querySelector('.ec-line');
+              if (head && line && getComputedStyle(head).display !== 'none') {
+                const bottom = head.getBoundingClientRect().bottom;
+                const top = line.getBoundingClientRect().top;
+                if (bottom > top) out.push(`${name}: the head ends at ${bottom}, past the first line at ${top}`);
+              }
+            });
+            return { frames: frames.length, out };
+          },
+          { path, width },
+        );
+        checked += found.frames;
+        failures.push(...found.out);
+      }
+      await tab.close();
+    }
+    assert.ok(checked > 0, 'a listing was checked');
+    assert.deepEqual(failures, []);
   });
 
   it("gives a page's content column the widths CONTRACT.md states", async () => {
     const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
-    // The table of section 7, each row as [window, rem, px], the widest column and the narrowest beside the panel as
-    // [rem, px], and the window, to the nearest 10 px, that the widest column is reached in.
+    // The table of section 7, each row as [window, rem, px], the narrowest column beside the index as [rem, px], the
+    // widest as [rem, px], which is the column beside the index in a wide window, where the frame sets it, and the
+    // window, to the nearest 10 px, that the widest column is reached in.
     const rows = [...contract.matchAll(/^\| (\d+) px \| about (\d+)rem \((\d+) px\)/gm)].map((row) =>
       row.slice(1).map(Number),
     );
     const numbers = (pattern) => pattern.exec(contract)?.slice(1).map(Number);
     const stated = {
       rows,
-      widest: numbers(/The column is never wider than (\d+)rem \((\d+) px\)/),
-      narrowest: numbers(/narrowest beside the panel in a window of 72rem, about (\d+)rem \((\d+) px\)/),
-      reached: numbers(/A page reaches it in a window about\s+(\d+) px wide/),
+      widest: numbers(/The\s+column\s+is\s+never\s+wider\s+than\s+about\s+(\d+)rem\s+\((\d+)\s+px\)/),
+      narrowest: numbers(
+        /narrowest\s+beside\s+the\s+index\s+in\s+a\s+window\s+of\s+72rem,\s+about\s+(\d+)rem\s+\((\d+)\s+px\)/,
+      ),
+      reached: numbers(/A\s+page\s+with\s+an\s+index\s+reaches\s+it\s+in\s+a\s+window\s+about\s+(\d+)\s+px\s+wide/),
     };
 
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -360,15 +462,17 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const about = (px) => [Math.round(px / 16), Math.round(px)];
     const measured = [];
     for (const window of WIDTHS) measured.push([window, ...about((await column(window))[0])]);
-    // 1152 px is 72rem, the narrowest window with the panel beside the page.
-    const [narrowest, content] = await column(1152);
+    // 1152 px is 72rem, the narrowest window with the index beside the page.
+    const [narrowest] = await column(1152);
+    // In a 2400 px window the frame, not the brand's content width, sets the column: the widest it gets.
+    const [content, cap] = await column(2400);
+    assert.ok(narrowest < content && content <= cap, `the widest column is ${content} px, past the brand's ${cap}`);
     // The narrowest window that gives the page its widest column, found by halving between one too narrow and one
     // wide enough.
     let [narrow, wide] = [1152, 2400];
-    assert.ok(narrowest < content && (await column(wide))[0] === content, 'a 2400 px window gives the widest column');
     while (wide - narrow > 1) {
       const middle = Math.floor((narrow + wide) / 2);
-      if ((await column(middle))[0] < content) narrow = middle;
+      if ((await column(middle))[0] < content - 0.5) narrow = middle;
       else wide = middle;
     }
     await tab.close();
@@ -378,7 +482,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       stated,
       {
         rows: measured,
-        widest: [content / 16, content],
+        widest: about(content),
         narrowest: about(narrowest),
         reached: [Math.round(wide / 10) * 10],
       },
@@ -386,7 +490,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     );
   });
 
-  it("makes a sidebar entry and a link button as high as the brand's controls, and as a phone's in a phone's window", async () => {
+  it('makes a navigation entry a small control high and a link button a large one, in every window', async () => {
     const heights = async (width) => {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
       await tab.goto(`${site.origin}${BASE}`, { waitUntil: 'networkidle' });
@@ -412,7 +516,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const desk = await heights(1440);
     const [small, medium, large] = desk.controls;
     assert.ok(0 < small && small < medium && medium < large, `the brand's controls are ${desk.controls} px high`);
-    assert.deepEqual([desk.entry, desk.button], [small, medium]);
+    assert.deepEqual([desk.entry, desk.button], [small, large]);
     const held = await heights(390);
     assert.deepEqual([held.entry, held.button], [large, large]);
   });
@@ -423,38 +527,39 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const listing = phone.locator('.expressive-code pre').first();
     await listing.scrollIntoViewIfNeeded();
     const box = await listing.boundingBox();
-    // In the listing's top padding, below its rounded corners and above its first line.
+    // In the listing's top padding, below its rounded corners and above its first line, one pixel in from each side
+    // because the frame's hairline is drawn on the outermost pixel.
     const y = box.y + 12;
-    const edges = async () => [await pixel(phone, box.x, y), await pixel(phone, box.x + box.width - 1, y)];
+    const edges = async () => [await pixel(phone, box.x + 1, y), await pixel(phone, box.x + box.width - 2, y)];
     const [startLeft, startRight] = await edges();
     await listing.evaluate((pre) => {
       pre.scrollLeft = pre.scrollWidth;
     });
     const [endLeft, endRight] = await edges();
-    assert.deepEqual(startLeft, endRight, 'an edge with no code past it is the plain screen');
-    assert.notDeepEqual(startRight, endRight, 'the right edge is lit while code is hidden past it');
-    assert.notDeepEqual(endLeft, startLeft, 'the left edge is lit once code is hidden past it');
+    assert.deepEqual(startLeft, endRight, 'an edge with no code past it is the plain surface');
+    assert.notDeepEqual(startRight, endRight, 'the right edge is marked while code is hidden past it');
+    assert.notDeepEqual(endLeft, startLeft, 'the left edge is marked once code is hidden past it');
   });
 
-  it('draws the focus ring of a code listing in the lit colour, inside its edge', async () => {
+  it('draws the focus ring of a code listing in the focus colour, inside its edge', async () => {
     await phone.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
     await phone.evaluate(() => document.fonts.ready);
     const listing = phone.locator('.expressive-code pre').first();
     await listing.focus();
     const ring = await listing.evaluate((pre) => {
       const probe = document.body.appendChild(document.createElement('span'));
-      probe.style.color = 'var(--nc-color-screen-lit)';
-      const lit = getComputedStyle(probe).color;
+      probe.style.color = 'var(--nc-color-focus)';
+      const focus = getComputedStyle(probe).color;
       probe.remove();
       const style = getComputedStyle(pre);
       return {
         visible: pre.matches(':focus-visible'),
-        lit: style.outlineColor === lit,
+        focus: style.outlineColor === focus,
         style: style.outlineStyle,
         inside: Number.parseFloat(style.outlineOffset) < 0,
       };
     });
-    assert.deepEqual(ring, { visible: true, lit: true, style: 'solid', inside: true });
+    assert.deepEqual(ring, { visible: true, focus: true, style: 'solid', inside: true });
   });
 
   it('lays out the pitfalls as a list, each label italic in the secondary text colour', async () => {

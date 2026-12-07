@@ -1,6 +1,6 @@
 # 1023. The sheet holds the page and its index, and the navigation stands on the page
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1025)
 - **Date:** 2026-12-06
 - **Deciders:** NCode Group
 - **Supersedes:** 1020

@@ -30,10 +30,15 @@ try {
   missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
 
-// The command runs without the variables pnpm and CI set, so a test's result does not depend on the shell it runs in.
+// The command runs without the variables pnpm and CI set, so a test's result does not depend on the shell it runs in;
+// `extra` holds the variables a test sets on purpose.
 const { INIT_CWD: _initCwd, SITE_URL: _siteUrl, ...env } = process.env;
-const run = (args, cwd = root) =>
-  spawnSync(process.execPath, [join(root, 'scripts', 'site.mjs'), ...args], { cwd, env, encoding: 'utf8' });
+const run = (args, cwd = root, extra = {}) =>
+  spawnSync(process.execPath, [join(root, 'scripts', 'site.mjs'), ...args], {
+    cwd,
+    env: { ...env, ...extra },
+    encoding: 'utf8',
+  });
 
 describe('the release a starter pins', () => {
   const git = (cwd, ...args) => {
@@ -296,6 +301,43 @@ describe('the site new command', () => {
     const result = run(['new', join(work, 'starter', 'missing')]);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /No folder at/);
+  });
+
+  it('asks for a library folder when none is given', () => {
+    const result = run(['new']);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /No library folder given\./);
+  });
+
+  it('takes the site address from --site-url, never from SITE_URL', () => {
+    const folder = join(work, 'starter', 'Addressed');
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(folder, { recursive: true });
+    const result = run(['new', folder, '--site-url', 'https://addressed.example.test'], root, {
+      SITE_URL: 'https://ignored.example.test',
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const config = JSON.parse(readFileSync(join(folder, 'docs', 'site', 'site.config.json'), 'utf8'));
+    assert.equal(config.site.url, 'https://addressed.example.test');
+  });
+
+  it('keeps the placeholder pin, and says so, where git names no release', () => {
+    const folder = join(work, 'starter', 'Unpinned');
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(folder, { recursive: true });
+    const noRepository = join(work, 'starter-git', 'no-repository');
+    rmSync(noRepository, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(noRepository, { recursive: true });
+    // GIT_DIR names a folder that holds no repository, so every git call fails, as for a toolchain outside a checkout.
+    const result = run(['new', folder], root, { GIT_DIR: noRepository, SITE_URL: 'https://ignored.example.test' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /keeps its placeholder pin/);
+    assert.equal(
+      readFileSync(join(folder, '.github', 'workflows', 'docs.yml'), 'utf8'),
+      readFileSync(join(fixture, '.github', 'workflows', 'docs.yml'), 'utf8'),
+    );
+    const config = JSON.parse(readFileSync(join(folder, 'docs', 'site', 'site.config.json'), 'utf8'));
+    assert.equal(config.site.url, 'https://unpinned.ncode.io');
   });
 });
 

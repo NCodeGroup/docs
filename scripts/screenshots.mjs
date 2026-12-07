@@ -17,7 +17,7 @@ import { root, serve } from '../test/helpers.mjs';
 const BASE = '/Fixture/';
 const PAGES = [
   { name: 'landing', path: '' },
-  { name: 'docs', path: 'quick-start/' },
+  { name: 'docs', path: 'start/quick-start/' },
 ];
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },

@@ -71,7 +71,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('loads a page under the base, with its sample, styles and fonts', async () => {
-    const response = await page.goto(`${site.origin}${BASE}quick-start/`, { waitUntil: 'networkidle' });
+    const response = await page.goto(`${site.origin}${BASE}start/quick-start/`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.equal(await page.title(), 'Quick start | NCode.Fixture');
     // biome-ignore lint/performance/useDomNodeTextContent: the check reads the page as a reader sees it, which innerText gives and textContent does not.
@@ -119,7 +119,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it('lets no page scroll sideways on a phone', async () => {
     for (const path of [
       '',
-      'quick-start/',
+      'start/quick-start/',
       'guides/derive-a-key/',
       'guides/extension-members/',
       'guides/ban-apis/',
@@ -347,7 +347,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     let checked = 0;
     for (const width of [1440, 390]) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      for (const path of ['guides/derive-a-key/', 'quick-start/']) {
+      for (const path of ['guides/derive-a-key/', 'start/quick-start/']) {
         await tab.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
         await tab.evaluate(() => document.fonts.ready);
         const found = await tab.evaluate(
@@ -547,7 +547,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it("draws inline code on the brand's code tint, with no edge, in the light and the dark scheme", async () => {
     const drawn = async (colorScheme) => {
       const tab = await browser.newPage({ colorScheme });
-      await tab.goto(`${site.origin}${BASE}quick-start/`, { waitUntil: 'networkidle' });
+      await tab.goto(`${site.origin}${BASE}start/quick-start/`, { waitUntil: 'networkidle' });
       const found = await tab.evaluate(() => {
         const probe = document.body.appendChild(document.createElement('span'));
         probe.style.backgroundColor = 'var(--nc-color-code-tint)';

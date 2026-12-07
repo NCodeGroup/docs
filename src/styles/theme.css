@@ -909,6 +909,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
   font: var(--nc-type-lead);
   font-stretch: var(--nc-type-lead-stretch);
   letter-spacing: var(--nc-type-lead-tracking);
+  /* Off the brand's scale: the design sets the hero's line at 20 px, Starlight's --sl-text-xl, a step above the lead
+     role's 18 px, so the one line under the headline reads as its subtitle. */
   font-size: var(--sl-text-xl);
   text-wrap: pretty;
 }

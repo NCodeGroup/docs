@@ -9,9 +9,26 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { chromium } from 'playwright-core';
 import { listFiles } from '../src/library.mjs';
 import { pinWorkflow, PLACEHOLDER_PIN, releaseOf, writeStarter } from '../src/starter.mjs';
-import { fixture, root, work } from './helpers.mjs';
+import { build, fixture, root, work } from './helpers.mjs';
+
+// The layout check needs the headless Chromium that the locked playwright-core names ("pnpm run browser" installs it);
+// where it is missing the check is skipped and says so, and DOCS_REQUIRE_BROWSER=1 makes that a failure, as CI sets it.
+let executable;
+let missing;
+try {
+  const server = await chromium.launchServer();
+  executable = server.process().spawnfile;
+  await server.close();
+} catch (error) {
+  if (process.env.DOCS_REQUIRE_BROWSER)
+    throw new Error(
+      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "pnpm run browser" first.\n${error.message}`,
+    );
+  missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
+}
 
 // The command runs without the variables pnpm and CI set, so a test's result does not depend on the shell it runs in.
 const { INIT_CWD: _initCwd, SITE_URL: _siteUrl, ...env } = process.env;
@@ -217,3 +234,44 @@ describe('the site new command', () => {
     assert.match(result.stderr, /No folder at/);
   });
 });
+
+for (const [kind, name, args] of [
+  ['library', 'Sprockets', []],
+  ['product', 'Widgetry', ['--kind', 'product']],
+]) {
+  describe(`a ${kind} site`, () => {
+    const folder = join(work, 'starter', name);
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(folder, { recursive: true });
+    const written = run(['new', folder, ...args]);
+    const result = written.status === 0 ? build(`starter-${kind}`, { library: folder }) : undefined;
+
+    it('writes the launcher byte for byte and the workflow pinned to the release', () => {
+      assert.equal(written.status, 0, written.stderr);
+      assert.ok(
+        readFileSync(join(folder, 'build', 'site.mjs')).equals(readFileSync(join(fixture, 'build', 'site.mjs'))),
+      );
+      assert.equal(
+        readFileSync(join(folder, '.github', 'workflows', 'docs.yml'), 'utf8'),
+        pinWorkflow(readFileSync(join(fixture, '.github', 'workflows', 'docs.yml'), 'utf8'), releaseOf(root)),
+      );
+    });
+
+    it('builds as written', () => {
+      assert.equal(result?.code, 0, result?.output);
+      for (const page of [
+        'index.html',
+        'start/quick-start/index.html',
+        'guides/first-guide/index.html',
+        'reference/api-map/index.html',
+      ])
+        assert.equal(existsSync(join(result.out, ...page.split('/'))), true, page);
+    });
+
+    it('passes the layout check as written', { skip: executable ? false : missing }, () => {
+      const checked = run(['check', folder, '--out', result.out, '--browser', executable]);
+      assert.equal(checked.status, 0, checked.stderr);
+      assert.match(checked.stdout, /fits their content columns/);
+    });
+  });
+}

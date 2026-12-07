@@ -70,21 +70,21 @@ describe("a product's sections", () => {
 
 const base = '/FixtureProduct/';
 const sectionLinks = [
-  ['Start here', `${base}`],
+  ['Start', `${base}`],
   ['Server', `${base}server/configure/`],
   ['Clients', `${base}clients/web/`],
 ];
 // Each page and the section that holds it; the entries a section's navigation lists.
 const sectionOfPage = {
-  'index.html': 'Start here',
-  'quick-start/index.html': 'Start here',
+  'index.html': 'Start',
+  'start/quick-start/index.html': 'Start',
   'server/configure/index.html': 'Server',
   'server/upgrade/index.html': 'Server',
   'clients/web/index.html': 'Clients',
   'clients/console/index.html': 'Clients',
 };
 const entriesOfSection = {
-  'Start here': [`${base}`, `${base}quick-start/`],
+  Start: [`${base}`, `${base}start/quick-start/`],
   Server: [`${base}server/configure/`, `${base}server/upgrade/`],
   Clients: [`${base}clients/web/`, `${base}clients/console/`, 'https://github.com/NCodeGroup/FixtureProduct/issues'],
 };
@@ -118,9 +118,9 @@ describe('the product fixture', () => {
       'clients/console/index.html',
       'clients/web/index.html',
       'index.html',
-      'quick-start/index.html',
       'server/configure/index.html',
       'server/upgrade/index.html',
+      'start/quick-start/index.html',
     ]);
   });
 
@@ -166,8 +166,8 @@ describe('the product fixture', () => {
   });
 
   it('a group keeps its saved-state index on the pages of every section', () => {
-    // Only Server holds a nested group, Operate, whose index in the whole navigation is 2 (Start here is 0, Server 1).
-    const indexesOfSection = { 'Start here': [], Server: ['2'], Clients: [] };
+    // Only Server holds a nested group, Operate, whose index in the whole navigation is 2 (Start is 0, Server 1).
+    const indexesOfSection = { Start: [], Server: ['2'], Clients: [] };
     for (const { file, html } of built) {
       if (file === '404.html') continue;
       const indexes = [...html.matchAll(/<sl-sidebar-restore[^>]*data-index="(\d+)"/g)].map(([, index]) => index);
@@ -204,10 +204,10 @@ describe('a product page that no section holds', () => {
     );
     assert.deepEqual(
       linksIn(navigation).map(([href]) => href),
-      [...entriesOfSection['Start here'], ...entriesOfSection.Server, ...entriesOfSection.Clients],
+      [...entriesOfSection.Start, ...entriesOfSection.Server, ...entriesOfSection.Clients],
     );
     const indexes = [...html.matchAll(/<sl-sidebar-restore[^>]*data-index="(\d+)"/g)].map(([, index]) => index);
-    // Start here is group 0, Server 1, Operate 2 and Clients 3.
+    // Start is group 0, Server 1, Operate 2 and Clients 3.
     assert.deepEqual(indexes, ['0', '1', '2', '3']);
   });
 });

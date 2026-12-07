@@ -11,7 +11,7 @@
     "url": "https://ncodegroup.github.io/FixtureProduct"
   },
   "sidebar": [
-    { "label": "Start here", "items": [{ "slug": "index", "label": "Overview" }, "quick-start"] },
+    { "label": "Start", "items": [{ "slug": "index", "label": "Overview" }, "start/quick-start"] },
     { "label": "Server", "items": ["server/configure", { "label": "Operate", "items": ["server/upgrade"] }] },
     {
       "label": "Clients",

@@ -9,7 +9,7 @@
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
-import { groupsBefore, sections } from '../../sections';
+import { groupIndexKey, groupsBefore, sections } from '../../sections';
 
 const { sidebar } = Astro.locals.starlightRoute;
 const all = sections(sidebar);
@@ -17,7 +17,7 @@ const current = all.find((section) => section.current);
 // SidebarPersister saves each group's open state under the group's render index and keys the store by the whole
 // sidebar. A group keeps the index it has in the whole navigation, so the saved state of a group never lands on
 // another section's group.
-if (current) (Astro.locals as Record<symbol, number>)[Symbol.for('starlight-sidebar-group-index')] = groupsBefore(sidebar, current);
+if (current) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBefore(sidebar, current);
 ---
 
 <nav class="ncode-sections ncode-sections--menu md:sl-hidden" aria-label="Sections">

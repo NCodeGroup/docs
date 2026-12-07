@@ -3,11 +3,13 @@
 
 // The rule of a product site: each top-level group of `sidebar` is a section, and the site bar links
 // a section by its first page, so a section with no page has nothing to link and stops the build
-// before Astro starts, as the heading rules do. A `link` item is an address, not a page.
+// before Astro starts, as the heading rules do. A `link` item is a page when its link is site-absolute,
+// as src/sections.ts reads the route sidebar; an external URL is not a page.
 import { pageSlug } from './library.mjs';
+import { siteAbsolute } from './links/base-links.mjs';
 
 /**
- * Whether the items, at any depth, name a page: by its slug, or by a folder that holds a page.
+ * Whether the items, at any depth, name a page: by its slug, by a site-absolute link, or by a folder that holds a page.
  * @param {(string | object)[]} items
  * @param {string[]} slugs The slugs of the library's pages.
  * @returns {boolean}
@@ -15,6 +17,7 @@ import { pageSlug } from './library.mjs';
 function holdsPage(items, slugs) {
   return items.some((item) => {
     if (typeof item === 'string' || item.slug !== undefined) return true;
+    if (item.link !== undefined) return siteAbsolute(item.link);
     if (item.autogenerate !== undefined) {
       const folder = `${pageSlug(item.autogenerate.directory.replace(/\/+$/, ''))}/`;
       return slugs.some((slug) => slug.startsWith(folder));
@@ -39,6 +42,6 @@ export function checkSections(library, pages) {
   });
   if (problems.length === 0) return;
   throw new Error(
-    `${library.configName}: on a product site each top-level group of sidebar is a section, and the site bar links its first page, so each section needs a page: add one by its slug, or a folder of pages with autogenerate.${problems.join('')}`,
+    `${library.configName}: on a product site each top-level group of sidebar is a section, and the site bar links its first page, so each section needs a page: add one by its slug, a site-absolute link, or a folder of pages with autogenerate.${problems.join('')}`,
   );
 }

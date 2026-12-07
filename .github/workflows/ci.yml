@@ -95,3 +95,98 @@ jobs:
           persist-credentials: false
       - name: Check the Markdown links
         run: node .template/check-markdown.mjs
+
+  # Reads consumers.json, the NCode sites each pull request builds with its own toolchain (ADR-1028):
+  # scripts/consumers.mjs checks it against schema/consumers.schema.json and prints the site job's matrix. It runs no
+  # package, so it installs none.
+  consumers:
+    name: List the NCode sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      # bash stops on the assignment when the script fails, so no empty matrix reaches the output.
+      - name: Read consumers.json
+        id: list
+        run: |
+          matrix=$(node scripts/consumers.mjs)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  # Builds each site consumers.json lists, at its repository's default branch, with this commit's toolchain, and checks
+  # its layout, as site.yml's build job does with a released one: the same install, the same commands and the runner's
+  # Google Chrome, which CHROME_BIN names. The sites' repositories are public, so their checkout needs only this job's
+  # read token, and neither checkout keeps it. Nothing is cached, and a site that fails stops no other.
+  site:
+    name: Build ${{ matrix.repository }}
+    needs: consumers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.consumers.outputs.matrix) }}
+    # The build and the layout check read the same library, content folder and output folder.
+    env:
+      DOCS_LIBRARY: ${{ github.workspace }}/library
+      DOCS_CONTENT: ${{ matrix.content }}
+      DOCS_OUT: ${{ github.workspace }}/site
+    steps:
+      - name: Check out the toolchain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: toolchain
+          persist-credentials: false
+      # The site's default branch: with no ref, checkout takes the repository's default branch.
+      - name: Check out the site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          path: library
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: toolchain/.node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: toolchain/package.json
+      # The install site.yml makes: the production packages the lockfile names, with no script run (ADR-1022).
+      - name: Install the locked packages
+        working-directory: toolchain
+        run: pnpm install --frozen-lockfile --prod --ignore-scripts
+      - name: Build the site
+        working-directory: toolchain
+        run: pnpm run site build
+      - name: Check the layout
+        working-directory: toolchain
+        run: pnpm run site check
+
+  # The one check the default branch's ruleset requires for the sites, whatever consumers.json lists: it fails unless
+  # the list was read and every site built and passed its layout check.
+  sites:
+    name: Every NCode site builds
+    needs: [consumers, site]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the site jobs' result
+        env:
+          RESULT: ${{ needs.site.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::A site consumers.json lists did not build or failed its layout check (site jobs: $RESULT)."
+            exit 1
+          fi

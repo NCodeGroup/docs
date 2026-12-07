@@ -12,6 +12,7 @@ import { existsSync, globSync, readdirSync, readFileSync, realpathSync, statSync
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from './json-schema.mjs';
+import { checkSidebar } from './sidebar.mjs';
 
 export const CONFIG_FILE = 'site.config.json';
 export const DEFAULT_CONTENT = 'docs/site';
@@ -113,6 +114,7 @@ export function resolveLibrary(environment = process.env) {
   const problems = validate(config, schema);
   if (problems.length > 0)
     throw new Error(`${configName} is not a valid site configuration:\n  ${problems.join('\n  ')}`);
+  checkSidebar({ configName, config: { sidebar: config.sidebar, kind: config.kind ?? 'library' } });
 
   const repository = { url: config.repository.url, branch: config.repository.branch ?? 'main' };
   const globs = config.samples ?? [DEFAULT_SAMPLES];
@@ -329,6 +331,27 @@ export function listPages(library) {
     }
   };
   walk(library.contentDirectory, '');
+  return found.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+/**
+ * Every file under a folder, at any depth. A link is not followed, and names that start with `.` and node_modules are
+ * skipped, as `listPages` does.
+ * @param {string} directory
+ * @returns {{ file: string, path: string }[]} Sorted by `path`; `file` is absolute, `path` is relative to the folder
+ *   with forward slashes.
+ */
+export function listFiles(directory) {
+  const found = [];
+  const walk = (current, prefix) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      const path = `${prefix}${entry.name}`;
+      if (entry.isDirectory()) walk(join(current, entry.name), `${path}/`);
+      else if (entry.isFile()) found.push({ file: join(current, entry.name), path });
+    }
+  };
+  walk(directory, '');
   return found.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 

@@ -28,9 +28,10 @@ const FIXTURE_PAGES = [
   'guides/derive-a-key.mdx',
   'guides/extension-members.mdx',
   'index.mdx',
-  'quick-start.mdx',
+  'reference/api-map.mdx',
   'reference/api.mdx',
   'reference/behaviour.mdx',
+  'start/quick-start.mdx',
 ];
 
 /** Writes a file under a copy of the fixture, with the folders it needs. */
@@ -119,7 +120,10 @@ describe('a run folder', () => {
       libraryPath(library, join(runsDirectory, '123-abcdef', 'src', 'content', 'docs', 'guides', 'derive-a-key.mdx')),
       'docs/site/guides/derive-a-key.mdx',
     );
-    assert.equal(libraryPath(library, join(fixture, 'docs', 'site', 'quick-start.mdx')), 'docs/site/quick-start.mdx');
+    assert.equal(
+      libraryPath(library, join(fixture, 'docs', 'site', 'start', 'quick-start.mdx')),
+      'docs/site/start/quick-start.mdx',
+    );
     const elsewhere = join(work, 'elsewhere.mdx');
     assert.equal(libraryPath(library, elsewhere), elsewhere);
   });

@@ -23,7 +23,7 @@ const OWN_PAGE = [
   '  tagline: A page of the library itself.',
   '  actions:',
   '    - text: Start over',
-  '      link: /quick-start/',
+  '      link: /start/quick-start/',
   '      icon: \'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12h16"/></svg>\'',
   '---',
   '',
@@ -92,7 +92,7 @@ describe('a library with its own 404.mdx', () => {
     assert.match(html, /A page of the library itself/);
     assert.match(html, /Nothing lives at/);
     assert.match(html, /ncode-braces/);
-    assert.match(html, /<a[^>]+class="sl-link-button[^"]*"[^>]*href="\/Fixture\/quick-start\/"/);
+    assert.match(html, /<a[^>]+class="sl-link-button[^"]*"[^>]*href="\/Fixture\/start\/quick-start\/"/);
     assert.match(html, /<path d="M4 12h16"/);
     assert.doesNotMatch(html, /Page not found/);
     assert.ok(!existsSync(join(result.out, '404', 'index.html')), 'no /404/ page is built');
@@ -103,7 +103,7 @@ describe('a 404 page whose hero action is written with the base path', () => {
   const library = copyOfFixture('base-in-404');
   writeFileSync(
     join(library, 'docs/site/404.mdx'),
-    OWN_PAGE.replace('link: /quick-start/', 'link: /Fixture/quick-start/'),
+    OWN_PAGE.replace('link: /start/quick-start/', 'link: /Fixture/start/quick-start/'),
   );
   const result = build('base-in-404', { library });
 
@@ -111,7 +111,7 @@ describe('a 404 page whose hero action is written with the base path', () => {
     assert.notEqual(result.code, 0, `the build should have failed:\n${result.output}`);
     assert.match(
       result.output,
-      /docs\/site\/404\.mdx \(hero action "Start over"\): the link \/Fixture\/quick-start\/ starts with the site's base path/,
+      /docs\/site\/404\.mdx \(hero action "Start over"\): the link \/Fixture\/start\/quick-start\/ starts with the site's base path/,
     );
   });
 });

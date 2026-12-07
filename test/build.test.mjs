@@ -28,9 +28,10 @@ const EXPECTED_PAGES = [
   'guides/derive-a-key/index.html',
   'guides/extension-members/index.html',
   'index.html',
-  'quick-start/index.html',
+  'reference/api-map/index.html',
   'reference/api/index.html',
   'reference/behaviour/index.html',
+  'start/quick-start/index.html',
 ];
 
 /** A page's text as a reader sees it: tags removed, entities decoded, whitespace collapsed. */
@@ -46,7 +47,7 @@ const text = (html) =>
 
 function checkSamples(out) {
   const page = (file) => text(readFileSync(join(out, file), 'utf8'));
-  const quickStart = page('quick-start/index.html');
+  const quickStart = page('start/quick-start/index.html');
   assert.match(
     quickStart,
     /using var vault = Vault\.Rent\(32, out Span<byte> key\);/,
@@ -143,11 +144,11 @@ describe('the fixture under the base path /Fixture/', () => {
   it('adds the base to links an author wrote without it', () => {
     const home = readFileSync(join(result.out, 'index.html'), 'utf8');
     // A hero action, a Markdown link inside a component, and a LinkCard.
-    assert.match(home, /<a[^>]+href="\/Fixture\/quick-start\/"[^>]*>\s*Get started/);
+    assert.match(home, /<a[^>]+href="\/Fixture\/start\/quick-start\/"[^>]*>\s*Get started/);
     assert.match(home, /href="\/Fixture\/concepts\/how-sealing-works\/"/);
     assert.match(home, /href="\/Fixture\/guides\/derive-a-key\/"/);
     const guide = readFileSync(join(result.out, 'guides/derive-a-key/index.html'), 'utf8');
-    assert.match(guide, /href="\/Fixture\/quick-start\/#seal-a-secret"/, 'a Markdown link with a fragment');
+    assert.match(guide, /href="\/Fixture\/start\/quick-start\/#seal-a-secret"/, 'a Markdown link with a fragment');
     assert.match(
       guide,
       /class="sl-link-button[^"]*"[^>]*href="\/Fixture\/guides\/extension-members\/"/,
@@ -157,7 +158,7 @@ describe('the fixture under the base path /Fixture/', () => {
     const api = readFileSync(join(result.out, 'reference/api/index.html'), 'utf8');
     assert.match(
       api,
-      /<a[^>]+href="\/Fixture\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/Fixture\/quick-start\/"/,
+      /<a[^>]+href="\/Fixture\/start\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/Fixture\/start\/quick-start\/"/,
       'a next link from frontmatter',
     );
   });
@@ -170,13 +171,16 @@ describe('the fixture under the base path /Fixture/', () => {
   });
 
   it("names the library's repository in edit links, and the site in titles", () => {
-    const quickStart = readFileSync(join(result.out, 'quick-start/index.html'), 'utf8');
+    const quickStart = readFileSync(join(result.out, 'start/quick-start/index.html'), 'utf8');
     assert.match(
       quickStart,
-      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/docs\/site\/quick-start\.mdx"/,
+      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/docs\/site\/start\/quick-start\.mdx"/,
     );
     assert.match(quickStart, /<title>Quick start \| NCode\.Fixture<\/title>/);
-    assert.match(quickStart, /<link rel="canonical" href="https:\/\/ncodegroup\.github\.io\/Fixture\/quick-start\/"/);
+    assert.match(
+      quickStart,
+      /<link rel="canonical" href="https:\/\/ncodegroup\.github\.io\/Fixture\/start\/quick-start\/"/,
+    );
     assert.match(readFileSync(join(result.out, 'index.html'), 'utf8'), /<title>NCode\.Fixture<\/title>/);
   });
 
@@ -252,12 +256,12 @@ describe('the fixture at the root of a domain', () => {
       for (const url of siteAbsoluteUrls(html)) assert.ok(!url.startsWith('/Fixture'), `${file} links to ${url}`);
     }
     const home = readFileSync(join(result.out, 'index.html'), 'utf8');
-    assert.match(home, /<a[^>]+href="\/quick-start\/"[^>]*>\s*Get started/);
+    assert.match(home, /<a[^>]+href="\/start\/quick-start\/"[^>]*>\s*Get started/);
     assert.match(home, /<link rel="canonical" href="https:\/\/docs\.example\.test\/"/);
     const api = readFileSync(join(result.out, 'reference/api/index.html'), 'utf8');
     assert.match(
       api,
-      /<a[^>]+href="\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/quick-start\/"/,
+      /<a[^>]+href="\/start\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/start\/quick-start\/"/,
       'a next link from frontmatter',
     );
   });
@@ -272,7 +276,7 @@ describe('a page written as plain Markdown', () => {
       'title: Plain Markdown',
       '---',
       '',
-      'A [Markdown link](/quick-start/), <a href="/quick-start/#seal-a-secret">an HTML link</a>,',
+      'A [Markdown link](/start/quick-start/), <a href="/start/quick-start/#seal-a-secret">an HTML link</a>,',
       '<a class="key" href=\'/guides/derive-a-key/\'>one in single quotes</a>',
       'and <a href="https://example.test/">an external one</a>.',
       '',
@@ -298,8 +302,8 @@ describe('a page written as plain Markdown', () => {
 
   it('gets the base on links and images written as HTML, and on none shown as code', () => {
     const plain = readFileSync(join(result.out, 'guides/plain/index.html'), 'utf8');
-    assert.match(plain, /<a href="\/Fixture\/quick-start\/">Markdown link<\/a>/);
-    assert.match(plain, /<a href="\/Fixture\/quick-start\/#seal-a-secret">an HTML link<\/a>/);
+    assert.match(plain, /<a href="\/Fixture\/start\/quick-start\/">Markdown link<\/a>/);
+    assert.match(plain, /<a href="\/Fixture\/start\/quick-start\/#seal-a-secret">an HTML link<\/a>/);
     assert.match(plain, /<a class="key" href='\/Fixture\/guides\/derive-a-key\/'>one in single quotes<\/a>/);
     assert.match(plain, /<a href=\/Fixture\/reference\/api\/>a bare one<\/a>/);
     assert.match(plain, /<a href="https:\/\/example\.test\/">an external one<\/a>/);
@@ -340,10 +344,10 @@ describe('a library that keeps its content in another folder, in a git repositor
   });
 
   it("points edit links at that folder, and dates each page from the library's own history", () => {
-    const quickStart = readFileSync(join(result.out, 'quick-start/index.html'), 'utf8');
+    const quickStart = readFileSync(join(result.out, 'start/quick-start/index.html'), 'utf8');
     assert.match(
       quickStart,
-      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/website\/quick-start\.mdx"/,
+      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/website\/start\/quick-start\.mdx"/,
     );
     assert.match(quickStart, /<time datetime="2026-01-02T03:04:05\.000Z">/);
   });
@@ -361,10 +365,10 @@ describe('a library whose history git cannot read', () => {
     assert.equal(result.code, 0, result.output);
     assert.match(result.output, new RegExp(`^::warning::${warning.source}`, 'm'));
     for (const { file, html } of pages(result.out)) assert.doesNotMatch(html, /<time\b/, `${file} shows a date`);
-    const quickStart = readFileSync(join(result.out, 'quick-start/index.html'), 'utf8');
+    const quickStart = readFileSync(join(result.out, 'start/quick-start/index.html'), 'utf8');
     assert.match(
       quickStart,
-      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/docs\/site\/quick-start\.mdx"/,
+      /href="https:\/\/github\.com\/NCodeGroup\/Fixture\/edit\/main\/docs\/site\/start\/quick-start\.mdx"/,
     );
   });
 

@@ -26,7 +26,7 @@ describe('the tables of a page', () => {
       '| Code | Kept `Head.Code` |',
       '| --- | --- |',
       '| `Rent_LengthLessThanZero` | `Vault.Rent(int, out Span)` |',
-      '| [`XMLHttpRequest`](/quick-start/) | `concepts/outages.mdx`, `Pool.Size:max` and `curby-q` |',
+      '| [`XMLHttpRequest`](/start/quick-start/) | `concepts/outages.mdx`, `Pool.Size:max` and `curby-q` |',
       '| `.NET` and `--verbose` | `0123456789abcdef0123456789abcdef` |',
       '',
       'Outside a table `PulseNotFound` is whole.',

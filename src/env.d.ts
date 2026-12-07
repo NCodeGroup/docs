@@ -2,6 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 declare module 'virtual:ncode-docs/site' {
+  /** One entry of the site's API map, as src/api-map.mjs checks it: the optional keys are all there or all absent. */
+  interface ApiMapEntry {
+    id: string;
+    group: string;
+    type: string;
+    member: string | null;
+    signatures: string[];
+    summary: string;
+    page: string;
+    constraint?: string | null;
+    throws?: string | null;
+    source?: { label: string; href: string };
+  }
+
   /** The settings of the library the build is for: astro.config.mjs builds them, and src/integration.mjs adds the mount. */
   export const site: {
     title: string;
@@ -27,5 +41,17 @@ declare module 'virtual:ncode-docs/site' {
     editLinks: boolean;
     lastUpdated: boolean;
     lastUpdatedByFile: Record<string, number>;
+    /**
+     * The site's API map for <ApiMap /> (src/api-map.mjs): its data file as its author knows it, and the checked map,
+     * absent when the site has no data file. `columns` lists the optional keys the entries carry.
+     */
+    apiMap: {
+      file: string;
+      map?: {
+        groups: { id: string; title: string }[];
+        entries: ApiMapEntry[];
+        columns: ('constraint' | 'throws' | 'source')[];
+      };
+    };
   };
 }

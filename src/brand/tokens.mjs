@@ -5,9 +5,9 @@
 // components read only the brand's public tokens: CONTRACT.md section 7 forbids a step of a colour ramp or of the
 // type scale, and a property nothing defines makes the declaration that reads it invalid, so the component renders
 // without it.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { libraryPath, toolchainRoot } from '../library.mjs';
+import { libraryPath, listFiles, toolchainRoot } from '../library.mjs';
 
 /**
  * The brand's private primitives, which brand's ADR-1002 lets any release change: the steps of its colour ramps and
@@ -46,27 +46,6 @@ export function brandProperties() {
 }
 
 /**
- * The `.astro` and `.css` files under a folder, sorted by path. A link is not followed, and names that start with
- * `.` and node_modules are skipped, as `listPages` does.
- * @param {string} directory
- * @returns {string[]} Absolute paths.
- */
-function componentFiles(directory) {
-  const found = [];
-  const walk = (current, prefix) => {
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
-      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-      const path = `${prefix}${entry.name}`;
-      if (entry.isDirectory()) walk(join(current, entry.name), `${path}/`);
-      else if (entry.isFile() && /\.(?:astro|css)$/.test(entry.name))
-        found.push({ file: join(current, entry.name), path });
-    }
-  };
-  walk(directory, '');
-  return found.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map(({ file }) => file);
-}
-
-/**
  * Stops on a `--nc-` custom property that a component of the library reads and the brand does not define, and on a
  * step of the brand's colour ramps or type scale. Reads every `.astro` and `.css` file under `_components/` of the
  * content folder; a component may read Starlight's `--sl-` properties and the ones it defines itself.
@@ -79,7 +58,10 @@ export function checkComponentTokens(library, known = brandProperties()) {
   const directory = join(library.contentDirectory, '_components');
   if (!existsSync(directory)) return;
   const problems = [];
-  for (const file of componentFiles(directory)) {
+  const files = listFiles(directory)
+    .filter(({ path }) => /\.(?:astro|css)$/.test(path))
+    .map(({ file }) => file);
+  for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const own = new Set(definedProperties(text));
     const path = libraryPath(library, file);

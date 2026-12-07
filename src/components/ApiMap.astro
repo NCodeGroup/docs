@@ -1,0 +1,81 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// One group of the site's API map, in file order, as one table whose rows src/styles/theme.css section 6 draws as
+// cards, so no field is hidden at any width. Each row is anchored by its entry's id. The map is the site's
+// _components/data/api-map.json, which src/api-map.mjs checks before Astro starts. Usage:
+// <ApiMap group="vaults" />
+import { site } from 'virtual:ncode-docs/site';
+import { inline, sitePath } from './text';
+
+interface Props {
+  /** A group id of api-map.json. */
+  group: string;
+}
+
+const { group } = Astro.props;
+const { file, map } = site.apiMap;
+const usage = `<ApiMap group="${group}" /> on ${Astro.url.pathname}`;
+if (!map) {
+  throw new Error(`${usage} draws ${file}, which the site does not have: write it as CONTRACT.md section 7 says`);
+}
+const known = map.groups.find((g) => g.id === group);
+if (!known) {
+  const ids = map.groups.map((g) => g.id).join(', ');
+  throw new Error(`${usage} names no group of ${file}: its groups are ${ids}`);
+}
+const rows = map.entries.filter((entry) => entry.group === group);
+const has = (column: string) => map.columns.includes(column);
+// The optional columns the file's entries carry, in the order the table draws them.
+const headings = [
+  'Member',
+  'Signature',
+  'What it does',
+  ...(has('constraint') ? ['`T`'] : []),
+  ...(has('throws') ? ['Throws'] : []),
+  'Explained on',
+  ...(has('source') ? ['Source'] : []),
+];
+---
+
+<div class="ncode-api-map not-content">
+  <table aria-label={`API map: ${known.title.replace(/`/g, '')}`}>
+    <thead>
+      <tr>
+        {headings.map((heading) => (
+          <th scope="col" set:html={inline(heading)} />
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((entry) => (
+        <tr id={entry.id}>
+          <th scope="row" data-label="Member">
+            <code>{entry.member ? `${entry.type}.${entry.member}` : entry.type}</code>
+          </th>
+          <td data-label="Signature">
+            {entry.signatures.map((signature: string) => (
+              <code class="ncode-api-map__signature">{signature}</code>
+            ))}
+          </td>
+          <td data-label="What it does" set:html={inline(entry.summary)} />
+          {has('constraint') && (
+            <td data-label="T">{entry.constraint === null ? 'Any' : <code>{entry.constraint}</code>}</td>
+          )}
+          {has('throws') && <td data-label="Throws" set:html={inline(entry.throws === null ? 'Nothing' : entry.throws)} />}
+          <td data-label="Explained on">
+            <a href={sitePath(entry.page)}>{entry.page}</a>
+          </td>
+          {has('source') && (
+            <td data-label="Source">
+              <a href={entry.source.href} rel="noopener">
+                {entry.source.label}
+              </a>
+            </td>
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

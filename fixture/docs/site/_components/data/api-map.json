@@ -1,0 +1,85 @@
+{
+  "$schema": "../../../../schema/api-map.schema.json",
+  "$comment": "The fixture's API map, drawn by ApiMap on /reference/api-map/.",
+  "groups": [
+    { "id": "renting", "title": "Renting a vault" },
+    { "id": "lifetime", "title": "A vault's lifetime" }
+  ],
+  "entries": [
+    {
+      "id": "vault",
+      "group": "renting",
+      "type": "Vault",
+      "member": null,
+      "signatures": ["public sealed class Vault : IDisposable"],
+      "summary": "Holds a secret in a pinned buffer and zeroes it when it is disposed.",
+      "throws": null,
+      "page": "/concepts/how-sealing-works/",
+      "source": {
+        "label": "Vault.cs",
+        "href": "https://github.com/NCodeGroup/Fixture/blob/main/src/NCode.Fixture/Vault.cs"
+      },
+      "api": ["Vault"]
+    },
+    {
+      "id": "vault-rent",
+      "group": "renting",
+      "type": "Vault",
+      "member": "Rent",
+      "signatures": ["public static Vault Rent(int length, out Span<byte> span)"],
+      "summary": "Rents a pinned buffer of `length` bytes and hands it out as a `Span<byte>`, as the [quick start](/start/quick-start/) shows.",
+      "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
+      "page": "/start/quick-start/",
+      "source": {
+        "label": "Vault.cs",
+        "href": "https://github.com/NCodeGroup/Fixture/blob/main/src/NCode.Fixture/Vault.cs"
+      },
+      "api": ["Vault.Rent"]
+    },
+    {
+      "id": "vault-wrap",
+      "group": "renting",
+      "type": "Vault",
+      "member": "Wrap",
+      "signatures": ["public static Vault Wrap(Span<byte> span)"],
+      "summary": "Seals memory the caller owns.",
+      "throws": null,
+      "page": "/guides/derive-a-key/",
+      "source": {
+        "label": "Vault.cs",
+        "href": "https://github.com/NCodeGroup/Fixture/blob/main/src/NCode.Fixture/Vault.cs"
+      },
+      "api": ["Vault.Wrap"]
+    },
+    {
+      "id": "vault-is-sealed",
+      "group": "lifetime",
+      "type": "Vault",
+      "member": "IsSealed",
+      "signatures": ["public bool IsSealed { get; }"],
+      "summary": "`false` once the vault is disposed.",
+      "throws": null,
+      "page": "/reference/behaviour/",
+      "source": {
+        "label": "Vault.cs",
+        "href": "https://github.com/NCodeGroup/Fixture/blob/main/src/NCode.Fixture/Vault.cs"
+      },
+      "api": ["Vault.IsSealed"]
+    },
+    {
+      "id": "vault-dispose",
+      "group": "lifetime",
+      "type": "Vault",
+      "member": "Dispose",
+      "signatures": ["public void Dispose()"],
+      "summary": "Zeroes the buffer, then returns it to the pool.",
+      "throws": null,
+      "page": "/concepts/how-sealing-works/",
+      "source": {
+        "label": "Vault.cs",
+        "href": "https://github.com/NCodeGroup/Fixture/blob/main/src/NCode.Fixture/Vault.cs"
+      },
+      "api": ["Vault.Dispose"]
+    }
+  ]
+}

@@ -42,6 +42,7 @@ import { lockOutput, startRun } from '../src/runs.mjs';
 import { checkComponentTokens } from '../src/brand/tokens.mjs';
 import { resolveHeadingRules } from '../src/headings/required-headings.mjs';
 import { checkLayout, findBrowser, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
+import { checkComponentNames } from '../src/shipped.mjs';
 import { readSnippets } from '../src/snippets/catalog.mjs';
 
 const COMMANDS = ['build', 'dev', 'preview', 'check'];
@@ -227,6 +228,8 @@ async function main() {
     // brand does not define, a step of a ramp or scale), made first so its message stands alone,
     // before the lock and the mount.
     checkComponentTokens(library);
+    // The same for a file named like a part the toolchain ships, which astro.config.mjs refuses as well.
+    checkComponentNames(library);
     // Fails on a content folder with both 404.mdx and 404.md, as mount() would, before the lock.
     ownNotFoundPage(library);
   } catch (error) {

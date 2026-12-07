@@ -96,12 +96,12 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
   it('lists the pages that the build wrote', () => {
     const folder = join(work, 'layout-pages');
     rmSync(folder, { recursive: true, force: true });
-    mkdirSync(join(folder, 'quick-start'), { recursive: true });
+    mkdirSync(join(folder, 'start', 'quick-start'), { recursive: true });
     writeFileSync(join(folder, 'index.html'), '');
-    writeFileSync(join(folder, 'quick-start', 'index.html'), '');
+    writeFileSync(join(folder, 'start', 'quick-start', 'index.html'), '');
     assert.deepEqual(sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), folder), [
       { name: 'docs/site/index.mdx', path: '' },
-      { name: 'docs/site/quick-start.mdx', path: 'quick-start/' },
+      { name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' },
     ]);
   });
 

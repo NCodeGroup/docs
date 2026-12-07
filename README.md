@@ -46,9 +46,10 @@ has the reasons.
 docs/site/
   site.config.json             the site's settings
   index.mdx                    the landing page
-  quick-start.mdx              /quick-start/
+  start/quick-start.mdx        /start/quick-start/
   guides/derive-a-key.mdx      /guides/derive-a-key/
   _components/Diagram.astro    the library's own components
+  _components/data/api-map.json  the API map's data
   _assets/lifecycle.png        the library's own images
 tests/**/*.cs                  the files that hold sample regions
 .github/workflows/docs.yml     the caller workflow
@@ -69,8 +70,9 @@ before anything is built:
   "repository": { "url": "https://github.com/NCodeGroup/Buffers", "branch": "main" },
   "site": { "url": "https://buffers.ncode.io" },
   "sidebar": [
-    { "label": "Start here", "items": ["quick-start"] },
-    { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] }
+    { "label": "Start", "items": [{ "slug": "index", "label": "Overview" }, "start/quick-start"] },
+    { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
+    { "label": "Reference", "items": ["reference/api-map"] }
   ]
 }
 ```
@@ -100,6 +102,10 @@ with the headings out of order:
 ```json
 "requiredHeadings": [{ "pages": ["guides/*"], "headings": ["## Checklist"] }]
 ```
+
+The build stops on a `sidebar` that does not start with `Start` (the Overview page, then the quick start), has no
+`Guides`, does not end with `Reference`, or collapses a top-level group of a library
+([CONTRACT.md](CONTRACT.md) section 2).
 
 [CONTRACT.md](CONTRACT.md) has the full form of each key, `sidebar` items included.
 
@@ -277,8 +283,9 @@ import lifecycle from '@site/assets/lifecycle.png';
 ```
 
 `@ncodegroup/docs/components` is Starlight's components and this toolchain's own, `Status`, `Readout`, `Braces`,
-`Pitfalls`, `Badges` and `Situations` among them; `@site/…` is the library's `_components/` and `_assets/`. A page
-imports from nowhere else.
+`Pitfalls`, `Badges`, `Situations` and `ApiMap` among them, and the text helpers `inline` and `sitePath`; `@site/…` is
+the library's `_components/` and `_assets/`. A page imports from nowhere else. A site's `_components/` cannot hold a file
+named like a component the toolchain ships or starting with `Landing` or `Hero`; the build fails on one.
 
 A library's component is designed for a content column of about 36rem: [CONTRACT.md](CONTRACT.md) section 7 gives the
 column's width at each window width, and how a component lays out data with many columns. The layout check fails an
@@ -290,10 +297,10 @@ NCode.Buffers' components at release v5.3.2 lay out data with many columns as a 
 [`EntryCard.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/EntryCard.astro) with
 [`EntryField.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/EntryField.astro) for
 cards written in a page, and
-[`ApiMap.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/ApiMap.astro) and
 [`BufferBehaviorMatrix.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/BufferBehaviorMatrix.astro)
-for a table whose rows are drawn as cards. [CONTRACT.md](CONTRACT.md) section 7 says what each one does and links
-the page it is on.
+for a table whose rows are drawn as cards. The toolchain's `ApiMap` draws a site's `_components/data/api-map.json`, which
+[`schema/api-map.schema.json`](schema/api-map.schema.json) describes. [CONTRACT.md](CONTRACT.md) section 7 says what
+each one does and links the page it is on.
 
 ## Local preview
 

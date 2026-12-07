@@ -16,15 +16,13 @@
       "type": "string"
     },
     "groups": {
-      "description": "The groups a page draws, each by its id: <ApiMap group=\"id\" /> draws the entries of one group.",
+      "description": "The groups a page draws, each by its id: <ApiMap group=\"id\" /> draws the entries of one group. A new site's file holds none.",
       "type": "array",
-      "minItems": 1,
       "items": { "$ref": "#/$defs/group" }
     },
     "entries": {
       "description": "The types and members, in the order a page draws them.",
       "type": "array",
-      "minItems": 1,
       "items": { "$ref": "#/$defs/entry" }
     }
   },

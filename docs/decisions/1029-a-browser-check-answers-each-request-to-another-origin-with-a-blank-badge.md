@@ -7,7 +7,8 @@
 
 ## Context
 
-A page loads images from other origins in two places. The toolchain's landing page draws the package's badges
+A page loads images from other origins in two places. The toolchain's landing page
+([ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)) draws the package's badges
 (`src/badges.mjs`: img.shields.io, api.scorecard.dev, codecov.io, www.bestpractices.dev and github.com), and loads them
 lazily. A library page may write a Markdown image from another origin, which loads eagerly: NCodeGroup/Buffers'
 `docs/site/evidence/package.mdx` writes a shields.io dynamic XML badge.
@@ -40,15 +41,16 @@ origin themselves, with a blank 80 by 20 px SVG image, the size of a badge, so a
 2. `visit(tab, url)` in `test/helpers.mjs` routes the tab's requests with Playwright's `route`, answers the same way,
    and goes to the URL. `test/browser.test.mjs`, `test/landing.test.mjs`, `test/product.test.mjs` and
    `scripts/screenshots.mjs` load their pages with it.
-3. The 30-second budgets stay. A page of the site's own origin loads in about 1 s.
+3. The 30-second budgets stay. A page of the site's own origin loads in under a second: with every request to another
+   origin answered, the layout check of NCodeGroup/Buffers' site checked its 31 pages in 25 s (measured 2026-12-07).
 4. An image from another origin is measured at 80 by 20 px.
 
 ## Options considered
 
 - **Re-run a failed job once.** Rejected: a person re-runs it, a library's own release job fails too, and the
   cause stays.
-- **Raise the budgets.** Rejected: a page of the site's own origin loads in about 1 s, so a longer wait only waits on a
-  third party.
+- **Raise the budgets.** Rejected: a page of the site's own origin loads in under a second (Decision item 3), so a
+  longer wait only waits on a third party.
 - **Load a page once more when it times out.** Rejected: a slow badge stayed slow for every load in the probe.
 - **Fail every request to another origin.** Rejected: a failed image is drawn as its alt text, whose width is not a
   badge's, so the check would measure a layout no reader sees.

@@ -93,3 +93,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md) | The landing page is the toolchain's, and a site supplies its words (amends 1023) | Accepted |
 | [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted (amended by 1027) |
 | [ADR-1027](1027-a-new-site-starts-from-the-starter-that-site-new-writes.md) | A new site starts from the starter that site new writes (amends 1026) | Accepted |
+| [ADR-1028](1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md) | CI builds every listed site with a pull request's toolchain | Accepted |

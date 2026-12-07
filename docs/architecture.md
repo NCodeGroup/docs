@@ -42,6 +42,7 @@ flowchart LR
 | Theme (`src/styles/theme.css`, `src/tables/`, `src/components/`, `vendor/brand/`) | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release of NCodeGroup/brand ([ADR-1008](decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)), the stylesheet that restyles Starlight's markup in the brand's type roles, with running text in the `reading` role on the brand's measure, and stacks a table on a phone, the Markdown plugin that labels each table cell with its column's name for that ([ADR-1007](decisions/1007-a-markdown-table-stacks-on-a-phone-with-its-cells-labelled-when-the-site-is-built.md)), the shared components and five Starlight overrides for every site, one of which puts the page and its index in one sheet ([ADR-1023](decisions/1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)) and one of which draws the landing page's hero ([ADR-1025](decisions/1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)), and two for a product's site bar and navigation, with `src/styles/product.css`, which only a product loads ([ADR-1024](decisions/1024-a-site-is-laid-out-on-one-of-two-master-pages.md)) |
 | Brand vendoring (`vendor/brand/vendoring/vendor-brand.mjs`, `vendor/brand/brand.lock.json`) | `pnpm run update:brand` writes the files the lock names, the script itself among them, from a release whose archive `gh attestation verify` proves; `pnpm run check:vendor` fails, with no network, when a vendored file differs from the SHA-256 the lock pins |
 | Brand watch (`.github/workflows/brand-watch.yml`, `scripts/brand-watch.mjs`) | Every day, compares the release the lock pins with NCodeGroup/brand's newest release, keeps one open `brand-update` issue while the lock is behind, and closes it once the lock pins the newest release |
+| Listed sites (`consumers.json`, `schema/consumers.schema.json`, `scripts/consumers.mjs`) | The NCode sites CI builds: the script checks the list against its schema and that it names each repository once, and prints the matrix of `ci.yml`'s `site` job, which builds each site's default branch with the commit under test and runs the layout check on it ([ADR-1028](decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)) |
 | Fixture and tests (`fixture/`, `fixture-product/`, `test/`, `scripts/screenshots.mjs`) | A stand-in library that `pnpm run build` builds, a stand-in product site the tests build, the `node:test` suites that build it and broken copies of it, and screenshots to check a theme change |
 
 ## Design Rules
@@ -80,7 +81,10 @@ flowchart LR
 
 ## Build and Release
 
-CI runs the project's commands on every pull request (`.github/workflows/ci.yml`). `AGENTS.md`'s Landing section sets
-`release: tag+release`, so `.github/workflows/tag-release.yml` runs CI again on a release's commit, then tags and
+CI runs the project's commands on every pull request (`.github/workflows/ci.yml`), and builds each NCode site that
+`consumers.json` lists, at the site's default branch, with the pull request's toolchain, then runs the layout check on
+it; the check `Every NCode site builds` passes only when every site does
+([ADR-1028](decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)).
+`AGENTS.md`'s Landing section sets `release: tag+release`, so `.github/workflows/tag-release.yml` runs CI again on a release's commit, then tags and
 publishes the release as its pull request merges, as
 [ADR-0016](decisions/project-template/0016-releases-are-tagged-and-published-when-their-pull-request-merges.md) records.

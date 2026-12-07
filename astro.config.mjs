@@ -35,6 +35,7 @@ import {
 import { baseLinks } from './src/links/base-links.mjs';
 import { checkBuiltLinks } from './src/links/built-links.mjs';
 import { checkSections } from './src/product.mjs';
+import { checkComponentNames } from './src/shipped.mjs';
 import { readSnippets } from './src/snippets/catalog.mjs';
 import { snippetsPlugin, watchLibraryFiles } from './src/snippets/satteri.mjs';
 import { stackedTables } from './src/tables/stacked-tables.mjs';
@@ -74,6 +75,8 @@ const headingRules = resolveHeadingRules(config.requiredHeadings, pages, library
 // A component that reads a token the brand does not define, or a step of a ramp or scale, stops the
 // build here, before any page renders.
 checkComponentTokens(library);
+// A site file named like a part the toolchain ships stops the build here too, before any page renders.
+checkComponentNames(library);
 // A page added while the dev server runs has no slug, so no rule, until the server's next start.
 const slugs = new Map(pages.map((page) => [`${library.contentPath}/${page.path}`, page.slug]));
 const slugOf = (file) => slugs.get(libraryPath(library, file));

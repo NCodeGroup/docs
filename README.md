@@ -27,17 +27,28 @@ has the reasons.
 
 ## Adopting it in a library
 
-1. **Add the content folder**, `docs/site/` by default, with a `site.config.json` and an `index.mdx`.
-   [CONTRACT.md](CONTRACT.md) is the reference for both; [`fixture/`](fixture/) is a complete small example.
-2. **Mark the samples** in the library's tests with `// begin-snippet: Key` and `// end-snippet`
+1. **Write the starter.** With the library cloned beside this repository, run from this repository's folder:
+
+   ```shell
+   pnpm run site new ../Buffers
+   ```
+
+   It writes `docs/site/` (the configuration, a landing page, the quick start, a guide and the API map), the
+   launcher `build/site.mjs` ([Local preview](#local-preview)) and the caller workflow `.github/workflows/docs.yml`
+   pinned to this checkout's release ([The caller workflow](#the-caller-workflow)), and the site it writes builds
+   and passes the layout check as written. `--kind product` writes a product's site. The names come from the
+   folder's name: `NCode.Buffers`, `https://github.com/NCodeGroup/Buffers` and `https://buffers.ncode.io`;
+   `--package <id>`, `--repository <url>` and `--site-url <url>` give others. It writes nothing into a library that
+   has any of those files. [CONTRACT.md](CONTRACT.md) section 9 has the details, and [`fixture/`](fixture/) is a
+   complete small example.
+2. **Write the pages** in place of each placeholder sentence ([Writing a page](#writing-a-page),
+   [CONTRACT.md](CONTRACT.md)).
+3. **Mark the samples** in the library's tests with `// begin-snippet: Key` and `// end-snippet`
    ([Samples](#samples)).
-3. **Add the caller workflow** ([The caller workflow](#the-caller-workflow)).
-4. **Copy the launcher**, [`fixture/build/site.mjs`](fixture/build/site.mjs), into the library's `build/` folder, to
-   build and serve the site from its main checkout or any worktree of it ([Local preview](#local-preview)).
-5. **Set up GitHub Pages and the site's address at `<name>.ncode.io` once** ([One-time setup](#one-time-setup)).
-6. **Tell Dependabot about the pin**: the `github-actions` entry of the library's `.github/dependabot.yml` already
+4. **Set up GitHub Pages and the site's address at `<name>.ncode.io` once** ([One-time setup](#one-time-setup)).
+5. **Tell Dependabot about the pin**: the `github-actions` entry of the library's `.github/dependabot.yml` already
    covers workflow files, so the pinned commit moves with each release of this repository.
-7. Add `*.mdx` to whatever the library's own gate checks for line endings and encoding. Nothing is built inside the
+6. Add `*.mdx` to whatever the library's own gate checks for line endings and encoding. Nothing is built inside the
    library, so its `.gitignore` needs no new line.
 
 ### Content layout
@@ -325,7 +336,7 @@ It uses the browser `pnpm run browser` installs, or a Chromium-based browser tha
 names, such as Microsoft Edge.
 
 From the library's own folder, in its main checkout or in a plan's worktree under `.claude/worktrees/`, run the
-launcher the library copies from [`fixture/build/site.mjs`](fixture/build/site.mjs):
+launcher `pnpm run site new` writes, a copy of [`fixture/build/site.mjs`](fixture/build/site.mjs):
 
 ```shell
 node build/site.mjs dev
@@ -393,7 +404,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | --- | --- |
 | `.github/workflows/site.yml` | The reusable workflow |
 | `astro.config.mjs`, `ec.config.mjs` | The Starlight project, and its code blocks |
-| `scripts/site.mjs` | Builds, serves or previews one library's site |
+| `scripts/site.mjs` | Builds, serves, previews or checks one library's site, and writes a new site's starter |
 | `vendor/brand/vendoring/vendor-brand.mjs` | Brand's script that vendors a release of NCodeGroup/brand and checks the vendored files, vendored with them |
 | `scripts/brand-watch.mjs`, `.github/workflows/brand-watch.yml` | Checks NCodeGroup/brand every day and keeps one issue open while it has a release newer than the vendored one |
 | `src/snippets/` | Reads sample regions and fills `snippet=` blocks |
@@ -406,6 +417,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
 | `src/landing.mjs`, `src/badges.mjs` | The landing page's rules, the package's badges, and the check of the built landing page for a badge drawn by hand |
+| `src/starter.mjs` | Writes a new site's starter into a library, for `pnpm run site new` |
 | `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, and the site bar and navigation of a product |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
@@ -414,6 +426,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `fixture/` | A stand-in library: what `pnpm run build` builds and the tests check |
 | `fixture/build/site.mjs` | The launcher a library copies into its `build/` folder |
 | `fixture-product/` | A stand-in product site, which the tests build and check |
+| `starter/` | The pages and configuration `pnpm run site new` writes, shared and for each kind |
 | `test/` | The tests, for Node's own test runner |
 | `biome.json` | Biome's formatter and linter rules |
 | `CONTRACT.md` | What a library holds, and what the build does with it |

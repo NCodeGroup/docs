@@ -5,6 +5,8 @@
 // Builds, serves or previews one library's documentation site.
 //
 //   node scripts/site.mjs <build|dev|preview|check> <library folder> [options]
+//   node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>]
+//                         [--site-url <url>]
 //
 //   --content <path>    the content folder inside the library (default docs/site)
 //   --site-url <url>    the URL the site is served at, base path included; replaces site.url of the
@@ -21,8 +23,11 @@
 // What it does: checks the library's site.config.json, makes a folder of its own for the command under
 // .runs/ (src/runs.mjs; it is removed when the command ends), mounts the content folder into that
 // folder (a copy at src/content/docs/, see mount() below), and runs Astro there with the library named
-// in the environment. Nothing is written to the library, and nothing of the library stays in this
-// repository.
+// in the environment. build, dev, preview and check write nothing to the library, and nothing of the
+// library stays in this repository.
+//
+// new writes a new site's starter into the library (src/starter.mjs): docs/site/, build/site.mjs and
+// .github/workflows/docs.yml. It is the one command that writes to the library.
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync, watch } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -44,16 +49,53 @@ import { resolveHeadingRules } from '../src/headings/required-headings.mjs';
 import { checkLayout, findBrowser, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
 import { checkComponentNames } from '../src/shipped.mjs';
 import { readSnippets } from '../src/snippets/catalog.mjs';
+import { writeStarter } from '../src/starter.mjs';
 
-const COMMANDS = ['build', 'dev', 'preview', 'check'];
+const COMMANDS = ['build', 'dev', 'preview', 'check', 'new'];
 // The page mounted as 404.mdx when the library has none of its own.
 const DEFAULT_NOT_FOUND = join(toolchainRoot, 'src', 'defaults', '404.mdx');
 
 function usage(problem) {
   console.error(
-    `${problem}\n\nUsage: node scripts/site.mjs <${COMMANDS.join('|')}> <library folder> [--content <path>] [--site-url <url>] [--out <folder>] [--port <number>] [--browser <path>]`,
+    `${problem}\n\nUsage: node scripts/site.mjs <${COMMANDS.filter((name) => name !== 'new').join('|')}> <library folder> [--content <path>] [--site-url <url>] [--out <folder>] [--port <number>] [--browser <path>]\n       node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>] [--site-url <url>]`,
   );
   process.exit(2);
+}
+
+/**
+ * Writes a new site's starter into the library folder and says what it wrote.
+ * `SITE_URL` is not read here: it is the workflow's value for a build, not a new site's.
+ * @returns {number} The exit code.
+ */
+function newSite(values, folder) {
+  if (!folder) usage('No library folder given.');
+  for (const option of ['content', 'out', 'port', 'browser']) {
+    if (values[option] !== undefined) usage(`--${option} is not an option of new.`);
+  }
+  const library = resolve(process.env.INIT_CWD || process.cwd(), folder);
+  let written;
+  try {
+    written = writeStarter(library, {
+      kind: values.kind,
+      package: values.package,
+      repository: values.repository,
+      siteUrl: values['site-url'],
+    });
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
+  console.log(`Wrote the starter of a ${written.kind} site into ${library}:`);
+  for (const file of written.files) console.log(`  ${file}`);
+  console.log(
+    written.release
+      ? `.github/workflows/docs.yml calls the toolchain at ${written.release.version} (${written.release.commit}).`
+      : `Git names no version tag reachable from the toolchain checkout's HEAD, so .github/workflows/docs.yml keeps its placeholder pin: set it to a release's commit, as README.md's "The caller workflow" says.`,
+  );
+  console.log(
+    `Write the site's own words in place of each placeholder sentence, and build it from the library's folder with "node build/site.mjs build".`,
+  );
+  return 0;
 }
 
 /** Entries of a content folder that are never mounted. */
@@ -179,6 +221,9 @@ async function main() {
         out: { type: 'string' },
         port: { type: 'string' },
         browser: { type: 'string' },
+        kind: { type: 'string' },
+        package: { type: 'string' },
+        repository: { type: 'string' },
       },
     });
   } catch (error) {
@@ -187,6 +232,10 @@ async function main() {
   const [command, folder, ...extra] = parsed.positionals;
   if (!COMMANDS.includes(command)) usage(command ? `Unknown command "${command}".` : 'No command given.');
   if (extra.length > 0) usage(`Unexpected argument "${extra[0]}".`);
+  if (command === 'new') return newSite(parsed.values, folder);
+  for (const option of ['kind', 'package', 'repository']) {
+    if (parsed.values[option] !== undefined) usage(`--${option} is an option of new only.`);
+  }
 
   // The caller's own folder is where a relative path starts: pnpm sets INIT_CWD to it, because it
   // runs a script from the package's folder.

@@ -50,6 +50,14 @@ describe("a site's API map file", () => {
     assert.equal(readApiMap(resolved, listPages(resolved)).map, undefined);
   });
 
+  it('with no groups and no entries reads as an empty map', () => {
+    const read = withMap('api-map-empty', (map) => {
+      map.groups = [];
+      map.entries = [];
+    });
+    assert.deepEqual(read().map, { groups: [], entries: [], columns: [] });
+  });
+
   it('that is not JSON is refused', () => {
     const library = copyOfFixture('api-map-not-json');
     writeFileSync(join(library, MAP), 'not json');

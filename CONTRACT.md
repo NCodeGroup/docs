@@ -36,6 +36,7 @@ build/site.mjs                            optional: runs the toolchain from any 
   toolchain's page: "Page not found", the header's search box and a link to the site's start.
 - `site.config.json`, dotfiles and `node_modules` in the content folder are not part of the site.
 - The library holds no `package.json`, no lockfile and no Astro or Starlight configuration.
+- `pnpm run site new <library folder>`, run in this toolchain's folder, writes these files for a new site, filled with the library's names (section 9).
 - Avoid a folder name the repository's `.gitignore` ignores (`release/`, `debug/`, `packages/`, `publish/`, `log/` in
   the .NET template's): `git check-ignore -v <path>` says whether a new page will be committed.
 
@@ -546,6 +547,8 @@ Member (`Type.Member`, or `Type` for a `null` member), Signature, What it does a
 entries carry their keys, `T`, Throws and Source. Every entry carries the same optional keys, so each card has the same
 fields. Each row is anchored by its entry's `id`.
 
+A file whose `groups` and `entries` are both empty is a map with nothing in it yet, as `pnpm run site new` writes it: a page draws no `<ApiMap>` until the file has a group.
+
 Before Astro starts, `src/api-map.mjs` stops the build, naming each entry by its id and place, such as
 `entry "vault-rent" (entries[1])`, on a file that is not JSON or does not match the schema, a group id or entry id that
 comes twice, an entry whose `group` the file does not have, an entry whose `page` the site does not have (`/` is the
@@ -672,11 +675,29 @@ node scripts/site.mjs build <library folder> [--content docs/site] [--site-url <
 node scripts/site.mjs dev <library folder> [--content docs/site] [--port 4321]
 node scripts/site.mjs preview <library folder> [--content docs/site] [--port 4321]
 node scripts/site.mjs check <library folder> [--content docs/site] [--site-url <url>] [--out <folder>] [--browser <path>]
+node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>] [--site-url <url>]
 ```
 
 `check` loads the site `build` wrote and checks it as the workflow does: give it the same `--content`, `--site-url`
 and `--out`. Its browser is `--browser` or `DOCS_BROWSER`, else `CHROME_BIN`, else the Chromium `pnpm run browser`
 installs; a Chromium-based browser such as Google Chrome or Microsoft Edge.
+
+`new` writes a new site into a library's folder and asks nothing. It is the one command that writes to the library:
+`docs/site/` from `starter/shared/` and `starter/<kind>/` in this toolchain (`site.config.json`, the landing page, the
+quick start, the guide `guides/first-guide.mdx` with its `## Pitfalls`, the API map page and an empty
+`_components/data/api-map.json`), the launcher `build/site.mjs`, a copy of `fixture/build/site.mjs`, and the caller
+workflow `.github/workflows/docs.yml`, which is `fixture/.github/workflows/docs.yml` pinned to the commit of the nearest
+version tag reachable from the toolchain checkout's `HEAD`, which `git describe` finds, with the version in its
+comment. A checkout with no such tag keeps the fixture's placeholder pin, and the command says so. `--kind` picks the
+master page, `library` by default. The names
+come from the folder's name, such as `Buffers`: the product `Buffers`, the package `NCode.Buffers`, the repository
+`https://github.com/NCodeGroup/Buffers` and the site `https://buffers.ncode.io`; `--package`, `--repository` and
+`--site-url` give other values. A library's `site.config.json` names its package, and a product's names one only with
+`--package`. A folder name that does not start with a letter or digit, or that holds a character other than letters,
+digits, `.`, `_` and `-`, stops the command, naming the folder; a value `site.config.json` cannot hold stops it, naming
+the key. It writes nothing when the folder has `docs/site/`, `build/site.mjs` or
+`.github/workflows/docs.yml`, and names each one it found. The site it writes builds and passes `check` as written
+([ADR-1027](docs/decisions/1027-a-new-site-starts-from-the-starter-that-site-new-writes.md)).
 
 `node build/site.mjs <command> [options]` runs the same commands from a library's checkout, its main checkout or any
 worktree of it, with the launcher the library copies from `fixture/build/site.mjs`; the library is the checkout the

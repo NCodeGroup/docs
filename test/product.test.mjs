@@ -1,10 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The product master page: the rule that each section holds a page, the product fixture's built pages
-// (its sections in the site bar and the section being read in the navigation), the failing builds of a
-// product's sections, the product fixture in a browser (its layout at every width, its site bar and navigation at 1440,
-// 800 and 390 px), and a library built the same whether it says kind library or leaves kind out.
+// The product master page: the rule that each section holds a page, the product fixture's built pages (its sections in
+// the site bar and the section being read in the navigation, and its hero drawn from its title and description when it
+// has no package), the failing builds of a product's sections, the product fixture in a browser (its layout at every
+// width, its site bar and navigation at 1440, 800 and 390 px), and a library built the same whether it says kind
+// library or leaves kind out.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser" downloads it.
 // Where it is not installed the browser checks are skipped and say so; DOCS_REQUIRE_BROWSER=1 makes that a failure,
@@ -121,6 +122,16 @@ describe('the product fixture', () => {
       'server/configure/index.html',
       'server/upgrade/index.html',
     ]);
+  });
+
+  it('draws the hero of a site without a package from its title and description, with no install command', () => {
+    const html = built.find(({ file }) => file === 'index.html')?.html ?? '';
+    assert.match(html, /class="ncode-hero__package"[^>]*>NCode\.FixtureProduct</);
+    assert.match(
+      html,
+      /class="ncode-hero__tagline"[^>]*>A stand-in product with a server and two clients, laid out on the product master page\.</,
+    );
+    assert.doesNotMatch(html, /ncode-hero__install/);
   });
 
   it('names its sections in the site bar, each linking its first page, and marks the one each page is in', () => {

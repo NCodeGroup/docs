@@ -185,6 +185,13 @@ export function resolveLibrary(environment = process.env) {
       product: config.product ?? config.title,
       mark: config.mark ?? 'ncode',
       kind: config.kind ?? 'library',
+      package: config.package && {
+        id: config.package.id,
+        project: config.package.project ?? `src/${config.package.id}/${config.package.id}.csproj`,
+        workflow: config.package.workflow ?? 'ci.yml',
+        coverage: config.package.coverage ?? false,
+        bestPractices: config.package.bestPractices,
+      },
       version: config.version,
       repository,
       siteUrl: config.site.url,

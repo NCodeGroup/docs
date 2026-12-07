@@ -202,7 +202,7 @@ describe('the fixture under the base path /Fixture/', () => {
     }
   });
 
-  it('loads fonts and scripts from the site itself', () => {
+  it('loads fonts and scripts from the site itself, and only the badges from elsewhere', () => {
     for (const { file, html } of pages(result.out)) {
       const external = [
         ...html.matchAll(
@@ -211,7 +211,21 @@ describe('the fixture under the base path /Fixture/', () => {
       ]
         .filter(([tag]) => !/rel="(canonical|me|sitemap|alternate)"/.test(tag))
         .map(([, , host]) => host);
-      assert.deepEqual(external, [], `${file} loads from another origin`);
+      // The landing page's badges are the one thing a page loads from another origin.
+      const badges =
+        file === 'index.html'
+          ? [
+              'img.shields.io',
+              'img.shields.io',
+              'github.com',
+              'codecov.io',
+              'img.shields.io',
+              'api.scorecard.dev',
+              'www.bestpractices.dev',
+              'img.shields.io',
+            ]
+          : [];
+      assert.deepEqual(external, badges, `${file} loads from another origin`);
     }
   });
 });

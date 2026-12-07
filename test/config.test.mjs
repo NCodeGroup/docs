@@ -93,6 +93,47 @@ describe('the site configuration', () => {
     });
   });
 
+  it('fills in the defaults of package, and keeps what it states', () => {
+    const minimal = resolveChanged('config-package-minimal', (config) => {
+      config.package = { id: 'NCode.Fixture' };
+    });
+    assert.deepEqual(minimal().config.package, {
+      id: 'NCode.Fixture',
+      project: 'src/NCode.Fixture/NCode.Fixture.csproj',
+      workflow: 'ci.yml',
+      coverage: false,
+      bestPractices: undefined,
+    });
+    const stated = {
+      id: 'NCode.Fixture',
+      project: 'Directory.Build.props',
+      workflow: 'build.yaml',
+      coverage: true,
+      bestPractices: '16727',
+    };
+    const full = resolveChanged('config-package-full', (config) => {
+      config.package = { ...stated };
+    });
+    assert.deepEqual(full().config.package, stated);
+    const none = resolveChanged('config-package-none', (config) => {
+      delete config.package;
+    });
+    assert.equal(none().config.package, undefined);
+  });
+
+  it('rejects a package without an id, or with a best practices number that is not digits, by name', () => {
+    const resolve = resolveChanged('config-package-wrong', (config) => {
+      config.package = { coverage: true, bestPractices: '16a', badge: 'x' };
+    });
+    assert.throws(resolve, (error) => {
+      assert.match(error.message, /site\.config\.json is not a valid site configuration/);
+      assert.match(error.message, /package needs "id"/);
+      assert.match(error.message, /package\.bestPractices \("16a"\) does not have the form its description gives/);
+      assert.match(error.message, /package has an unknown key "badge"/);
+      return true;
+    });
+  });
+
   it('rejects an unknown key by name', () => {
     const resolve = resolveChanged('config-unknown', (config) => {
       config.tittle = 'x';

@@ -6,8 +6,9 @@
 // phone's window no page scrolls sideways and a Markdown table is a stack of labelled rows, from 40rem up a wide one
 // fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
 // code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
-// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, a hero with
-// no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
+// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, the 404
+// page's hero with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the
+// layout check loads.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
@@ -214,21 +215,6 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     }
   });
 
-  it('keeps the navigation on the landing page, and its hero one column until the column is 50rem wide', async () => {
-    const landing = async (width) => {
-      const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      await tab.goto(`${site.origin}${BASE}`, { waitUntil: 'networkidle' });
-      const found = await tab.evaluate(() => ({
-        sidebar: document.documentElement.hasAttribute('data-has-sidebar'),
-        columns: getComputedStyle(document.querySelector('.hero')).gridTemplateColumns.split(' ').length,
-      }));
-      await tab.close();
-      return found;
-    };
-    assert.deepEqual(await landing(1024), { sidebar: true, columns: 1 });
-    assert.deepEqual(await landing(1440), { sidebar: true, columns: 2 });
-  });
-
   it('keeps a hero with no picture one column, so its headline has the width of the page', async () => {
     // The toolchain's own 404 page: a hero of a tagline and a key, in the wide layout.
     const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -243,33 +229,6 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     });
     await tab.close();
     assert.deepEqual(found, { picture: false, columns: 1, container: true });
-  });
-
-  it('gives the hero and a card grid the width of a landing page, and everything else the content column', async () => {
-    const tab = await browser.newPage({ viewport: { width: 1920, height: 900 } });
-    await tab.goto(`${site.origin}${BASE}`, { waitUntil: 'networkidle' });
-    await tab.evaluate(() => document.fonts.ready);
-    const found = await tab.evaluate(() => {
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const column =
-        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sl-content-width')) * rem;
-      const width = (selector) => Math.round(document.querySelector(selector).getBoundingClientRect().width);
-      const widest = Math.max(
-        ...[...document.querySelectorAll('.sl-markdown-content > :not(.card-grid)')].map(
-          (part) => part.getBoundingClientRect().width,
-        ),
-      );
-      return { column, hero: width('.hero'), grid: width('.card-grid'), widest: Math.round(widest) };
-    });
-    await tab.close();
-    assert.ok(found.column > 0, 'the brand sets the content column');
-    assert.ok(found.hero > found.column, `the hero is ${found.hero} px wide in a column of ${found.column}`);
-    assert.ok(found.grid > found.column, `the card grid is ${found.grid} px wide in a column of ${found.column}`);
-    assert.ok(found.widest <= found.column, `a part of the page is ${found.widest} px wide, past ${found.column}`);
-    const stated = /take the width of the page, up to about (\d+)rem/.exec(
-      readFileSync(join(root, 'CONTRACT.md'), 'utf8'),
-    );
-    assert.equal(Number(stated?.[1]), Math.round(found.hero / 16), 'the width CONTRACT.md gives a landing page');
   });
 
   it('draws a documentation page at 1440 px as the design measures it, in the light and the dark scheme', async () => {

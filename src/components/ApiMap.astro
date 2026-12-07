@@ -63,7 +63,7 @@ const headings = [
           {has('constraint') && (
             <td data-label="T">{entry.constraint === null ? 'Any' : <code>{entry.constraint}</code>}</td>
           )}
-          {has('throws') && <td data-label="Throws" set:html={inline(entry.throws ?? 'Nothing')} />}
+          {has('throws') && <td data-label="Throws" set:html={inline(entry.throws === null ? 'Nothing' : entry.throws)} />}
           <td data-label="Explained on">
             <a href={sitePath(entry.page)}>{entry.page}</a>
           </td>

@@ -6,12 +6,27 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
 import { badges, checkBadgeImages } from '../src/badges.mjs';
 import { checkLanding } from '../src/landing.mjs';
 import { resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, failingBuild, fixture, productFixture, work } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, fixture, productFixture, serve, work } from './helpers.mjs';
+
+let executable;
+let missing;
+try {
+  const server = await chromium.launchServer();
+  executable = server.process().spawnfile;
+  await server.close();
+} catch (error) {
+  if (process.env.DOCS_REQUIRE_BROWSER)
+    throw new Error(
+      `DOCS_REQUIRE_BROWSER is set, but the browser did not start. Run "pnpm run browser" first.\n${error.message}`,
+    );
+  missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
+}
 
 describe('the package badges', () => {
   const repository = { url: 'https://github.com/NCodeGroup/Buffers', branch: 'main' };
@@ -394,5 +409,180 @@ describe('a landing page that breaks a rule', () => {
     const output = broken('landing-badge', '<Badges />\n', `<Badges />\n\n![Build](${src})\n`);
     assert.match(output, /docs\/site\/index\.mdx shows a badge image outside <Badges \/>/);
     assert.ok(output.includes(src), output);
+  });
+});
+
+describe('the fixture landing page in a browser', { skip: executable ? false : missing }, () => {
+  const base = '/Fixture/';
+  const heroParts = ['ncode-hero__package', 'h1', 'ncode-hero__tagline', 'ncode-hero__actions', 'ncode-hero__install'];
+  let site;
+  let browser;
+
+  before(async () => {
+    const result = build('landing-browser');
+    assert.equal(result.code, 0, result.output);
+    site = await serve(result.out, base);
+    browser = await chromium.launch();
+  });
+
+  after(async () => {
+    await browser?.close();
+    await site?.close();
+  });
+
+  /** The landing page at a window size and colour scheme, with its page errors collected in `errors`. */
+  async function open(width, colorScheme) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
+    // The badges load from other origins: answering them here keeps the test off the network and every badge one width.
+    await context.route('**/*', (route) =>
+      new URL(route.request().url()).origin === site.origin
+        ? route.continue()
+        : route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"></svg>',
+          }),
+    );
+    const page = await context.newPage();
+    page.errors = [];
+    page.on('pageerror', (error) => page.errors.push(error.message));
+    await page.goto(`${site.origin}${base}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    return page;
+  }
+
+  /** What the page measures, in the page: the hero's parts, the badges' flow and the column they stay in. */
+  function measure(parts) {
+    const hero = document.querySelector('.ncode-hero');
+    const part = (name) => hero.querySelector(name.includes('__') ? `.${name}` : name);
+    const boxes = parts.map((name) => ({ name, box: part(name).getBoundingClientRect() }));
+    const list = document.querySelector('.ncode-badges');
+    const items = [...list.querySelectorAll(':scope > li')].map((item) => item.getBoundingClientRect());
+    const listBox = list.getBoundingClientRect();
+    const column = document.querySelector('.sl-markdown-content').getBoundingClientRect();
+    const tolerance = 0.5;
+    const flow = items.every((box, index) => {
+      if (index === 0) return true;
+      const before = items[index - 1];
+      if (box.top < before.top - tolerance) return false;
+      return Math.abs(box.top - before.top) > tolerance || box.left >= before.right - tolerance;
+    });
+    const contained = items.every(
+      (box) =>
+        box.left >= listBox.left - tolerance &&
+        box.right <= listBox.right + tolerance &&
+        box.top >= listBox.top - tolerance &&
+        box.bottom <= listBox.bottom + tolerance,
+    );
+    const probe = document.body.appendChild(document.createElement('span'));
+    const read = (property, value) => {
+      probe.style.cssText = `${property}: ${value}`;
+      return getComputedStyle(probe)[property === 'font' ? 'fontSize' : property];
+    };
+    const style = (element) => getComputedStyle(element);
+    const heading = [...document.querySelectorAll('.sl-heading-wrapper.level-h2')].filter(
+      (wrapper) => wrapper.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const result = {
+      boxes,
+      badgeCount: items.length,
+      flow,
+      contained,
+      listRight: listBox.right,
+      columnRight: column.right,
+      imageHeights: [...list.querySelectorAll('img')].map((image) => image.getBoundingClientRect().height),
+      // The wrapper also holds the anchor link's hidden label.
+      headingBefore: heading.at(-1)?.querySelector('h2')?.textContent.trim(),
+      packageColour: style(part('ncode-hero__package')).color,
+      primaryText: read('color', 'var(--nc-color-primary-text)'),
+      taglineColour: style(part('ncode-hero__tagline')).color,
+      secondaryText: read('color', 'var(--nc-color-text-secondary)'),
+      h1Size: style(part('h1')).fontSize,
+      headlineSize: read('font', 'var(--nc-type-headline)'),
+      pageTitleSize: read('font-size', 'var(--sl-text-h1)'),
+      buttons: hero.querySelectorAll('.ncode-hero__actions a.sl-link-button').length,
+      installText: part('ncode-hero__install').textContent,
+      installWidth: part('ncode-hero__install').getBoundingClientRect().width,
+      installRight: part('ncode-hero__install').getBoundingClientRect().right,
+      heroBorder: style(hero).borderBottomStyle,
+      tocWidth: document.querySelector('.ncode-sheet starlight-toc')?.getBoundingClientRect().width ?? 0,
+      hasToc: document.documentElement.hasAttribute('data-has-toc'),
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    };
+    probe.remove();
+    return result;
+  }
+
+  /** The hero's parts have height and sit one under the other. */
+  function assertHeroParts(found) {
+    assert.deepEqual(
+      found.boxes.map((part) => part.name),
+      heroParts,
+    );
+    let top = Number.NEGATIVE_INFINITY;
+    for (const { name, box } of found.boxes) {
+      assert.ok(box.height > 0, `${name} has no height`);
+      assert.ok(box.top > top, `${name} is not under the part before it`);
+      top = box.top;
+    }
+  }
+
+  /** The badges: eight, in one wrapping block that stays in the column, each image 20 px high, under its heading. */
+  function assertBadges(found) {
+    assert.equal(found.badgeCount, 8);
+    assert.ok(found.flow, 'the badges are not in their order, one after the other');
+    assert.ok(found.contained, 'a badge lies outside the list');
+    assert.ok(found.listRight <= found.columnRight + 0.5, 'the badges reach past the column');
+    assert.deepEqual(found.imageHeights, Array(8).fill(20));
+    assert.equal(found.headingBefore, 'In the package');
+  }
+
+  it('draws the hero parts in order, keeps the index, and shows one row of badges under In the package, in both themes at 1440 px', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await open(1440, scheme);
+      try {
+        const found = await page.evaluate(measure, heroParts);
+        assertHeroParts(found);
+        assert.notEqual(found.primaryText, 'rgba(0, 0, 0, 0)', 'the brand defines no primary text colour');
+        assert.equal(found.packageColour, found.primaryText, `${scheme}: the package line's colour`);
+        assert.equal(found.taglineColour, found.secondaryText, `${scheme}: the tagline's colour`);
+        assert.equal(found.h1Size, found.headlineSize, `${scheme}: the headline's size`);
+        assert.equal(found.buttons, 2);
+        assert.ok(found.installText.includes('dotnet add package NCode.Fixture'));
+        assert.ok(found.installWidth <= 512, `the install command is ${found.installWidth} px wide`);
+        assert.equal(found.heroBorder, 'solid');
+        assert.ok(found.tocWidth > 0, 'the page lost its index');
+        assertBadges(found);
+        const situations = await page.evaluate(() => {
+          const list = document.querySelector('.ncode-situations > ul');
+          const items = [...list.children].map((item) => item.getBoundingClientRect().top);
+          return { display: getComputedStyle(list).display, tops: items };
+        });
+        assert.equal(situations.display, 'grid');
+        assert.equal(situations.tops.length, 2);
+        assert.equal(situations.tops[0], situations.tops[1]);
+        assert.deepEqual(page.errors, []);
+      } finally {
+        await page.context().close();
+      }
+    }
+  });
+
+  it('fits a phone window in both themes, with the headline at a page title size', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await open(390, scheme);
+      try {
+        const found = await page.evaluate(measure, heroParts);
+        assert.ok(found.scrollWidth <= found.clientWidth, `${scheme}: the page scrolls sideways`);
+        assert.ok(found.hasToc, 'the page lost its index');
+        assertHeroParts(found);
+        assert.equal(found.h1Size, found.pageTitleSize, `${scheme}: the headline's size`);
+        assert.ok(found.installRight <= found.columnRight + 0.5, 'the install command reaches past the column');
+        assertBadges(found);
+        assert.deepEqual(page.errors, []);
+      } finally {
+        await page.context().close();
+      }
+    }
   });
 });

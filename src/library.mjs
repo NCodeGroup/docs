@@ -335,6 +335,27 @@ export function listPages(library) {
 }
 
 /**
+ * Every file under a folder, at any depth. A link is not followed, and names that start with `.` and node_modules are
+ * skipped, as `listPages` does.
+ * @param {string} directory
+ * @returns {{ file: string, path: string }[]} Sorted by `path`; `file` is absolute, `path` is relative to the folder
+ *   with forward slashes.
+ */
+export function listFiles(directory) {
+  const found = [];
+  const walk = (current, prefix) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      const path = `${prefix}${entry.name}`;
+      if (entry.isDirectory()) walk(join(current, entry.name), `${path}/`);
+      else if (entry.isFile()) found.push({ file: join(current, entry.name), path });
+    }
+  };
+  walk(directory, '');
+  return found.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+/**
  * The commit the library's checkout is at, which a page's source links name. Prints nothing.
  * @param {{ root: string }} library
  * @param {Record<string, string | undefined>} [environment]

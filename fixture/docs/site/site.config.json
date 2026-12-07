@@ -5,6 +5,7 @@
   "product": "Fixture",
   "mark": "ncode",
   "version": "v1",
+  "package": { "id": "NCode.Fixture", "coverage": true, "bestPractices": "1" },
   "repository": {
     "url": "https://github.com/NCodeGroup/Fixture",
     "branch": "main"

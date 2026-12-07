@@ -109,9 +109,11 @@ export default defineConfig({
     ncodeSite(
       {
         title: config.title,
+        description: config.description,
         product: config.product,
         mark: config.mark,
         kind: config.kind,
+        package: config.package,
         version: config.version,
         repository: config.repository,
         social: config.social,

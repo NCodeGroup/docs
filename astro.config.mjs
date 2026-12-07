@@ -12,6 +12,7 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import { badges, checkBadgeImages } from './src/badges.mjs';
 import { ncodeSite } from './src/integration.mjs';
 import { checkComponentTokens } from './src/brand/tokens.mjs';
 import { headingsPlugin, resolveHeadingRules } from './src/headings/required-headings.mjs';
@@ -62,6 +63,8 @@ const snippets = readSnippets({ files: library.sampleFiles, relativeTo: library.
 
 // The library's pages, which the heading rules and the includes are checked against.
 const pages = listPages(library);
+// The landing page, which the badge check names as its author knows it.
+const landing = pages.find((page) => page.slug === 'index');
 // A product's sections each need a page, which the site bar links; checked before Astro starts.
 if (product) checkSections(library, pages);
 // The headings the pages a rule names must have. A rule that matches no page stops the build here;
@@ -148,6 +151,7 @@ export default defineConfig({
         SiteTitle: fromToolchain('src/components/overrides/SiteTitle.astro'),
         SocialIcons: fromToolchain('src/components/overrides/SocialIcons.astro'),
         PageTitle: fromToolchain('src/components/overrides/PageTitle.astro'),
+        Hero: fromToolchain('src/components/overrides/Hero.astro'),
         TwoColumnContent: fromToolchain('src/components/overrides/TwoColumnContent.astro'),
         ...(product
           ? {
@@ -169,5 +173,10 @@ export default defineConfig({
     }),
     // After Starlight, so it reads the finished pages: nothing may link outside the base path.
     checkBuiltLinks(base),
+    // After Starlight too: an image the site's own component draws is in the built page only.
+    checkBadgeImages({
+      page: `${library.contentPath}/${landing?.path ?? 'index.mdx'}`,
+      allowed: badges(config.package, config.repository).map((badge) => badge.src),
+    }),
   ],
 });

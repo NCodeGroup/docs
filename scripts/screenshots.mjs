@@ -8,11 +8,12 @@
 //   pnpm run build && node scripts/screenshots.mjs [output folder]     (default .shots/)
 //
 // It serves dist/ under the fixture's base path on a free port and uses the browser the browser test
-// uses: "pnpm run browser" installs it.
+// uses: "pnpm run browser" installs it. Like the tests, it draws an image from another origin, such as a badge, as a
+// blank 80 by 20 px image.
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { root, serve } from '../test/helpers.mjs';
+import { root, serve, visit } from '../test/helpers.mjs';
 
 const BASE = '/Fixture/';
 const PAGES = [
@@ -38,7 +39,7 @@ try {
       });
       const page = await context.newPage();
       for (const { name, path } of PAGES) {
-        await page.goto(`${site.origin}${BASE}${path}`, { waitUntil: 'networkidle' });
+        await visit(page, `${site.origin}${BASE}${path}`);
         await page.evaluate(() => document.fonts.ready);
         const file = join(output, `${name}-${theme}-${size.name}`);
         await page.screenshot({ path: `${file}.png` });

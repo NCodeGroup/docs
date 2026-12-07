@@ -693,8 +693,9 @@ master page, `library` by default. The names
 come from the folder's name, such as `Buffers`: the product `Buffers`, the package `NCode.Buffers`, the repository
 `https://github.com/NCodeGroup/Buffers` and the site `https://buffers.ncode.io`; `--package`, `--repository` and
 `--site-url` give other values. A library's `site.config.json` names its package, and a product's names one only with
-`--package`. A folder name other than letters, digits, `.`, `_` and `-`, or a value `site.config.json` cannot hold,
-stops the command, naming the key. It writes nothing when the folder has `docs/site/`, `build/site.mjs` or
+`--package`. A folder name that does not start with a letter or digit, or that holds a character other than letters,
+digits, `.`, `_` and `-`, stops the command, naming the folder; a value `site.config.json` cannot hold stops it, naming
+the key. It writes nothing when the folder has `docs/site/`, `build/site.mjs` or
 `.github/workflows/docs.yml`, and names each one it found. The site it writes builds and passes `check` as written
 ([ADR-1027](docs/decisions/1027-a-new-site-starts-from-the-starter-that-site-new-writes.md)).
 

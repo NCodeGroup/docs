@@ -127,7 +127,7 @@ describe('a badge image on the landing page', () => {
         '<img src="https://example.test/photo.png">',
         '<img src="/Fixture/_astro/a.svg">',
         '<img alt="none">',
-        '<img src="https://">',
+        '<img src="data:image/svg+xml,%3Csvg%3E">',
       ].join('\n'),
     );
     check('not-built', undefined);
@@ -141,20 +141,49 @@ describe('a badge image on the landing page', () => {
       'https://www.bestpractices.dev/projects/9/badge',
       'https://github.com/a/b/actions/workflows/build.yml/badge.svg?branch=main',
     ];
-    const html = strays
-      .map((src) => (src.includes('codecov') ? `<img src='${src}'>` : `<img src="${src}">`))
-      .join('\n');
+    // The Codecov one (index 1) is in single quotes, so both attribute quotings are read.
+    const html = strays.map((src, index) => (index === 1 ? `<img src='${src}'>` : `<img src="${src}">`)).join('\n');
     // One stray from each badge service: the first four are the four hosts the build knows.
     assert.deepEqual(new Set(strays.slice(0, 4).map((src) => new URL(src).host)), BADGE_HOSTS);
     assert.throws(
       () => check('five', html),
       (error) => {
         assert.ok(error.message.startsWith(`${page} shows 5 badge images outside <Badges />:`), error.message);
-        for (const src of strays) assert.ok(error.message.includes(`  ${src}`), src);
+        assert.deepEqual(
+          error.message.split('\n').slice(1, 6),
+          strays.map((src) => `  ${src}`),
+        );
         return true;
       },
     );
     assert.throws(() => check('one', `<img src="${strays[0]}">`), /docs\/site\/index\.mdx shows a badge image outside/);
+  });
+
+  it('stops on an image address with a host that cannot be read, and checks a protocol-relative badge', () => {
+    assert.throws(
+      () => check('unreadable', '<img src="https://">\n<img src="//">'),
+      (error) => {
+        assert.ok(error.message.startsWith(`${page} shows 2 images whose addresses cannot be read`), error.message);
+        assert.deepEqual(error.message.split('\n').slice(1, 3), ['  https://', '  //']);
+        return true;
+      },
+    );
+    assert.throws(
+      () => check('unreadable-one', '<img src="http://[">'),
+      /docs\/site\/index\.mdx shows an image whose address cannot be read/,
+    );
+    assert.throws(
+      () => check('protocol-relative', '<img src="//img.shields.io/badge/x-y-green">'),
+      /docs\/site\/index\.mdx shows a badge image outside <Badges \/>/,
+    );
+    assert.throws(
+      () => check('both', '<img src="https://img.shields.io/badge/x-y-green">\n<img src="https://">'),
+      (error) => {
+        assert.match(error.message, /shows a badge image outside/);
+        assert.match(error.message, /shows an image whose address cannot be read/);
+        return true;
+      },
+    );
   });
 });
 
@@ -463,7 +492,7 @@ describe('a landing page that breaks a rule', () => {
     const src = 'https://img.shields.io/badge/build-passing-green';
     const output = broken('landing-badge', '<Badges />\n', `<Badges />\n\n![Build](${src})\n`);
     assert.match(output, /docs\/site\/index\.mdx shows a badge image outside <Badges \/>/);
-    assert.ok(output.includes(src), output);
+    assert.match(output, /img\.shields\.io\/badge\/build-passing-green/);
   });
 });
 

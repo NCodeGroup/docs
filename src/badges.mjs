@@ -12,6 +12,13 @@ import { openingTags } from './links/built-links.mjs';
 export const BADGE_HOSTS = new Set(['img.shields.io', 'api.scorecard.dev', 'codecov.io', 'www.bestpractices.dev']);
 /** A GitHub Actions workflow's status badge, which lives on the repository's own host. */
 const WORKFLOW_BADGE = /\/actions\/workflows\/[^/]+\/badge\.svg$/;
+/**
+ * An address with a host, written with http:, https: or protocol-relative; any other address is the site's own, or a
+ * data: image, and no badge.
+ */
+const ABSOLUTE = /^(?:https?:)?\/\//i;
+/** Resolves a protocol-relative address to its host; an address with a scheme ignores it. */
+const RESOLVE_BASE = 'https://localhost/';
 /** What an attribute value written by Astro escapes. */
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
 
@@ -74,7 +81,8 @@ export function badges(pkg, repository) {
 
 /**
  * An Astro integration: fails the build when the built landing page shows a badge image that <Badges /> does not
- * draw. It reads the built HTML, since a site's own component can draw an image too.
+ * draw, or an image whose address has a host that cannot be read. It reads the built HTML, since a site's own
+ * component can draw an image too.
  * @param {{ page: string, allowed: string[] }} options The landing page as its author knows it, and the image
  *   sources <Badges /> draws.
  */
@@ -88,23 +96,36 @@ export function checkBadgeImages({ page, allowed }) {
         if (!existsSync(file)) return;
         const drawn = new Set(allowed);
         const stray = [];
+        const unreadable = [];
         for (const { name, attributes } of openingTags(readFileSync(file, 'utf8'))) {
           if (name !== 'img') continue;
           const raw = attributes.find(([attribute]) => attribute.toLowerCase() === 'src')?.[1];
           if (raw === undefined) continue;
           // One pass: a chain of replaces would decode "&amp;lt;" twice.
           const src = raw.replace(/&(?:amp|quot|#39|lt|gt);/g, (entity) => ENTITIES[entity]);
-          if (!URL.canParse(src)) continue;
-          const url = new URL(src);
+          if (!ABSOLUTE.test(src)) continue;
+          if (!URL.canParse(src, RESOLVE_BASE)) {
+            unreadable.push(src);
+            continue;
+          }
+          const url = new URL(src, RESOLVE_BASE);
           if (!BADGE_HOSTS.has(url.host) && !WORKFLOW_BADGE.test(url.pathname)) continue;
           if (!drawn.has(src)) stray.push(src);
         }
+        const problems = [];
         if (stray.length > 0) {
-          throw new Error(
+          problems.push(
             `${page} shows ${stray.length === 1 ? 'a badge image' : `${stray.length} badge images`} outside <Badges />:\n  ${stray.join('\n  ')}\n` +
               'The landing page shows the package\'s badges once, in one row: <Badges /> under "## In the package" draws them from package and repository in site.config.json.',
           );
         }
+        if (unreadable.length > 0) {
+          problems.push(
+            `${page} shows ${unreadable.length === 1 ? 'an image whose address' : `${unreadable.length} images whose addresses`} cannot be read, so the build cannot tell whether it is a badge:\n  ${unreadable.join('\n  ')}\n` +
+              "Write each image's address whole, with its scheme and host.",
+          );
+        }
+        if (problems.length > 0) throw new Error(problems.join('\n'));
       },
     },
   };

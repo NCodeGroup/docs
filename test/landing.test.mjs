@@ -543,6 +543,7 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
     const items = [...list.querySelectorAll(':scope > li')].map((item) => item.getBoundingClientRect());
     const listBox = list.getBoundingClientRect();
     const column = document.querySelector('.sl-markdown-content').getBoundingClientRect();
+    const heroBox = hero.getBoundingClientRect();
     const tolerance = 0.5;
     const flow = items.every((box, index) => {
       if (index === 0) return true;
@@ -572,7 +573,12 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
       flow,
       contained,
       listRight: listBox.right,
+      columnLeft: column.left,
       columnRight: column.right,
+      columnWidth: column.width,
+      heroLeft: heroBox.left,
+      heroRight: heroBox.right,
+      heroWidth: heroBox.width,
       imageHeights: [...list.querySelectorAll('img')].map((image) => image.getBoundingClientRect().height),
       // The wrapper also holds the anchor link's hidden label.
       headingBefore: heading.at(-1)?.querySelector('h2')?.textContent.trim(),
@@ -662,6 +668,28 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
         assertHeroParts(found);
         assert.equal(found.h1Size, found.pageTitleSize, `${scheme}: the headline's size`);
         assert.ok(found.installRight <= found.columnRight + 0.5, 'the install command reaches past the column');
+        assertBadges(found);
+        assert.deepEqual(page.errors, []);
+      } finally {
+        await page.context().close();
+      }
+    }
+  });
+
+  it('keeps the hero no wider than the content column at 1024 px, in both themes', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await open(1024, scheme);
+      try {
+        const found = await page.evaluate(measure, heroParts);
+        assert.ok(found.scrollWidth <= found.clientWidth, `${scheme}: the page scrolls sideways`);
+        assertHeroParts(found);
+        assert.ok(found.heroWidth <= found.columnWidth + 0.5, `${scheme}: the hero is wider than the column`);
+        assert.ok(found.heroLeft >= found.columnLeft - 0.5, `${scheme}: the hero starts left of the column`);
+        assert.ok(found.heroRight <= found.columnRight + 0.5, `${scheme}: the hero reaches past the column`);
+        assert.ok(
+          found.installRight <= found.columnRight + 0.5,
+          `${scheme}: the install command reaches past the column`,
+        );
         assertBadges(found);
         assert.deepEqual(page.errors, []);
       } finally {

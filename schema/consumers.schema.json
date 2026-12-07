@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/NCodeGroup/docs/main/schema/consumers.schema.json",
+  "title": "NCode sites that CI builds",
+  "description": "The NCode sites that CI in NCodeGroup/docs builds at their default branch with each pull request's toolchain, and checks in a browser. The file is consumers.json at the repository's root; docs/decisions/1028 records why.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sites"],
+  "properties": {
+    "$schema": {
+      "description": "The path of this schema, for editors.",
+      "type": "string"
+    },
+    "sites": {
+      "description": "The sites, each repository once.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/site" }
+    }
+  },
+  "$defs": {
+    "site": {
+      "description": "One site: the public repository that holds it, and its content folder there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository"],
+      "properties": {
+        "repository": {
+          "description": "The site's public GitHub repository as owner/name, such as NCodeGroup/Buffers. CI checks out its default branch.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*/(?!\\.\\.?$)[A-Za-z0-9._][A-Za-z0-9._-]*$"
+        },
+        "content": {
+          "description": "The site's content folder, relative to its repository's root, as the content-path input of its caller workflow names it, such as docs/site.",
+          "type": "string",
+          "default": "docs/site",
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+        }
+      }
+    }
+  }
+}

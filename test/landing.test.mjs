@@ -492,7 +492,7 @@ describe('a landing page that breaks a rule', () => {
     const src = 'https://img.shields.io/badge/build-passing-green';
     const output = broken('landing-badge', '<Badges />\n', `<Badges />\n\n![Build](${src})\n`);
     assert.match(output, /docs\/site\/index\.mdx shows a badge image outside <Badges \/>/);
-    assert.match(output, /img\.shields\.io\/badge\/build-passing-green/);
+    assert.match(output, /^\s+https:\/\/img\.shields\.io\/badge\/build-passing-green$/m);
   });
 });
 

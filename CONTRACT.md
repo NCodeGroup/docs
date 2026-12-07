@@ -54,6 +54,7 @@ wrong value stops the build with a message that names the key. For editor suppor
 | `sidebar` | Yes | The navigation: groups, in the order shown (below) |
 | `product` | No | The name beside the mark in the header, such as `Buffers`. Default: `title` |
 | `mark` | No | `ncode` (default) or `ncode-identity`: which lockup the header shows |
+| `kind` | No | `library` (default) or `product`: the master page the site is laid out on (below) |
 | `version` | No | The label on the header's readout, such as `v5`; at most 16 characters |
 | `social` | No | The header's links, each `{ "label", "href" }`. Default: one, `GitHub`, to the repository |
 | `samples` | No | Globs of the files that hold sample regions, under the repository root. Default `["tests/**/*.cs"]` |
@@ -91,6 +92,18 @@ A slug is a page's path under the content folder without the extension. The land
 `{ "slug": "index", "label": "Overview" }` lists it. A folder's pages are ordered by each page's
 `sidebar.order` frontmatter, then by file name. A `badge` is a string, or `{ "text", "variant" }` with variant `note`,
 `tip`, `caution`, `danger`, `success` or `default`. A slug that names no page stops the build.
+
+### `kind`
+
+A library's site, `"kind": "library"` or no `kind`, is laid out by Starlight's own site bar (brand, search, links,
+theme switch) and navigation, which shows every group.
+
+On `"kind": "product"`, each top-level group of `sidebar` is a section. The site bar names the sections after the
+brand, each linking its first page (the first slug, folder page or site-absolute `link` in it, never an external URL),
+and marks the section being read. The navigation shows that section's name and its entries. Below 50rem, where the site
+bar has no room, the menu lists the sections above the entries. A page no section holds shows the whole navigation, and
+the 404 page marks no section. Each section needs a page, by its slug, a site-absolute `link` or a folder of pages with
+`autogenerate`.
 
 ### requiredHeadings
 
@@ -490,6 +503,9 @@ the key or the link:
    no page, whose exception is not a page it covers, or that lists a heading twice (section 2).
 8. A library's component (an `.astro` or `.css` file under `_components/`) that reads a `--nc-` token the brand does
    not define, or a step of a colour ramp or of the type scale (section 7).
+9. On a product site, a section with no page: a group whose items, at any depth, name no page by its slug, no
+   site-absolute `link` and no folder that holds a page (section 2). A top-level sidebar entry that is not a group
+   fails item 1 on every site.
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element
 of a page's content that extends past its content column, and on a scroll container in it that hides part of its

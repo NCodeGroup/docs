@@ -22,7 +22,8 @@
 import { fileURLToPath } from 'node:url';
 
 const prefixOf = (base) => `/${base.replace(/^\/|\/$/g, '')}`;
-const siteAbsolute = (link) => typeof link === 'string' && link.startsWith('/') && !link.startsWith('//');
+/** Whether a link is a path from the site's root, `/x`, and not an external URL or a protocol-relative `//host`. */
+export const siteAbsolute = (link) => typeof link === 'string' && link.startsWith('/') && !link.startsWith('//');
 
 /**
  * `/x/` with the base in front; anything that is not site-absolute, or already has it, unchanged.

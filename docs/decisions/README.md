@@ -89,3 +89,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1021](1021-code-in-a-markdown-table-cell-breaks-only-between-its-words.md) | Code in a Markdown table cell breaks only between its words (amends 1014) | Accepted |
 | [ADR-1022](1022-the-toolchain-installs-with-pnpm-and-the-site-workflow-installs-its-production-packages-without-scripts.md) | The toolchain installs with pnpm, and the site workflow installs its production packages without scripts (amends 1001, 1005, 1008, 1009, 1011, 1012, 1013) | Accepted |
 | [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md) | The sheet holds the page and its index, and the navigation stands on the page (supersedes 1020, amends 1008) | Accepted |
+| [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md) | A site is laid out on one of two master pages | Accepted |

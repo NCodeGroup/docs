@@ -34,7 +34,9 @@ const readers = () => {
   // An empty or partial list would let the scans below pass while they check nothing.
   for (const path of [
     'src/styles/theme.css',
+    'src/styles/product.css',
     'src/components/overrides/SiteTitle.astro',
+    'src/components/overrides/Header.astro',
     'src/components/overrides/TwoColumnContent.astro',
     'fixture/docs/site/_components/ByteGrid.astro',
   ])
@@ -117,7 +119,7 @@ describe('the vendored brand', () => {
     // The calm style is flat: no lip, glint, shade or travel, no screen, and no elevation but the overlay's.
     const raised = /^--nc-(travel$|color-(lip|glint|shade)$|color-screen|elevation-(?!overlay$))/;
     assert.deepEqual(
-      readProperties(read('src/styles/theme.css')).filter((name) => raised.test(name)),
+      readProperties(read('src/styles/theme.css') + read('src/styles/product.css')).filter((name) => raised.test(name)),
       [],
     );
   });

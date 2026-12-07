@@ -85,6 +85,7 @@ before anything is built:
 | `sidebar` | Yes | The navigation: groups in order |
 | `product` | No | The name beside the mark. Default: `title` |
 | `mark` | No | `ncode` (default) or `ncode-identity` |
+| `kind` | No | `library` (default) or `product`: a product's site bar names its sections, the top-level groups of `sidebar`, and its navigation shows the section being read |
 | `version` | No | The label on the header's readout |
 | `social` | No | The header's links. Default: GitHub |
 | `samples` | No | Globs of the sample files, under the repository root. Default `["tests/**/*.cs"]` |
@@ -347,7 +348,9 @@ Run from the repository root in PowerShell 7.6 or later:
 
 `pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `pnpm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the
-vendored brand files against their lock, and loads the built site in a browser.
+vendored brand files against their lock, and loads the built site in a browser. It also builds
+[`fixture-product/`](fixture-product/), a stand-in product site, checks it in a browser and breaks a copy of it in each way
+a section can be wrong.
 
 `pnpm run lint` checks the code with Biome, as CI does before it builds, and `pnpm run format` applies Biome's
 formatting and safe fixes; `biome.json` holds the rules.
@@ -384,12 +387,15 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
-| `src/components/` | The shared components, and the four Starlight overrides |
+| `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
+| `src/components/` | The shared components, and the Starlight overrides: four for every site, and the site bar and navigation of a product |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
+| `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
 | `schema/site.config.schema.json` | The site configuration's schema |
 | `fixture/` | A stand-in library: what `pnpm run build` builds and the tests check |
 | `fixture/build/site.mjs` | The launcher a library copies into its `build/` folder |
+| `fixture-product/` | A stand-in product site, which the tests build and check |
 | `test/` | The tests, for Node's own test runner |
 | `biome.json` | Biome's formatter and linter rules |
 | `CONTRACT.md` | What a library holds, and what the build does with it |
@@ -412,6 +418,9 @@ holds the page and its "On this page" index, and listings are quiet, on the bran
 the file or the language. The frame is no wider than 90rem, in the middle of a wider window, and a hero with no image is
 one column
 ([ADR-1023](docs/decisions/1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)).
+A product's site bar names its sections and its navigation shows the one being read, from `src/styles/product.css`, which
+only a product loads, so a library's pages are as Starlight lays them out
+([ADR-1024](docs/decisions/1024-a-site-is-laid-out-on-one-of-two-master-pages.md)).
 
 ### Updating and releasing
 

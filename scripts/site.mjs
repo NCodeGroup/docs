@@ -90,7 +90,7 @@ function newSite(values, folder) {
   console.log(
     written.release
       ? `.github/workflows/docs.yml calls the toolchain at ${written.release.version} (${written.release.commit}).`
-      : `No version tag names the toolchain's commit, so .github/workflows/docs.yml keeps its placeholder pin: set it to a release's commit, as README.md's "The caller workflow" says.`,
+      : `Git names no version tag reachable from the toolchain checkout's HEAD, so .github/workflows/docs.yml keeps its placeholder pin: set it to a release's commit, as README.md's "The caller workflow" says.`,
   );
   console.log(
     `Write the site's own words in place of each placeholder sentence, and build it from the library's folder with "node build/site.mjs build".`,

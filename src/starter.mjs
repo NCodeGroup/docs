@@ -32,8 +32,8 @@ function taken(path) {
 export const PLACEHOLDER_PIN = "@0000000000000000000000000000000000000000 # v0.0.0, replace with a release's commit";
 
 /**
- * The newest version tag reachable from the checkout's HEAD, which is the release a library's Dependabot keeps the
- * pin on, and the commit it names; undefined when git, a tag or a commit is missing.
+ * The nearest version tag reachable from the checkout's HEAD, the release `git describe` finds, and the commit it
+ * names; undefined when git, a tag or a commit is missing.
  * @param {string} toolchain The toolchain's folder.
  * @returns {{ commit: string, version: string } | undefined}
  */

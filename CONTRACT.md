@@ -686,9 +686,10 @@ installs; a Chromium-based browser such as Google Chrome or Microsoft Edge.
 `docs/site/` from `starter/shared/` and `starter/<kind>/` in this toolchain (`site.config.json`, the landing page, the
 quick start, the guide `guides/first-guide.mdx` with its `## Pitfalls`, the API map page and an empty
 `_components/data/api-map.json`), the launcher `build/site.mjs`, a copy of `fixture/build/site.mjs`, and the caller
-workflow `.github/workflows/docs.yml`, which is `fixture/.github/workflows/docs.yml` pinned to the commit of the newest
-version tag the toolchain's checkout holds, with the version in its comment. A checkout with no version tag keeps the
-fixture's placeholder pin, and the command says so. `--kind` picks the master page, `library` by default. The names
+workflow `.github/workflows/docs.yml`, which is `fixture/.github/workflows/docs.yml` pinned to the commit of the nearest
+version tag reachable from the toolchain checkout's `HEAD`, which `git describe` finds, with the version in its
+comment. A checkout with no such tag keeps the fixture's placeholder pin, and the command says so. `--kind` picks the
+master page, `library` by default. The names
 come from the folder's name, such as `Buffers`: the product `Buffers`, the package `NCode.Buffers`, the repository
 `https://github.com/NCodeGroup/Buffers` and the site `https://buffers.ncode.io`; `--package`, `--repository` and
 `--site-url` give other values. A library's `site.config.json` names its package, and a product's names one only with

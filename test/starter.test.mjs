@@ -58,7 +58,7 @@ describe('the release a starter pins', () => {
     return folder;
   };
 
-  it('is the newest version tag the checkout holds, by its commit', () => {
+  it('is the nearest version tag reachable from HEAD, by its commit', () => {
     const folder = repository('tagged');
     git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'One');
     git(folder, 'tag', 'v1.2.3');
@@ -82,7 +82,7 @@ describe('the release a starter pins', () => {
     }
   });
 
-  it('is none when the newest version tag is not a plain version', () => {
+  it('is none when the nearest version tag is not a plain version', () => {
     const folder = repository('pre-release-tag');
     git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'One');
     git(folder, 'tag', 'v1.2.3-rc.1');

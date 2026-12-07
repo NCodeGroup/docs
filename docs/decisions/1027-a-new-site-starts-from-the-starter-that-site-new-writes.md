@@ -22,8 +22,8 @@ site cannot hold the file before it has a type to list.
 ## Decision
 
 **`pnpm run site new <library folder>` writes a new site that builds and passes the layout check as written: the content
-folder from `starter/`, and the launcher and the caller workflow from `fixture/`, the workflow pinned to the newest
-release the toolchain's checkout holds.**
+folder from `starter/`, and the launcher and the caller workflow from `fixture/`, the workflow pinned to the nearest
+version tag reachable from the toolchain checkout's `HEAD`.**
 
 1. `docs/site/` is `starter/shared/` and `starter/<kind>/` together. `starter/shared/docs/site/` holds the guide
    `guides/first-guide.mdx`, the API map page `reference/api-map.mdx` and an empty
@@ -31,9 +31,9 @@ release the toolchain's checkout holds.**
    `site.config.json`, `index.mdx` and `start/quick-start.mdx` for their master page. Each page says in placeholder
    sentences what the site writes there.
 2. `build/site.mjs` is a byte-for-byte copy of `fixture/build/site.mjs`, and `.github/workflows/docs.yml` is
-   `fixture/.github/workflows/docs.yml` with its placeholder pin set to the commit of the newest `vX.Y.Z` tag
-   `git describe` finds from the checkout's `HEAD`, with the version in its comment, as a library's Dependabot keeps
-   it. A checkout with no such tag keeps the placeholder pin, and the command says so.
+   `fixture/.github/workflows/docs.yml` with its placeholder pin set to the commit of the nearest `vX.Y.Z` tag
+   reachable from the checkout's `HEAD`, which `git describe` finds, with the version in its comment, as a library's
+   Dependabot keeps it. A checkout with no such tag keeps the placeholder pin, and the command says so.
 3. The values come from the library folder's name: the product is the name, the package `NCode.<name>`, the repository
    `https://github.com/NCodeGroup/<name>` and the site `https://<name in lower case>.ncode.io`. `--package`,
    `--repository` and `--site-url` give others, and `--kind library|product` picks the master page, `library` by

@@ -7,7 +7,8 @@
 // fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
 // code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
 // sheet, which holds the page and its index, stand together in the middle at the measures the design gives, the 404
-// page's hero with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check loads.
+// page's hero with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the
+// layout check loads.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is

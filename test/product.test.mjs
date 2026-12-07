@@ -1,11 +1,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The product master page: the rule that each section holds a page, the product fixture's built pages
-// (its sections in the site bar and the section being read in the navigation, and its hero drawn from its title and
-// description when it has no package), the failing builds of a
-// product's sections, the product fixture in a browser (its layout at every width, its site bar and navigation at 1440,
-// 800 and 390 px), and a library built the same whether it says kind library or leaves kind out.
+// The product master page: the rule that each section holds a page, the product fixture's built pages (its sections in
+// the site bar and the section being read in the navigation, and its hero drawn from its title and description when it
+// has no package), the failing builds of a product's sections, the product fixture in a browser (its layout at every
+// width, its site bar and navigation at 1440, 800 and 390 px), and a library built the same whether it says kind
+// library or leaves kind out.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser" downloads it.
 // Where it is not installed the browser checks are skipped and say so; DOCS_REQUIRE_BROWSER=1 makes that a failure,

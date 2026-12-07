@@ -35,7 +35,7 @@ export function checkComponentNames(library, shipped = shippedComponents()) {
   for (const { path } of listFiles(directory)) {
     const file = path.slice(path.lastIndexOf('/') + 1);
     // The name is what comes before the first dot, so `Pitfalls.test.ts` is named like `Pitfalls`.
-    const name = file.slice(0, file.includes('.') ? file.indexOf('.') : file.length);
+    const name = file.split('.')[0];
     const where = `${library.contentPath}/_components/${path}`;
     if (shipped.includes(name))
       problems.push(

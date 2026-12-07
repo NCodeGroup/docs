@@ -10,8 +10,8 @@ import { join } from 'node:path';
 import { validate } from './json-schema.mjs';
 import { toolchainRoot } from './library.mjs';
 
-/** The API map's place under a site's content folder. */
-export const API_MAP_PATH = '_components/data/api-map.json';
+// The one place the API map's path under a site's content folder is written.
+const API_MAP_PATH = '_components/data/api-map.json';
 
 /** The optional keys of an entry the map draws as columns, in the order of the columns. */
 const COLUMN_KEYS = ['constraint', 'throws', 'source'];

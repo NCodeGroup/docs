@@ -27,7 +27,7 @@ on `evidence/package/ did not load in 30 s`. That check failed the same way on a
 ([#120](https://github.com/NCodeGroup/docs/issues/120)). With every request to another origin answered locally, the
 Buffers check passed and the browser tests passed.
 
-`test/landing.test.mjs` answered its badges with an 80 by 20 px SVG image, the size a badge draws at.
+A badge image is 20 px high and, with a short label and value, about 80 px wide.
 
 ## Decision
 

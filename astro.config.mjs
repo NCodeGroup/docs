@@ -12,6 +12,7 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import { readApiMap } from './src/api-map.mjs';
 import { badges, checkBadgeImages } from './src/badges.mjs';
 import { ncodeSite } from './src/integration.mjs';
 import { checkComponentTokens } from './src/brand/tokens.mjs';
@@ -67,6 +68,8 @@ const snippets = readSnippets({ files: library.sampleFiles, relativeTo: library.
 const pages = listPages(library);
 // The landing page, which the badge check names as its author knows it.
 const landing = pages.find((page) => page.slug === LANDING_SLUG);
+// The site's API map, which <ApiMap /> draws: a wrong data file stops the build here, before any page renders.
+const apiMap = readApiMap(library, pages);
 // A product's sections each need a page, which the site bar links; checked before Astro starts.
 if (product) checkSections(library, pages);
 // The headings the pages a rule names must have. A rule that matches no page stops the build here;
@@ -112,7 +115,7 @@ export default defineConfig({
     }),
   },
   integrations: [
-    watchLibraryFiles([...library.sampleFiles, ...included]),
+    watchLibraryFiles([...library.sampleFiles, ...included, ...(apiMap.map ? [apiMap.path] : [])]),
     ncodeSite(
       {
         title: config.title,
@@ -129,6 +132,7 @@ export default defineConfig({
         editLinks: config.editLinks,
         lastUpdated: config.lastUpdated,
         lastUpdatedByFile: config.lastUpdated ? readLastUpdated(library) : {},
+        apiMap: { file: apiMap.file, map: apiMap.map },
       },
       { mountFolder: runMount(run) },
     ),

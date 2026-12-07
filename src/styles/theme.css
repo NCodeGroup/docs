@@ -951,6 +951,45 @@ footer .meta a:hover { color: var(--nc-color-text); }
 }
 .ncode-situations > ul > li > ul { margin-top: var(--nc-space-4); padding: 0; list-style: none; }
 
+/* The API map (src/components/ApiMap.astro): a table whose rows are cards on the sheet, each cell under its column's
+   name, side by side where the card has room. Its head is hidden from sight and read by a screen reader. */
+.ncode-api-map { margin-block: var(--nc-space-5); color: var(--nc-color-text); font: var(--nc-type-ui); }
+.ncode-api-map table { display: block; width: 100%; margin: 0; border: 0; }
+/* Off the brand's scale: 1px and inset(50%) hide the head from sight and leave it to a screen reader. */
+.ncode-api-map thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ncode-api-map tbody { display: grid; gap: var(--nc-space-4); }
+/* Off the brand's scale: 13rem holds a page's path, the longest short value a card shows, on one line. */
+.ncode-api-map tr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--nc-space-3) var(--nc-space-5);
+  padding: var(--nc-space-4) var(--nc-space-5);
+  border: var(--nc-border-hair) solid var(--nc-color-border);
+  border-radius: var(--nc-radius-panel);
+  background: var(--nc-color-surface);
+}
+.ncode-api-map tr:target { border-color: var(--nc-color-primary-text); }
+.ncode-api-map :is(th, td) { display: block; min-width: 0; padding: 0; border: 0; text-align: start; }
+.ncode-api-map tbody th,
+.ncode-api-map :is([data-label='Signature'], [data-label='What it does']) { grid-column: 1 / -1; }
+.ncode-api-map tbody th { font: var(--nc-type-minor); }
+.ncode-api-map td::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: var(--nc-space-1);
+  color: var(--nc-color-text-muted);
+  font: var(--nc-type-index);
+}
+/* Off the brand's scale: 0.84em is the size section 1 gives a value in a sentence. */
+.ncode-api-map code { font-family: var(--nc-font-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+.ncode-api-map__signature { display: block; margin-bottom: var(--nc-space-1); }
+/* Off the brand's scale: the 0.2em offset is the one section 1 gives a link in running text. */
+.ncode-api-map a { color: var(--nc-color-primary-text); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.ncode-api-map a:focus-visible {
+  outline: var(--nc-focus-width) solid var(--nc-color-focus);
+  outline-offset: var(--nc-focus-gap);
+}
+
 /* ---- Starlight's hero, on a page with one and no navigation, such as the 404 page: copy set straight on the sheet,
    flat. */
 :root[data-has-hero]:not([data-has-sidebar]) { --sl-content-width: 81rem; }

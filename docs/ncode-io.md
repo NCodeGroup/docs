@@ -116,8 +116,8 @@ API has no read of an organization's verified Pages domains, so 2026-11-29 shows
 Each site's repository sets its own custom domain under **Settings > Pages** and has **Enforce HTTPS** on. The first
 five rows are the Pages sites the organization's 35 repositories had on 2026-11-29, each built by GitHub Actions, with
 an approved certificate (`gh api repos/NCodeGroup/<repo>/pages`). NCodeGroup/Registration and NCodeGroup/Jose were
-created after that read, and NCodeGroup/LiveCollections had no Pages site at it; the last three rows have one too,
-read the same way on 2026-12-05:
+created after that read, and NCodeGroup/LiveCollections had no Pages site on 2026-11-29; the last three rows have one
+too, read the same way on 2026-12-05:
 
 | Repository | Custom domain | Enforce HTTPS | Certificate expires |
 |---|---|---|---|

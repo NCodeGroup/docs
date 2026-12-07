@@ -140,6 +140,11 @@ describe("ci.yml's site matrix", () => {
     assert.doesNotMatch(site, /token:/);
     assert.match(site, /^ {8}run: pnpm install --frozen-lockfile --prod --ignore-scripts$/m);
     assert.match(site, /^ {10}DOCS_CONTENT: \$\{\{ matrix\.content \}\}$/m);
+    // The build step and the check step both take the library and the output folder from env.
+    assert.match(site, /^ {10}DOCS_LIBRARY: \$\{\{ github\.workspace \}\}\/library$/m);
+    assert.match(site, /^ {10}DOCS_OUT: \$\{\{ github\.workspace \}\}\/site$/m);
+    assert.equal((site.match(/^ {10}DOCS_LIBRARY: \$\{\{ github\.workspace \}\}\/library$/gm) ?? []).length, 2);
+    assert.equal((site.match(/^ {10}DOCS_OUT: \$\{\{ github\.workspace \}\}\/site$/gm) ?? []).length, 2);
     assert.match(site, /^ {8}run: pnpm run site build$/m);
     assert.match(site, /^ {8}run: pnpm run site check$/m);
     // A matrix value reaches a command only through env.
@@ -152,5 +157,8 @@ describe("ci.yml's site matrix", () => {
     assert.match(sites, /^ {4}needs: \[consumers, site\]$/m);
     assert.match(sites, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m);
     assert.match(sites, /^ {10}RESULT: \$\{\{ needs\.site\.result \}\}$/m);
+    // needs.site.result is skipped or cancelled when the consumers job fails, so only success passes.
+    assert.match(sites, /^ {10}if \[ "\$RESULT" != "success" \]; then$/m);
+    assert.match(sites, /^ {12}exit 1$/m);
   });
 });

@@ -3,11 +3,11 @@
 
 // The names a site's own components may not use: a part the toolchain ships, and the landing page's parts.
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { checkComponentNames } from '../src/shipped.mjs';
-import { copyOfFixture, failingBuild, fixture } from './helpers.mjs';
+import { checkComponentNames, shippedComponents } from '../src/shipped.mjs';
+import { copyOfFixture, failingBuild, fixture, root } from './helpers.mjs';
 
 const COMPONENTS = 'docs/site/_components';
 const SHIPS = (name) =>
@@ -104,5 +104,20 @@ describe('a name the build checks', () => {
     });
     assert.ok(output.includes(`${COMPONENTS}/Badges.astro ${SHIPS('Badges')}`), output);
     assert.ok(!output.includes('[build]'), output);
+  });
+});
+
+describe('the contract', () => {
+  it('CONTRACT.md section 7 lists the components the toolchain ships', () => {
+    const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
+    const start = contract.indexOf("seven of this toolchain's own");
+    assert.notEqual(start, -1);
+    const prefix = '| `<';
+    const names = contract
+      .slice(start)
+      .split('\n')
+      .filter((line) => line.startsWith(prefix))
+      .map((line) => /^\| `<(\w+)/.exec(line)[1]);
+    assert.deepEqual([...names].sort(), shippedComponents());
   });
 });

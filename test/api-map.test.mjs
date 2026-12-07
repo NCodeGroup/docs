@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { readApiMap } from '../src/api-map.mjs';
 import { listPages, resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, failingBuild, fixture, page } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, fixture, page, root } from './helpers.mjs';
 
 const MAP = 'docs/site/_components/data/api-map.json';
 const INVALID = `${MAP} is not a valid API map`;
@@ -286,5 +286,23 @@ describe("the fixture's API map page", () => {
       rmSync(join(library, MAP));
     });
     assert.match(output, /draws docs\/site\/_components\/data\/api-map\.json, which the site does not have/);
+  });
+});
+
+describe('the contract', () => {
+  it('CONTRACT.md lists the keys of the schema', () => {
+    const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
+    const start = contract.indexOf('### The API map');
+    const end = contract.indexOf('### Inline components');
+    assert.notEqual(start, -1);
+    assert.notEqual(end, -1);
+    const prefix = '| `';
+    const keys = contract
+      .slice(start, end)
+      .split('\n')
+      .filter((line) => line.startsWith(prefix))
+      .map((line) => line.slice(prefix.length, line.indexOf('`', prefix.length)));
+    const schema = JSON.parse(readFileSync(join(root, 'schema', 'api-map.schema.json'), 'utf8'));
+    assert.deepEqual(keys, Object.keys(schema.$defs.entry.properties));
   });
 });

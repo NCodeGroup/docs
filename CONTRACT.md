@@ -428,16 +428,26 @@ library that needs one asks for it in this repository. `@astrojs/starlight/compo
 `@ncodegroup/docs/components`, which re-exports it.
 
 `@ncodegroup/docs/components` exports Starlight's `Aside`, `Badge`, `Card`, `CardGrid`, `Code`, `FileTree`, `Icon`,
-`LinkButton`, `LinkCard`, `Steps`, `TabItem` and `Tabs`, and six of this toolchain's own:
+`LinkButton`, `LinkCard`, `Steps`, `TabItem` and `Tabs`, seven of this toolchain's own, and the text helpers `inline` and
+`sitePath`:
 
 | Component | Use |
 | --- | --- |
+| `<ApiMap group="vaults" />` | One group of the API map, drawn from `_components/data/api-map.json` (below) |
 | `<Status state="success">Yes</Status>` | A lamp and a word. `state`: `on` (default), `off`, `success`, `warning`, `danger` |
 | `<Readout>32 bytes</Readout>` | One value in the mono face, on the listing's surface |
 | `<Braces>32 bytes</Braces>` | A value between the braces of the NCode mark |
 | `<Pitfalls>` … `</Pitfalls>` | A guide's pitfalls: a Markdown list inside it, one titled entry per pitfall (below) |
 | `<Badges />` | The package's badges in one row, from `package` and `repository` in `site.config.json`, under the landing page's `## In the package` (section 3) |
 | `<Situations>` … `</Situations>` | "Find your situation" on the landing page: a Markdown list inside it, one item per sentence stem in bold, each with a nested list of links (section 3) |
+
+`inline(text)` escapes the text and marks up `` `code` `` and `[label](/x/)`, a site-absolute link that gets the base path.
+`sitePath(path)` gives a site-absolute path under the base path. A library's own component imports both from
+`@ncodegroup/docs/components`.
+
+A file under `_components/`, at any depth, whose name before its first `.` is a component in the table above or starts
+with `Landing` or `Hero` stops the build, naming the file and the import that takes its place (`src/shipped.mjs`,
+[ADR-1026](docs/decisions/1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md)).
 
 Callouts need no import: `:::note`, `:::tip`, `:::caution` and `:::danger`, with an optional title, `:::tip[Title]`.
 
@@ -497,10 +507,9 @@ NCode.Buffers lays out its data this way, and its components at release v5.3.2 a
   cards written in the page, one per entry, whose fields are a `<dl>` with each label beside its value, and above it
   in a window narrower than 40rem. They are on
   [Objections and alternatives](https://buffers.ncode.io/evidence/objections-and-alternatives/).
-- [`ApiMap.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/ApiMap.astro): a table
-  built from a data file whose rows are drawn as cards. Its head is hidden from sight but read by a screen reader,
-  and each cell is shown under its label, in a grid of as many columns as the card has room for. It is on the
-  [API map](https://buffers.ncode.io/reference/api-map/).
+- The toolchain's `ApiMap` draws a table built from a data file as cards: its head is hidden from sight but read by a
+  screen reader, and each cell is shown under its label, in a grid of as many columns as the card has room for. It is
+  on the [API map](https://buffers.ncode.io/reference/api-map/).
 - [`BufferBehaviorMatrix.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/BufferBehaviorMatrix.astro):
   a matrix of twelve columns drawn the same way, a card per row, with its yes-or-no facts side by side where they
   fit. It is on [Buffer behavior, sizes and pooling](https://buffers.ncode.io/reference/buffer-behavior/).
@@ -509,6 +518,40 @@ A component's elements fit the page's content column. An element that must scrol
 strip of bytes, scrolls inside the column, with `overflow-x: auto`, and carries the attribute `data-scrolls`. The
 layout check (section 8) then measures its box, which still fits the column, but not its content. A code block
 scrolls the same way, unmarked. A Markdown table is not exempt: it must fit.
+
+### The API map
+
+`_components/data/api-map.json` lists the public types and members a site's pages explain, and `<ApiMap group="id" />`
+draws one group of it as cards. `schema/api-map.schema.json` describes the file; start it with
+`"$schema": "https://raw.githubusercontent.com/NCodeGroup/docs/main/schema/api-map.schema.json"`. Its shape is
+`{ "groups": [ { "id", "title" } ], "entries": [ ... ] }`, and an entry has these keys:
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `id` | Yes | The entry's name and the anchor of its row: lower-case words joined by hyphens, unique in the file |
+| `group` | Yes | The id of the group the entry belongs to |
+| `type` | Yes | The type's name, such as `Vault` |
+| `member` | Yes | The member's name, such as `Rent`; `null` for the type's own entry |
+| `signatures` | Yes | The declarations, one line of code each |
+| `summary` | Yes | What it does, in a sentence that may hold `` `code` `` and `[links](/x/)` from the site's root |
+| `page` | Yes | The page that explains it, by its path from the site's root with its trailing slash, such as `/guides/derive-a-key/` |
+| `constraint` | No | The constraint on the type parameter `T`; `null` draws `Any` |
+| `throws` | No | What it throws, in the same text as `summary`; `null` draws `Nothing` |
+| `source` | No | The entry's source file, `{ "label", "href" }` with an `https://` address |
+| `package` | No | The package that holds the type; the site's own check of its public API reads it |
+| `api` | No | The public API names the entry covers; the site's own check of its public API reads them |
+
+`$schema` and `$comment` are allowed at the top level of the file, and any other key fails. Each card has the columns
+Member (`Type.Member`, or `Type` for a `null` member), Signature, What it does and Explained on, and, when the file's
+entries carry their keys, `T`, Throws and Source. Every entry carries the same optional keys, so each card has the same
+fields. Each row is anchored by its entry's `id`.
+
+Before Astro starts, `src/api-map.mjs` stops the build, naming each entry by its id and place, such as
+`entry "vault-rent" (entries[1])`, on a file that is not JSON or does not match the schema, a group id or entry id that
+comes twice, an entry whose `group` the file does not have, an entry whose `page` the site does not have (`/` is the
+landing page), and an optional key that some entries carry and others lack. The build also stops on an `<ApiMap>` whose
+group the file lacks, and on one drawn by a site with no file. A site's own check that the map covers its public API
+stays in the site.
 
 ### Inline components
 
@@ -601,6 +644,11 @@ the key or the link:
 10. A landing page that breaks a rule of its own: a `hero.image`, no index, no `hero.title` or a `hero.tagline` of more
     than one paragraph, more than two `hero.actions`, a section outside its list or out of its order, no
     `## Start here`, or a badge image outside `<Badges />` (section 3).
+11. A `sidebar` that breaks the navigation's shape (section 2).
+12. A file under `_components/` named like a part the toolchain ships (section 7).
+13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, gives an id
+    twice or carries an optional key on some entries only, named by entry; an `<ApiMap>` whose group the file lacks, or
+    with no file (section 7).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element
 of a page's content that extends past its content column, and on a scroll container in it that hides part of its

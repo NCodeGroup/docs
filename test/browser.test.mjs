@@ -6,9 +6,10 @@
 // phone's window no page scrolls sideways and a Markdown table is a stack of labelled rows, from 40rem up a wide one
 // fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
 // code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
-// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, the 404
-// page's hero with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the
-// layout check loads.
+// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, the
+// navigation's current entry is set in the brand's nav-current role, a weight above the others, the 404 page's hero
+// with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check
+// loads.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
@@ -479,6 +480,49 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     assert.deepEqual([desk.entry, desk.button], [small, large]);
     const held = await heights(390);
     assert.deepEqual([held.entry, held.button], [large, large]);
+  });
+
+  it("sets the navigation's current entry in the brand's nav-current role, a weight above the others, in every window", async () => {
+    for (const width of [1440, 390]) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      await tab.goto(`${site.origin}${BASE}guides/derive-a-key/`, { waitUntil: 'networkidle' });
+      await tab.evaluate(() => document.fonts.ready);
+      const { current, other, roles } = await tab.evaluate(() => {
+        const font = (element) => {
+          const style = getComputedStyle(element);
+          return [
+            style.fontWeight,
+            style.fontSize,
+            style.lineHeight,
+            style.fontFamily,
+            style.fontStretch,
+            style.letterSpacing,
+          ];
+        };
+        // A role's weight, as a probe set in the role's token gives it.
+        const weight = (role) => {
+          const probe = document.body.appendChild(document.createElement('span'));
+          probe.style.font = `var(--nc-type-${role})`;
+          const found = getComputedStyle(probe).fontWeight;
+          probe.remove();
+          return found;
+        };
+        return {
+          current: font(document.querySelector(".sidebar-content a[aria-current='page']")),
+          other: font(document.querySelector('.sidebar-content a:not([aria-current])')),
+          roles: { nav: weight('nav'), current: weight('nav-current') },
+        };
+      });
+      await tab.close();
+      assert.notEqual(roles.current, roles.nav, `at ${width} px the brand sets nav-current in a weight above nav`);
+      assert.equal(current[0], roles.current, `at ${width} px the current entry is set in the nav-current role`);
+      assert.equal(other[0], roles.nav, `at ${width} px another entry is set in the nav role`);
+      assert.deepEqual(
+        current.slice(1),
+        other.slice(1),
+        `at ${width} px the current entry is the size, line height, family, stretch and tracking of another`,
+      );
+    }
   });
 
   it('lights the edge of a code listing that has more code past it', async () => {

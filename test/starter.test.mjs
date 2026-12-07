@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { listFiles } from '../src/library.mjs';
 import { pinWorkflow, PLACEHOLDER_PIN, releaseOf, writeStarter } from '../src/starter.mjs';
-import { build, fixture, root, work } from './helpers.mjs';
+import { build, fixture, root, withLinks, work } from './helpers.mjs';
 
 // The layout check needs the headless Chromium that the locked playwright-core names ("pnpm run browser" installs it);
 // where it is missing the check is skipped and says so, and DOCS_REQUIRE_BROWSER=1 makes that a failure, as CI sets it.
@@ -227,7 +227,7 @@ describe('the starter site new writes', () => {
     assert.equal(existsSync(join(parts, 'docs')), false);
   });
 
-  it('counts a symbolic link that points nowhere as a file in the way', () => {
+  it('counts a symbolic link that points nowhere as a file in the way', withLinks, () => {
     const folder = folderFor('Linked');
     mkdirSync(join(folder, 'docs'), { recursive: true });
     mkdirSync(join(folder, 'build'), { recursive: true });

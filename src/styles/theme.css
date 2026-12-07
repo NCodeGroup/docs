@@ -878,6 +878,9 @@ footer .meta a:hover { color: var(--nc-color-text); }
 /* ---- The landing page (ADR-1025): the toolchain's hero, then the page's sections, in the sheet beside its index. */
 .ncode-hero {
   display: grid;
+  /* One track no wider than the column: a track sized by its content grows to the install command's width on a
+     phone, and the command's frame scrolls inside itself instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--nc-space-5);
   padding-bottom: var(--nc-space-7);
   border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
@@ -917,7 +920,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
 .ncode-hero + .sl-markdown-content { margin-top: var(--nc-space-7); }
 .ncode-hero + .sl-markdown-content > .sl-heading-wrapper.level-h2:first-child { margin-top: 0; }
 
-/* The package's badges (src/components/Badges.astro): one row of images, each its own link, all of one height. */
+/* The package's badges (src/components/Badges.astro): one row of images in their order, each its own link, all of one
+   height, that wraps where the column ends. */
 .ncode-badges { display: flex; flex-wrap: wrap; gap: var(--nc-space-3); padding: 0; list-style: none; }
 .ncode-badges > li + li { margin-top: 0; }
 .ncode-badges a { display: block; }

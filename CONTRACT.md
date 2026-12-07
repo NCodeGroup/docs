@@ -662,6 +662,9 @@ column fails, though it scrolls inside it: the message names it by the head cell
 `Markdown table "<first column> | <second> | <third> | …"`, and says to lay it out as a card per entry or give it fewer
 columns. The message gives each page as its source file, the width and the element, with the heading it is under. The
 check also fails, at 1440 px, an element marked `data-inline` that stands apart from the text it belongs to (section 7).
+The check answers each request a page makes to another origin itself, with a blank image 80 by 20 px, the size of a
+badge: a page loads without waiting on another host, and an image from another origin is measured at that size
+([ADR-1029](docs/decisions/1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md)).
 
 A message from Astro or one of its plugins names the file it read, which is the copy of the content folder in the run's
 folder under `.runs/` in the toolchain: a path that ends in `src/content/docs/guides/x.mdx` there is

@@ -11,7 +11,12 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { listFiles } from '../src/library.mjs';
 import { pinWorkflow, PLACEHOLDER_PIN, releaseOf, writeStarter } from '../src/starter.mjs';
-import { fixture, work } from './helpers.mjs';
+import { fixture, root, work } from './helpers.mjs';
+
+// The command runs without the variables pnpm and CI set, so a test's result does not depend on the shell it runs in.
+const { INIT_CWD: _initCwd, SITE_URL: _siteUrl, ...env } = process.env;
+const run = (args, cwd = root) =>
+  spawnSync(process.execPath, [join(root, 'scripts', 'site.mjs'), ...args], { cwd, env, encoding: 'utf8' });
 
 describe('the release a starter pins', () => {
   const git = (cwd, ...args) => {
@@ -181,5 +186,34 @@ describe('the starter site new writes', () => {
     const url = folderFor('BadUrl');
     assert.throws(() => writeStarter(url, { siteUrl: 'ftp://x' }), /site\.url/);
     for (const folder of [tool, bad, package_, url]) assert.equal(existsSync(join(folder, 'docs')), false);
+  });
+});
+
+describe('the site new command', () => {
+  it('writes a starter into a folder named from where it is typed', () => {
+    const parent = join(work, 'starter');
+    const folder = join(parent, 'Typed');
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    mkdirSync(folder, { recursive: true });
+    const result = run(['new', 'Typed'], parent);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Wrote the starter of a library site/);
+    assert.match(result.stdout, /build\/site\.mjs/);
+    assert.equal(existsSync(join(folder, 'docs', 'site', 'site.config.json')), true);
+  });
+
+  it('refuses options of the other commands, and new options on them', () => {
+    const other = run(['new', 'X', '--out', 'y']);
+    assert.equal(other.status, 2);
+    assert.match(other.stderr, /--out is not an option of new/);
+    const kind = run(['build', 'fixture', '--kind', 'product']);
+    assert.equal(kind.status, 2);
+    assert.match(kind.stderr, /--kind is an option of new only/);
+  });
+
+  it('exits 1 with the message of a starter it cannot write', () => {
+    const result = run(['new', join(work, 'starter', 'missing')]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No folder at/);
   });
 });

@@ -37,7 +37,9 @@ its line, its keys and its sections' text, and the build stops on a landing page
    `## Start here` among them. `src/badges.mjs` checks the built landing page for a badge image `Badges` does not draw.
    One message names the page and every rule it breaks.
 6. The amendment: no landing page widens its hero or its card grids past the content column, so decision 5 of ADR-1023
-   keeps only its rule for a hero with no image.
+   keeps only its rule for a hero with no image. Decision 7 of ADR-1023 keeps its checks of the sheet, the index, the
+   404 page's hero and the heights of an entry and a key; `test/landing.test.mjs` measures the landing page's hero,
+   index and badges.
 7. The rules hold on both master pages ([ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md)): a product's
    landing page is drawn the same way, with no `package` unless it documents one. `CONTRACT.md` section 8 lists the
    failures.

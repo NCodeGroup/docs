@@ -438,7 +438,8 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 }
 .sidebar-content details details > ul { margin-inline-start: var(--nc-space-5); }
 
-/* An entry is a word on the hairline; the brand's colour on the line and the word, and the nav-current role's weight, tell the current one. */
+/* An entry is a word on the hairline; the brand's colour on the line and the word, and the nav-current role's weight,
+   tell the current one. */
 /* Off the brand's scale: the 0.375rem padding is 6 px, between --nc-space-2 and --nc-space-3, as the brand's own
    .navgroup__link draws it. */
 .sidebar-content a {

@@ -145,12 +145,17 @@ describe('chooseAction', () => {
       marked(7, { title: 'Update the brand to 0.9.1' }),
       marked(5, { title: 'Update the brand to 0.9.1' }),
     ];
-    assert.deepEqual(chooseAction(issues, text), { kind: 'edit', number: 5 });
+    assert.deepEqual(chooseAction(issues, text), { kind: 'edit', number: 5, text });
   });
 
   it('edits the issue when only its body differs', () => {
     const issue = marked(5, { body: '<!-- brand-watch -->\nAn older body.\n' });
-    assert.deepEqual(chooseAction([issue], text), { kind: 'edit', number: 5 });
+    assert.deepEqual(chooseAction([issue], text), { kind: 'edit', number: 5, text });
+  });
+
+  it("leaves an issue that differs only by the callouts that open its body and its title's wait", () => {
+    const issue = marked(5, { title: `${text.title} (waits on #127)`, body: `> [!NOTE]\n> A note.\n\n${text.body}` });
+    assert.deepEqual(chooseAction([issue], text), { kind: 'none', number: 5 });
   });
 
   it('leaves an issue whose body differs only by line endings and trailing spaces', () => {
@@ -224,6 +229,18 @@ describe('runBrandWatch', () => {
     const patch = calls.find((c) => c.method === 'PATCH');
     assert.equal(patch.url, 'https://api.github.com/repos/NCodeGroup/docs/issues/5');
     assert.deepEqual(patch.body, { title: text.title, body: text.body });
+  });
+
+  it("keeps the callouts that open the issue's body and its title's wait when it updates it", async () => {
+    const blocked = "> [!IMPORTANT]\n> Blocked by #127: don't start this yet.";
+    const issue = open(5, {
+      title: 'Update the brand to 0.9.1 (waits on #127)',
+      body: `${blocked}\n\n<!-- brand-watch -->\nOld.\n`,
+    });
+    const { calls, lines } = await run(base(newer, [issue]), { token: 't' });
+    assert.deepEqual(lines, ['Updated #5: Update the brand to 0.10.0 (waits on #127)']);
+    const patch = calls.find((c) => c.method === 'PATCH');
+    assert.deepEqual(patch.body, { title: `${text.title} (waits on #127)`, body: `${blocked}\n\n${text.body}` });
   });
 
   it('closes the issue when the lock pins the newest release', async () => {

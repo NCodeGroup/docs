@@ -3,7 +3,9 @@
 
 // Compares the brand version that vendor/brand/brand.lock.json pins with the newest release of NCodeGroup/brand, which
 // Dependabot can't see, and keeps one open issue labeled brand-update while the lock is behind, closing it once the lock
-// pins the newest release.
+// pins the newest release. It rewrites the issue's title and body to its own text, keeping the callouts that open the
+// body and a "(waits on …)" or "(blocked on …)" that ends the title, which say what a blocked update waits on
+// (project-template ADR-0049).
 //
 // Usage: node scripts/brand-watch.mjs [--dry-run] [--repo=<owner/name>]
 //
@@ -77,8 +79,9 @@ export function issueText(pinned, release) {
     '`pnpm run test` and `node scripts/screenshots.mjs`, and name the release in the brand entries of `CHANGELOG.md`.';
   const footer =
     'The brand-watch workflow, `.github/workflows/brand-watch.yml`, checks every day: it rewrites this issue when a ' +
-    'newer release is out, and closes it once the lock pins the newest one. A brand release is taken as soon as it ' +
-    'is published, as ADR-1008 says.';
+    'newer release is out, keeping the `[!NOTE]` and `[!IMPORTANT]` callouts that open it and a `(waits on …)` or ' +
+    '`(blocked on …)` that ends its title, and closes it once the lock pins the newest one. A brand release is ' +
+    'taken as soon as it is published, as ADR-1008 says.';
   return { title: `Update the brand to ${v}`, body: `${[intro, howTo, footer].join('\n\n')}\n` };
 }
 
@@ -120,7 +123,10 @@ export function keepWait(issue, text) {
   };
 }
 
-/** What to do with the watch's issue: create, edit or close it, or leave it (`none`); `text` is null when current. */
+/**
+ * What to do with the watch's issue: create, edit or close it, or leave it (`none`); `text` is null when current. An
+ * edit carries the text to write, which keeps the issue's wait (keepWait).
+ */
 export function chooseAction(issues, text) {
   const issue = issues
     .filter((i) => !i.pull_request && typeof i.body === 'string' && i.body.includes(MARKER))
@@ -131,8 +137,9 @@ export function chooseAction(issues, text) {
     String(value ?? '')
       .replace(/\r\n/g, '\n')
       .trimEnd();
-  const same = normal(issue.title) === normal(text.title) && normal(issue.body) === normal(text.body);
-  return { kind: same ? 'none' : 'edit', number: issue.number };
+  const wanted = keepWait(issue, text);
+  const same = normal(issue.title) === normal(wanted.title) && normal(issue.body) === normal(wanted.body);
+  return same ? { kind: 'none', number: issue.number } : { kind: 'edit', number: issue.number, text: wanted };
 }
 
 /** A function that sends one request to GitHub's API and resolves with its JSON, or rejects with the answer's status. */
@@ -200,9 +207,9 @@ export async function runBrandWatch({ root, repo, token = '', fetch = globalThis
       return [`Opened #${created.number}: ${text.title}`];
     }
     case 'edit':
-      if (dryRun) return [`Would update #${n}: ${text.title}`];
-      await request('PATCH', `${api}/issues/${n}`, { title: text.title, body: text.body });
-      return [`Updated #${n}: ${text.title}`];
+      if (dryRun) return [`Would update #${n}: ${action.text.title}`];
+      await request('PATCH', `${api}/issues/${n}`, { title: action.text.title, body: action.text.body });
+      return [`Updated #${n}: ${action.text.title}`];
     case 'close':
       if (dryRun) return [`Would close #${n}: ${current}`];
       await request('POST', `${api}/issues/${n}/comments`, { body: done });

@@ -1,4 +1,4 @@
-/* NCode Brand 0.18.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
+/* NCode Brand 0.25.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
 /*
  * Instrument for Starlight: Starlight's custom properties, mapped onto NCode's tokens.
  *
@@ -97,9 +97,10 @@
   --sl-line-height: var(--nc-leading-reading);
   --sl-line-height-headings: 1.25;
 
-  /* Depth is drawn with hard edges; the one soft shadow is the overlay's. */
-  --sl-shadow-sm: var(--nc-elevation-flush);
-  --sl-shadow-md: var(--nc-elevation-raised);
+  /* A part is flat: Starlight's small and medium shadows are none, and its large one is the one soft shadow, the
+     overlay's. */
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
   --sl-shadow-lg: var(--nc-elevation-overlay);
 
   /* The site bar is 4rem high; the sidebar is the navigation with its gutters. The content column holds a listing

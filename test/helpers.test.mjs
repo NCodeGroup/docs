@@ -10,10 +10,15 @@ import { describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { root } from './helpers.mjs';
 
-/** Calls `makesLinks()` 300 times in a process of its own; resolves to its exit code and everything it printed. */
+// How many times each process calls `makesLinks()`.
+const probesPerProcess = 300;
+// How many processes call it at once.
+const processes = 6;
+
+/** Calls `makesLinks()` `probesPerProcess` times in a process of its own; resolves to its exit code and output. */
 const probeInAProcess = () => {
   const helpers = pathToFileURL(join(root, 'test', 'helpers.mjs')).href;
-  const script = `const { makesLinks } = await import(${JSON.stringify(helpers)});\nfor (let i = 0; i < 300; i++) makesLinks();`;
+  const script = `const { makesLinks } = await import(${JSON.stringify(helpers)});\nfor (let i = 0; i < ${probesPerProcess}; i++) makesLinks();`;
   return new Promise((resolve) => {
     const child = spawn(process.execPath, ['--input-type=module', '--eval', script], { cwd: root });
     let output = '';
@@ -28,8 +33,8 @@ const probeInAProcess = () => {
 };
 
 describe('makesLinks', () => {
-  it('probes in six processes at once without failing', async () => {
-    const runs = await Promise.all(Array.from({ length: 6 }, probeInAProcess));
+  it(`probes in ${processes} processes at once without failing`, async () => {
+    const runs = await Promise.all(Array.from({ length: processes }, probeInAProcess));
     for (const { code, output } of runs) assert.equal(code, 0, output);
   });
 });

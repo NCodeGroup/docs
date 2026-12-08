@@ -1,0 +1,28 @@
+/* Copyright © NCode Group */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A sketch: appended after override.css to make the index a rail at the right edge. Not the theme. */
+
+/* ================================================================== SKETCH: the index as a rail */
+:root, :root[data-theme='light'], ::backdrop { --ncode-rail: 16rem; }
+@media (min-width: 72rem) {
+  /* The sheet is the whole room after the navigation; the index is a rail at the window's right edge and
+     the text stands in the middle of what is left. */
+  .ncode-sheet { max-width: none; margin: 0; }
+  :root[data-has-toc] .ncode-sheet { grid-template-columns: minmax(0, 1fr) var(--ncode-rail); }
+  .ncode-sheet .main-pane { --sl-content-margin-inline: auto; }
+  .right-sidebar { padding: var(--nc-space-8) var(--nc-space-5) var(--nc-space-8) var(--nc-space-4); }
+  .right-sidebar-panel .sl-container { max-width: none; }
+  /* The hairline under the head is as wide as the text column, not the room. */
+  .content-panel + .content-panel { border-top: 0; padding-top: 0; }
+  .content-panel + .content-panel > .sl-container {
+    padding-top: var(--nc-space-7);
+    border-top: var(--nc-border-hair) solid var(--nc-color-border);
+  }
+}
+/* A group's name sits one small step above its list. */
+.sidebar-content .top-level > li > details > summary { padding: 0; min-height: 0; }
+.sidebar-content .top-level > li > details > summary .group-label { padding-block: 0 var(--nc-space-2); }
+.sidebar-content .top-level > li > details > ul { margin-top: var(--nc-space-2); padding-top: 0; }
+/* Below 50rem the head keeps room above it. */
+@media (max-width: 49.99rem) { .content-panel:first-child { padding-top: var(--nc-space-6); } }

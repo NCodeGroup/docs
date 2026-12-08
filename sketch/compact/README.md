@@ -31,6 +31,23 @@ documentation uses the window's width.
 The text is not widened to the window: a line much past 90 characters is harder to read, and Ghostty's own text
 column is capped the same way. The window's width goes to the frame, not to the line.
 
+## The index is a rail
+
+The first pictures centred the text and its index together in the room after the navigation, as Ghostty does. At
+1878 px that left 255 px empty after the index, and with no frame around the sheet the index and that band read as one
+column about 520 px wide, wider than the live site's. `rail.css`, appended after `override.css`, puts the index in a
+rail at the window's right edge, as wide as the navigation (16 rem), and stands the text midway between the two rails:
+
+| Window | Navigation | Gap | Text column | Gap | Index rail |
+|---|---|---|---|---|---|
+| 1878 px | 256 | 259 | 848 (768 and its padding) | 259 | 256 |
+| 1440 px | 256 | 40 | 848 | 40 | 256 |
+| 1200 px | 256 | 0 | 688 | 0 | 256 |
+
+Below 72 rem the index is the bar above the text, as it is today. The hairline under a page's head is as wide as the
+text column. A group's name in the navigation sits 8 px above its list.
+
 ## Pictures
 
 - `1-landing-dark.png`, `2-guide-dark.png`, `3-guide-light.png`: the live site beside the sketch at 1878 px.
+- `4-guide-rail-dark.png`, `5-landing-rail-dark.png`: the live site, the first sketch and the rail, at 1878 px.

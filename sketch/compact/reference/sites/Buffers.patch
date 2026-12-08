@@ -1,0 +1,227 @@
+diff --git a/docs/site/_components/BufferCard.astro b/docs/site/_components/BufferCard.astro
+index e7d4f80..357f773 100644
+--- a/docs/site/_components/BufferCard.astro
++++ b/docs/site/_components/BufferCard.astro
+@@ -77,7 +77,6 @@ const tests = card.evidence.map(testLink);
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+   }
+   .buffer:target,
+   .buffer.is-chosen {
+diff --git a/docs/site/_components/EntryCard.astro b/docs/site/_components/EntryCard.astro
+index 6fcb043..3b1081b 100644
+--- a/docs/site/_components/EntryCard.astro
++++ b/docs/site/_components/EntryCard.astro
+@@ -32,7 +32,6 @@ const { title, id } = Astro.props;
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .entry:target {
+diff --git a/docs/site/_components/FixedBufferBars.astro b/docs/site/_components/FixedBufferBars.astro
+index a1c674a..8371bfe 100644
+--- a/docs/site/_components/FixedBufferBars.astro
++++ b/docs/site/_components/FixedBufferBars.astro
+@@ -130,7 +130,6 @@ const plain = (text: string) => text.replace(/`/g, '');
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-module);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .bars p,
+diff --git a/docs/site/_components/LeakCard.astro b/docs/site/_components/LeakCard.astro
+index 4cfa69d..64f0eaf 100644
+--- a/docs/site/_components/LeakCard.astro
++++ b/docs/site/_components/LeakCard.astro
+@@ -105,7 +105,6 @@ const titleId = `${id}-title`;
+     gap: var(--nc-space-4);
+     margin-block: var(--nc-space-5);
+     padding: var(--nc-space-5);
+-    box-shadow: var(--nc-elevation-flush);
+   }
+   .leak--full:target { border-color: var(--nc-color-primary-text); box-shadow: 0 0 0 1px var(--nc-color-primary-text); }
+   .leak__head { display: flex; align-items: center; gap: var(--nc-space-4); }
+diff --git a/docs/site/_components/LedgerRow.astro b/docs/site/_components/LedgerRow.astro
+index 8069fd2..ff61286 100644
+--- a/docs/site/_components/LedgerRow.astro
++++ b/docs/site/_components/LedgerRow.astro
+@@ -96,12 +96,11 @@ const parts = (name: string) => name.split('_');
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     overflow: hidden;
+   }
+   .row:target {
+     border-color: var(--nc-color-primary-text);
+-    box-shadow: 0 0 0 1px var(--nc-color-primary-text), var(--nc-elevation-flush);
++    box-shadow: 0 0 0 1px var(--nc-color-primary-text);
+   }
+   .row__head {
+     display: flex;
+diff --git a/docs/site/_components/LimitsBoundaryMap.astro b/docs/site/_components/LimitsBoundaryMap.astro
+index 6781ee7..98c1333 100644
+--- a/docs/site/_components/LimitsBoundaryMap.astro
++++ b/docs/site/_components/LimitsBoundaryMap.astro
+@@ -74,7 +74,6 @@ const code = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>');
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .map p { margin: 0; }
+diff --git a/docs/site/_components/MemoryStrip.astro b/docs/site/_components/MemoryStrip.astro
+index b9494f3..152c932 100644
+--- a/docs/site/_components/MemoryStrip.astro
++++ b/docs/site/_components/MemoryStrip.astro
+@@ -229,7 +229,6 @@ const id = Astro.props.id ?? name;
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-module);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .strip p { margin: 0; }
+@@ -272,7 +271,6 @@ const id = Astro.props.id ?? name;
+     border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+     border-radius: var(--nc-radius-plate);
+     background: var(--nc-color-well);
+-    box-shadow: var(--nc-elevation-recessed);
+   }
+   .strip__switch::before {
+     content: 'O';
+@@ -284,7 +282,6 @@ const id = Astro.props.id ?? name;
+     width: 1rem;
+     border-radius: 2px;
+     background: var(--nc-color-control);
+-    box-shadow: 0 1px 0 var(--nc-color-lip);
+     color: var(--nc-color-text-muted);
+     font-size: 0.5625rem;
+     font-weight: 700;
+@@ -318,16 +315,15 @@ const id = Astro.props.id ?? name;
+     border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+     border-radius: var(--nc-radius-control);
+     background: var(--nc-color-control);
+-    box-shadow: inset 0 1px 0 var(--nc-color-glint), 0 var(--nc-travel) 0 var(--nc-color-lip);
+     color: var(--nc-color-text);
+     font: inherit;
+     font-size: var(--sl-text-sm);
+     font-weight: 600;
+     cursor: pointer;
+-    transition: transform var(--nc-dur-press) var(--nc-ease-out), box-shadow var(--nc-dur-press) var(--nc-ease-out);
++    transition: background-color var(--nc-dur-quick) var(--nc-ease-out), border-color var(--nc-dur-quick) var(--nc-ease-out);
+   }
+   .strip__key:hover { background: var(--nc-color-control-hover); }
+-  .strip__key:active { transform: translateY(var(--nc-travel)); box-shadow: none; }
++  .strip__key:active { background: var(--nc-color-control-pressed); }
+   .strip__key:disabled { color: var(--nc-color-text-disabled); cursor: default; }
+   .strip__key:focus-visible,
+   .strip__controls input:focus-visible { outline: var(--nc-focus-width) solid var(--nc-color-focus); outline-offset: var(--nc-focus-gap); }
+diff --git a/docs/site/_components/OwnershipTimeline.astro b/docs/site/_components/OwnershipTimeline.astro
+index cbc7806..5d6b802 100644
+--- a/docs/site/_components/OwnershipTimeline.astro
++++ b/docs/site/_components/OwnershipTimeline.astro
+@@ -118,7 +118,6 @@ const kinds: Record<string, { kind: string; text: string }> = {
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-module);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .timeline__grid {
+diff --git a/docs/site/_components/QuickStartMemory.astro b/docs/site/_components/QuickStartMemory.astro
+index c199017..737cc41 100644
+--- a/docs/site/_components/QuickStartMemory.astro
++++ b/docs/site/_components/QuickStartMemory.astro
+@@ -176,7 +176,6 @@ const stills = [
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .qs p { margin: 0; }
+diff --git a/docs/site/_components/Related.astro b/docs/site/_components/Related.astro
+index 017d294..ccdf009 100644
+--- a/docs/site/_components/Related.astro
++++ b/docs/site/_components/Related.astro
+@@ -30,7 +30,6 @@
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     line-height: 1.3;
+   }
+   .related :global(li > strong:first-child) {
+diff --git a/docs/site/_components/ReleasePipeline.astro b/docs/site/_components/ReleasePipeline.astro
+index 24fc8dc..e22faf5 100644
+--- a/docs/site/_components/ReleasePipeline.astro
++++ b/docs/site/_components/ReleasePipeline.astro
+@@ -63,7 +63,6 @@ const stages = [
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .pipeline p { margin: 0; }
+diff --git a/docs/site/_components/SecretsAcrossAwaitTimeline.astro b/docs/site/_components/SecretsAcrossAwaitTimeline.astro
+index 5dbc406..bd67843 100644
+--- a/docs/site/_components/SecretsAcrossAwaitTimeline.astro
++++ b/docs/site/_components/SecretsAcrossAwaitTimeline.astro
+@@ -109,7 +109,6 @@ const lanes: Lane[] = [
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-module);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .await-timeline__lanes {
+diff --git a/docs/site/_components/WhichBuffer.astro b/docs/site/_components/WhichBuffer.astro
+index 84b870f..533421d 100644
+--- a/docs/site/_components/WhichBuffer.astro
++++ b/docs/site/_components/WhichBuffer.astro
+@@ -140,7 +140,6 @@ const plain = (text: string) => text.replace(/`/g, '');
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-module);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .picker p { margin: 0; }
+@@ -195,7 +194,7 @@ const plain = (text: string) => text.replace(/`/g, '');
+   }
+   .picker__answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--nc-space-3); }
+ 
+-  /* An answer is a large key: raised on its lip, pressed down when chosen. */
++  /* An answer is a large key, flat: an edge on a face. The chosen one takes the brand's wash and its edge. */
+   .picker__answer {
+     position: relative;
+     display: grid;
+@@ -206,17 +205,15 @@ const plain = (text: string) => text.replace(/`/g, '');
+     border: var(--nc-border-hair) solid var(--nc-color-border-strong);
+     border-radius: var(--nc-radius-control);
+     background: var(--nc-color-control);
+-    box-shadow: inset 0 1px 0 var(--nc-color-glint), 0 var(--nc-travel) 0 var(--nc-color-lip);
+     font-size: var(--sl-text-sm);
+     line-height: 1.3;
+     cursor: pointer;
+-    transition: transform var(--nc-dur-press) var(--nc-ease-out), box-shadow var(--nc-dur-press) var(--nc-ease-out);
++    transition: background-color var(--nc-dur-quick) var(--nc-ease-out), border-color var(--nc-dur-quick) var(--nc-ease-out);
+   }
+   .picker__answer:hover { background: var(--nc-color-control-hover); }
+   .picker__answer:has(input:checked) {
+-    transform: translateY(var(--nc-travel));
+-    background: var(--nc-color-control-pressed);
+-    box-shadow: inset 0 var(--nc-travel) 0 var(--nc-color-shade);
++    border-color: var(--nc-color-primary-subtle-border);
++    background: var(--nc-color-primary-subtle);
+   }
+   .picker__answer input {
+     position: absolute;

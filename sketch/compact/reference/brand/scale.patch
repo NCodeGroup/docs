@@ -1,0 +1,178 @@
+diff --git a/src/css/starlight.css b/src/css/starlight.css
+index 6764d6f..e94165a 100644
+--- a/src/css/starlight.css
++++ b/src/css/starlight.css
+@@ -29,15 +29,16 @@
+   /* Starlight paints its page with the black of its scale: the sheet of a page that is read. */
+   --sl-color-black: var(--nc-color-sheet);
+ 
+-  /* The page is the case; the sheet of text on it is the brightest surface. Starlight paints the inverted text on the
+-     accent (the skip link, the sidebar's current page, a file tree's highlight, the banner), so the pair is the brand
+-     as text on the brightest surface, turned over: a pairing the contrast gate measures for any tenant's color. */
++  /* A page that is read is one surface, the sheet: the site bar, the sidebar and the page stand on it, apart by
++     hairlines. Starlight paints the inverted text on the accent (the skip link, the sidebar's current page, a file
++     tree's highlight, the banner), so the pair is the brand as text on the brightest surface, turned over: a pairing
++     the contrast gate measures for any tenant's color. */
+   --sl-color-text: var(--nc-color-text);
+   --sl-color-text-accent: var(--nc-color-primary-text);
+   --sl-color-text-invert: var(--nc-color-surface-raised);
+-  --sl-color-bg: var(--nc-color-page);
+-  --sl-color-bg-nav: var(--nc-color-page);
+-  --sl-color-bg-sidebar: var(--nc-color-page);
++  --sl-color-bg: var(--nc-color-sheet);
++  --sl-color-bg-nav: var(--nc-color-sheet);
++  --sl-color-bg-sidebar: var(--nc-color-sheet);
+   --sl-color-bg-inline-code: var(--nc-color-code-tint);
+   --sl-color-bg-accent: var(--nc-color-primary-text);
+   --sl-color-hairline-light: var(--nc-color-border);
+@@ -71,8 +72,9 @@
+ 
+   /* Two voices: names and reading in Instrument Sans, every value in Martian Mono. Up to lg each of Starlight's steps
+      takes the scale's step of its size; from xl on, the step of its name. The headings take the steps of a page that is
+-     read: the title title-long, a section heading-long, a group subheading-long and the smallest heading lead's, on
+-     heading-long's line height. Text is the reading step, 17 pixels on a line of 1.75, and code 14. */
++     read: the title title-long's, a section heading-long's, a group subheading-long's and the smallest heading
++     lead's, on heading-long's line height. Text is the reading role's step, 16 pixels on a line of 1.625, and code 13,
++     at every width: a phone takes the same steps. */
+   --sl-font: var(--nc-font-sans);
+   --sl-font-mono: var(--nc-font-mono);
+   --sl-text-2xs: var(--nc-text-xs);
+@@ -86,15 +88,15 @@
+   --sl-text-4xl: var(--nc-text-4xl);
+   --sl-text-5xl: var(--nc-text-5xl);
+   --sl-text-6xl: var(--nc-text-6xl);
+-  --sl-text-body: var(--nc-text-reading);
++  --sl-text-body: var(--nc-text-base);
+   --sl-text-h1: var(--nc-text-title-long);
+   --sl-text-h2: var(--nc-text-heading-long);
+-  --sl-text-h3: var(--nc-text-subheading-long);
+-  --sl-text-h4: var(--nc-text-lg);
++  --sl-text-h3: var(--nc-text-lg);
++  --sl-text-h4: var(--nc-text-base);
+   --sl-text-h5: var(--nc-text-md);
+-  --sl-text-code: var(--nc-text-md);
++  --sl-text-code: var(--nc-text-sm);
+   --sl-line-height: var(--nc-leading-reading);
+-  --sl-line-height-headings: 1.25;
++  --sl-line-height-headings: 1.2727;
+ 
+   /* A part is flat: Starlight's small and medium shadows are none, and its large one is the one soft shadow, the
+      overlay's. */
+@@ -102,15 +104,16 @@
+   --sl-shadow-md: none;
+   --sl-shadow-lg: var(--nc-elevation-overlay);
+ 
+-  /* The site bar is 4rem high; the sidebar is the navigation with its gutters. The content column holds a listing
+-     line of 95 characters at 14 pixels inside its padding; running text keeps to the measure inside it. */
+-  --sl-nav-height: 4rem;
++  /* The site bar is 3.5rem high; the sidebar is the navigation's rail, and the rail of the page's index is as wide.
++     The content column holds a listing line of 95 characters at 13 pixels inside its padding; running text keeps to
++     the measure inside it. */
++  --sl-nav-height: 3.5rem;
+   --sl-nav-pad-x: 1.5rem;
+   --sl-nav-pad-y: var(--nc-space-3);
+   --sl-nav-gap: var(--nc-space-5);
+-  --sl-sidebar-width: 17rem;
++  --sl-sidebar-width: 16rem;
+   --sl-sidebar-pad-x: var(--nc-space-3);
+-  --sl-content-width: 53rem;
++  --sl-content-width: 50rem;
+   --sl-content-pad-x: var(--nc-bleed);
+   --sl-menu-button-size: var(--nc-control-md);
+ }
+@@ -123,13 +126,3 @@
+   }
+ }
+ 
+-/* On a phone, text is the body size, code 13 pixels, the title 32 and a section's heading 24. */
+-@media (max-width: 40rem) {
+-  :root,
+-  :root[data-theme='light'] {
+-    --sl-text-body: var(--nc-text-base);
+-    --sl-text-code: var(--nc-text-sm);
+-    --sl-text-h1: var(--nc-text-3xl);
+-    --sl-text-h2: var(--nc-text-2xl);
+-  }
+-}
+diff --git a/src/tokens.source.json b/src/tokens.source.json
+index badd0a3..4296d63 100644
+--- a/src/tokens.source.json
++++ b/src/tokens.source.json
+@@ -116,18 +116,15 @@
+         "$tier": "primitive", "$css": "text", "$type": "dimension", "$unit": "rem",
+         "2xs": { "value": 0.6875, "note": "11px: engraved labels" },
+         "xs": { "value": 0.75, "note": "12px" },
+-        "sm": { "value": 0.8125, "note": "13px: dense interface, code, field labels" },
+-        "md": { "value": 0.875, "note": "14px: interface" },
+-        "nav": { "value": 0.9375, "note": "15px: an entry of a documentation page's navigation" },
+-        "base": { "value": 1, "note": "16px" },
+-        "reading": { "value": 1.0625, "note": "17px: the text of a page that is read" },
+-        "lg": { "value": 1.125, "note": "18px: lead" },
++        "sm": { "value": 0.8125, "note": "13px: dense interface, code, field labels, the index and a group of a documentation page's navigation" },
++        "md": { "value": 0.875, "note": "14px: interface, and an entry of a documentation page's navigation" },
++        "base": { "value": 1, "note": "16px: text, and the text of a page that is read" },
++        "lg": { "value": 1.125, "note": "18px: the third heading level of a page that is read" },
+         "xl": { "value": 1.25, "note": "20px" },
+-        "subheading-long": { "value": 1.375, "note": "22px: the third heading level of a page that is read" },
++        "heading-long": { "value": 1.375, "note": "22px: a section of a page that is read" },
+         "2xl": { "value": 1.5, "note": "24px" },
+-        "heading-long": { "value": 1.75, "note": "28px: a section of a page that is read" },
++        "title-long": { "value": 1.875, "note": "30px: the title of a page that is read" },
+         "3xl": { "value": 2, "note": "32px" },
+-        "title-long": { "value": 2.25, "note": "36px: the title of a page that is read" },
+         "4xl": { "value": 2.5, "note": "40px" },
+         "5xl": { "value": 3, "note": "48px" },
+         "headline": { "value": 3.25, "note": "52px: the headline of a landing page" },
+@@ -139,7 +136,7 @@
+         "tight": 1.08,
+         "snug": 1.3,
+         "normal": 1.5,
+-        "reading": 1.75
++        "reading": 1.625
+       },
+       "tracking": {
+         "$tier": "primitive", "$css": "tracking", "$type": "dimension", "$unit": "em",
+@@ -188,7 +185,7 @@
+       "control-sm": { "value": 1.75, "unit": "rem", "note": "28px" },
+       "control-md": { "value": 2.25, "unit": "rem", "note": "36px" },
+       "control-lg": { "value": 2.75, "unit": "rem", "note": "44px: every control on a phone" },
+-      "measure": { "value": 42, "unit": "rem", "note": "the reading column of long-form documentation: about 86 characters at the reading size" },
++      "measure": { "value": 42, "unit": "rem", "note": "the reading column of long-form documentation: about 91 characters at the reading size" },
+       "bleed": { "value": 1.25, "unit": "rem", "note": "how far a listing or a table starts before the reading column, so its content lines up with the text" }
+     },
+ 
+@@ -367,24 +364,24 @@
+       "$note": "Type roles. Each names a family, a size, a line height, a weight, a width and a tracking from the primitives (or gives a number). tokens.css carries each as a font shorthand, --nc-type-<role>; width and tracking are set beside it.",
+       "headline": { "family": "sans", "size": "headline", "leading": 1.0769, "weight": "bold", "width": "text", "tracking": -0.03, "note": "the one headline of a landing page" },
+       "title": { "family": "sans", "size": "4xl", "leading": "tight", "weight": "semibold", "width": "text", "tracking": "display", "note": "the title of a page" },
+-      "title-long": { "family": "sans", "size": "title-long", "leading": 1.1944, "weight": "bold", "width": "text", "tracking": -0.02, "note": "the title of a page that is read" },
++      "title-long": { "family": "sans", "size": "title-long", "leading": 1.2667, "weight": "semibold", "width": "text", "tracking": "heading", "note": "the title of a page that is read" },
+       "heading": { "family": "sans", "size": "2xl", "leading": 1.18, "weight": "semibold", "width": "text", "tracking": "heading", "note": "a section" },
+-      "heading-long": { "family": "sans", "size": "heading-long", "leading": 1.25, "weight": "bold", "width": "text", "tracking": -0.02, "note": "a section of a page that is read" },
++      "heading-long": { "family": "sans", "size": "heading-long", "leading": 1.2727, "weight": "semibold", "width": "text", "tracking": "heading", "note": "a section of a page that is read" },
+       "subheading": { "family": "sans", "size": "xl", "leading": "snug", "weight": "semibold", "width": "text", "tracking": "heading", "note": "a group within a section, the title of a dialog" },
+-      "subheading-long": { "family": "sans", "size": "subheading-long", "leading": 1.3636, "weight": "bold", "width": "text", "tracking": -0.02, "note": "the third heading level of a page that is read" },
++      "subheading-long": { "family": "sans", "size": "lg", "leading": 1.3333, "weight": "semibold", "width": "text", "tracking": "heading", "note": "the third heading level of a page that is read" },
+       "minor": { "family": "sans", "size": "base", "leading": "snug", "weight": "semibold", "width": "text", "tracking": "normal", "note": "the smallest heading" },
+-      "lead": { "family": "sans", "size": "lg", "leading": 1.6111, "weight": "regular", "width": "text", "tracking": "normal", "note": "the first paragraph of a page that is read" },
++      "lead": { "family": "sans", "size": "base", "leading": 1.625, "weight": "regular", "width": "text", "tracking": "normal", "note": "the first paragraph of a page that is read" },
+       "body": { "family": "sans", "size": "base", "leading": "normal", "weight": "regular", "width": "text", "tracking": "normal", "note": "running text outside long-form pages" },
+-      "reading": { "family": "sans", "size": "reading", "leading": "reading", "weight": "regular", "width": "text", "tracking": "normal", "note": "the text of a page that is read, on the measure" },
+-      "nav": { "family": "sans", "size": "nav", "leading": 1.3333, "weight": "regular", "width": "text", "tracking": "normal", "note": "an entry of a documentation page's navigation" },
+-      "nav-current": { "family": "sans", "size": "nav", "leading": 1.3333, "weight": "medium", "width": "text", "tracking": "normal", "note": "the current entry of a documentation page's navigation" },
+-      "nav-group": { "family": "sans", "size": "base", "leading": 1.375, "weight": "semibold", "width": "text", "tracking": "normal", "note": "a group of a documentation page's navigation, in sentence case" },
+-      "index": { "family": "sans", "size": "md", "leading": 1.4286, "weight": "regular", "width": "text", "tracking": "normal", "note": "an entry of a page's index of its headings" },
++      "reading": { "family": "sans", "size": "base", "leading": "reading", "weight": "regular", "width": "text", "tracking": "normal", "note": "the text of a page that is read, on the measure" },
++      "nav": { "family": "sans", "size": "md", "leading": 1.4286, "weight": "regular", "width": "text", "tracking": "normal", "note": "an entry of a documentation page's navigation" },
++      "nav-current": { "family": "sans", "size": "md", "leading": 1.4286, "weight": "medium", "width": "text", "tracking": "normal", "note": "the current entry of a documentation page's navigation" },
++      "nav-group": { "family": "sans", "size": "sm", "leading": 1.3846, "weight": "semibold", "width": "text", "tracking": "normal", "note": "a group of a documentation page's navigation, in sentence case" },
++      "index": { "family": "sans", "size": "sm", "leading": 1.3846, "weight": "regular", "width": "text", "tracking": "normal", "note": "an entry of a page's index of its headings" },
+       "ui": { "family": "sans", "size": "md", "leading": "normal", "weight": "regular", "width": "text", "tracking": "normal", "note": "the interface" },
+       "field": { "family": "sans", "size": "sm", "leading": "snug", "weight": "semibold", "width": "text", "tracking": "normal", "note": "the label of a field: sentence case, because a form is read, not scanned" },
+       "label": { "family": "sans", "size": "2xs", "leading": 1.2, "weight": "semibold", "width": "label", "tracking": "label", "case": "uppercase", "note": "engraved: the kind of a boundary, and the one capitals label of a page that is read" },
+       "value": { "family": "mono", "size": "sm", "leading": 1.4, "weight": "medium", "width": "code", "tracking": -0.01, "note": "displayed: anything read off the system" },
+-      "code": { "family": "mono", "size": "md", "leading": 1.7143, "weight": "regular", "width": "code", "tracking": "normal", "note": "a listing" },
++      "code": { "family": "mono", "size": "sm", "leading": 1.6154, "weight": "regular", "width": "code", "tracking": "normal", "note": "a listing" },
+       "readout": { "family": "mono", "size": "xs", "leading": "flat", "weight": "medium", "width": "readout", "tracking": "normal", "note": "a short value on a screen" }
+     },
+ 

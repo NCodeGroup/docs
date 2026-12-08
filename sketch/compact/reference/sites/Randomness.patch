@@ -1,0 +1,24 @@
+diff --git a/docs/site/_components/EntryCard.astro b/docs/site/_components/EntryCard.astro
+index 9b33aba..8ba2da4 100644
+--- a/docs/site/_components/EntryCard.astro
++++ b/docs/site/_components/EntryCard.astro
+@@ -36,7 +36,6 @@ const { title, id } = Astro.props;
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+     color: var(--nc-color-text);
+   }
+   .entry:target {
+diff --git a/docs/site/_components/UseCard.astro b/docs/site/_components/UseCard.astro
+index be546ec..dc8b022 100644
+--- a/docs/site/_components/UseCard.astro
++++ b/docs/site/_components/UseCard.astro
+@@ -70,7 +70,6 @@ const badges = [
+     border: var(--nc-border-hair) solid var(--nc-color-border);
+     border-radius: var(--nc-radius-panel);
+     background: var(--nc-color-surface);
+-    box-shadow: var(--nc-elevation-flush);
+   }
+   .ucard:target,
+   .ucard.is-chosen {

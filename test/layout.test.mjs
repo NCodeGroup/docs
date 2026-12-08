@@ -9,6 +9,7 @@
 // Where it is not installed the tests are skipped and say so; DOCS_REQUIRE_BROWSER=1 makes that a failure,
 // as CI sets it.
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { before, describe, it } from 'node:test';
@@ -84,6 +85,74 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       );
     } finally {
       await browser.close();
+    }
+  });
+
+  /** A server on another origin that takes every request and answers none, as a badge service can stall. */
+  async function stalledOrigin() {
+    const server = createServer(() => {});
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return {
+      origin: `http://127.0.0.1:${server.address().port}`,
+      close: () =>
+        new Promise((closed) => {
+          server.closeAllConnections();
+          server.close(() => closed());
+        }),
+    };
+  }
+
+  it('draws an image from another origin as a blank badge, without waiting on that origin', async () => {
+    const other = await stalledOrigin();
+    const server = createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'text/html' });
+      response.end(
+        `<!doctype html><img src="${other.origin}/badge.svg" alt="A badge"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='7'/%3E" alt="">`,
+      );
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await launchBrowser(executable);
+    try {
+      const page = await browser.newPage({ origin });
+      await page.goto(`${origin}/`);
+      assert.deepEqual(
+        await page.evaluate('[...document.images].map((image) => [image.naturalWidth, image.naturalHeight])'),
+        [
+          [80, 20],
+          [5, 7],
+        ],
+      );
+    } finally {
+      await browser.close();
+      server.closeAllConnections();
+      server.close();
+      await other.close();
+    }
+  });
+
+  it('passes a page whose image from another origin never answers', async () => {
+    const other = await stalledOrigin();
+    try {
+      const folder = join(work, 'layout-other-origin');
+      rmSync(folder, { recursive: true, force: true });
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(
+        join(folder, 'index.html'),
+        `<!doctype html><main><p>A page <img src="${other.origin}/badge.svg" alt="A badge"></p></main>`,
+      );
+      writeFileSync(join(folder, '404.html'), '<!doctype html><p>Not found</p>');
+      assert.deepEqual(
+        await checkLayout({
+          out: folder,
+          base: BASE,
+          pages: [{ name: 'docs/site/index.mdx', path: '' }],
+          browser: executable,
+        }),
+        [],
+      );
+    } finally {
+      await other.close();
     }
   });
 

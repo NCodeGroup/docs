@@ -3,11 +3,16 @@
 
 // A Chromium-based browser driven over its DevTools pipe (--remote-debugging-pipe), so the layout check needs
 // no package and no download: the pipe is NUL-separated JSON on file descriptors 3 (commands) and 4 (replies
-// and events), and the toolchain's dependencies stay as ADR-1005 sets them.
+// and events), and the toolchain's dependencies stay as ADR-1005 sets them. A page opened for a site answers
+// requests to other origins itself (ADR-1029).
+import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+/** What a page is answered with for a request to another origin: a blank image the size of a badge (ADR-1029). */
+export const BADGE_STAND_IN = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"></svg>';
 
 /** How long a page may take to load, in milliseconds. */
 const LOAD_TIMEOUT = 30_000;
@@ -24,7 +29,7 @@ const COMMAND_TIMEOUT = 60_000;
  * start.
  *
  * @param {string} executable The path of a Chromium-based browser, or its command on PATH.
- * @returns {Promise<{ newPage: () => Promise<object>, close: () => Promise<void> }>}
+ * @returns {Promise<{ newPage: (options?: { origin?: string }) => Promise<object>, close: () => Promise<void> }>}
  */
 export async function launchBrowser(executable) {
   const profile = mkdtempSync(join(tmpdir(), 'ncode-layout-'));
@@ -131,11 +136,39 @@ export async function launchBrowser(executable) {
     );
   }
 
-  /** Opens a blank page in a tab of its own. */
-  async function newPage() {
+  /**
+   * Opens a blank page in a tab of its own. With origin, the page answers each http or https request to any other
+   * origin itself with BADGE_STAND_IN, so its load never waits on another host.
+   *
+   * @param {{ origin?: string }} [options]
+   */
+  async function newPage({ origin } = {}) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     await send('Page.enable', undefined, sessionId);
+    if (origin) {
+      listeners.add((message) => {
+        if (message.sessionId !== sessionId || message.method !== 'Fetch.requestPaused') return;
+        const { requestId, request } = message.params;
+        const { protocol, origin: from } = new URL(request.url);
+        const answer =
+          from === origin || !protocol.startsWith('http')
+            ? send('Fetch.continueRequest', { requestId }, sessionId)
+            : send(
+                'Fetch.fulfillRequest',
+                {
+                  requestId,
+                  responseCode: 200,
+                  responseHeaders: [{ name: 'content-type', value: 'image/svg+xml' }],
+                  body: Buffer.from(BADGE_STAND_IN).toString('base64'),
+                },
+                sessionId,
+              );
+        // A request the page cancelled has nothing left to answer.
+        answer.catch(() => {});
+      });
+      await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
+    }
     return {
       /** Sets the window's width, with a height of 900. */
       async setWidth(width) {

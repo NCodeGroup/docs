@@ -160,11 +160,13 @@ jobs:
       deploy: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 ```
 
-Every pull request builds the site, so a page that does not build fails its check, and keeps the result for a week
-as the `github-pages` artifact. The build job then loads every page in the runner's Google Chrome at 1440, 1280, 1024
-and 390 px, and fails when an element leaves its page's content column or hides part of its content sideways
-([CONTRACT.md](CONTRACT.md), sections 7 and 8). The artifact is uploaded first, so a failing pull request's site can
-still be browsed. Only a run on the default branch deploys. The three permissions are the most the
+Every pull request builds the site, so a page that does not build fails its check. The build job then loads every
+page in the runner's Google Chrome at 1440, 1280, 1024 and 390 px, and fails when an element leaves its page's content
+column or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8). A site that passes is
+kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails is kept for a week
+as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job leaves one
+`github-pages` artifact ([ADR-1030](docs/decisions/1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md)).
+Only a run on the default branch deploys. The three permissions are the most the
 called jobs use: the build job reads, and the deploy job, which runs none of the library's code, writes.
 
 | Input | Default | Meaning |

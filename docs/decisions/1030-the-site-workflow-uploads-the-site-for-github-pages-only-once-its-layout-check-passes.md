@@ -37,7 +37,7 @@ browsed.**
 
 ## Options considered
 
-- **Upload after the check, and nothing when it fails.** Rejected: a failing pull request's site could no longer be
+- **Upload after the check, and nothing when it fails.** Rejected: a failing pull request's site could not be
   downloaded and browsed, which is why ADR-1013 uploads first.
 - **Name the `github-pages` artifact by attempt, and have the deploy job read that name.** Rejected: re-running only a
   failed deploy job runs it in a later attempt than the upload, so it would look for a name no artifact has.

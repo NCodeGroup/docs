@@ -82,6 +82,44 @@ export function issueText(pinned, release) {
   return { title: `Update the brand to ${v}`, body: `${[intro, howTo, footer].join('\n\n')}\n` };
 }
 
+// The alerts a person opens the issue's body with to say what it needs and what it waits on, such as the Repositories
+// and Blocked by callouts of project-template ADR-0049. The watch keeps them when it rewrites the body, so a brand
+// update that waits on other work keeps saying so.
+const KEPT_ALERT = /^> \[!(?:NOTE|IMPORTANT)\]\s*$/;
+// The end of a title that says the issue waits, such as " (waits on #127)" or " (blocked on NCodeGroup/brand#95)".
+const WAIT_SUFFIX = / \((?:blocked|waits) on [^()\n]+\)$/;
+
+/** The `> [!NOTE]` and `> [!IMPORTANT]` callouts that open a body, joined by a blank line, or '' when none does. */
+export function leadingCallouts(body) {
+  const lines = String(body ?? '')
+    .replace(/\r\n/g, '\n')
+    .split('\n');
+  const kept = [];
+  let i = 0;
+  while (i < lines.length && KEPT_ALERT.test(lines[i])) {
+    let end = i + 1;
+    while (end < lines.length && lines[end].startsWith('>')) end++;
+    kept.push(lines.slice(i, end).join('\n'));
+    i = end;
+    while (i < lines.length && lines[i].trim() === '') i++;
+  }
+  return kept.join('\n\n');
+}
+
+/** The end of a title that says the issue waits, such as ' (waits on #127)', or ''. */
+export function waitSuffix(title) {
+  return WAIT_SUFFIX.exec(String(title ?? ''))?.[0] ?? '';
+}
+
+/** The watch's text for an open issue, keeping the callouts that open its body and the wait that ends its title. */
+export function keepWait(issue, text) {
+  const callouts = leadingCallouts(issue.body);
+  return {
+    title: `${text.title}${waitSuffix(issue.title)}`,
+    body: callouts ? `${callouts}\n\n${text.body}` : text.body,
+  };
+}
+
 /** What to do with the watch's issue: create, edit or close it, or leave it (`none`); `text` is null when current. */
 export function chooseAction(issues, text) {
   const issue = issues

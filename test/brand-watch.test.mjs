@@ -8,7 +8,15 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { chooseAction, issueText, newestRelease, runBrandWatch } from '../scripts/brand-watch.mjs';
+import {
+  chooseAction,
+  issueText,
+  keepWait,
+  leadingCallouts,
+  newestRelease,
+  runBrandWatch,
+  waitSuffix,
+} from '../scripts/brand-watch.mjs';
 import { root, work } from './helpers.mjs';
 
 const release = (tag_name, extra = {}) => ({
@@ -62,6 +70,56 @@ describe('issueText', () => {
 
   it('ends with one newline after the last sentence', () => {
     assert.ok(text.body.endsWith('.\n'));
+  });
+});
+
+describe('keepWait', () => {
+  const text = { title: 'Update the brand to 0.10.0', body: '<!-- brand-watch -->\nBody.\n' };
+  const callouts = [
+    '> [!NOTE]',
+    '> **Repositories:**',
+    '> - `NCodeGroup/docs`: this issue',
+    '',
+    '> [!IMPORTANT]',
+    "> Blocked by #127: don't start this yet.",
+  ].join('\n');
+
+  it('keeps the NOTE and IMPORTANT callouts that open a body, and nothing after them', () => {
+    assert.equal(leadingCallouts(`${callouts}\n\n<!-- brand-watch -->\nAn older body.\n`), callouts);
+    assert.equal(leadingCallouts(`${callouts.replace(/\n/g, '\r\n')}\r\n\r\nText.`), callouts);
+  });
+
+  it('keeps no callout that does not open the body, and no other kind of alert', () => {
+    assert.equal(leadingCallouts(`<!-- brand-watch -->\n${callouts}\n`), '');
+    assert.equal(leadingCallouts('> [!WARNING]\n> Careful.\n\nText.'), '');
+    assert.equal(leadingCallouts('> A quote.\n\n> [!NOTE]\n> Later.'), '');
+    assert.equal(leadingCallouts(undefined), '');
+  });
+
+  it("keeps a title's closing (waits on …) or (blocked on …), and nothing else", () => {
+    assert.equal(waitSuffix('Update the brand to 0.25.0 (waits on #127)'), ' (waits on #127)');
+    assert.equal(
+      waitSuffix('Update the brand to 0.25.0 (blocked on NCodeGroup/brand#95)'),
+      ' (blocked on NCodeGroup/brand#95)',
+    );
+    assert.equal(waitSuffix('Update the brand to 0.25.0'), '');
+    assert.equal(waitSuffix('Update the brand to 0.25.0 (waits on #127) now'), '');
+    assert.equal(waitSuffix('Update the brand (see #127)'), '');
+  });
+
+  it("puts the issue's callouts before the watch's body and its wait after the watch's title", () => {
+    const issue = {
+      title: 'Update the brand to 0.9.1 (waits on #127)',
+      body: `${callouts}\n\n<!-- brand-watch -->\nOld.\n`,
+    };
+    assert.deepEqual(keepWait(issue, text), {
+      title: 'Update the brand to 0.10.0 (waits on #127)',
+      body: `${callouts}\n\n${text.body}`,
+    });
+    assert.deepEqual(
+      keepWait({ title: 'Update the brand to 0.9.1', body: '<!-- brand-watch -->\nOld.\n' }, text),
+      text,
+    );
   });
 });
 

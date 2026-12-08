@@ -6,7 +6,7 @@
 // off the network.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BADGE_STAND_IN } from '../src/layout/browser.mjs';
@@ -25,17 +25,17 @@ export const work = join(root, '.work');
  * administrator, so there a test that needs one is skipped, and says why.
  */
 export function makesLinks() {
-  const probe = join(work, 'link-probe');
   mkdirSync(work, { recursive: true });
-  rmSync(probe, { force: true });
+  const probe = mkdtempSync(join(work, 'link-probe-'));
   try {
-    symlinkSync('.', probe);
+    symlinkSync('.', join(probe, 'link'));
+    return true;
   } catch (error) {
     if (error.code === 'EPERM') return false;
     throw error;
+  } finally {
+    rmSync(probe, { recursive: true, force: true });
   }
-  rmSync(probe);
-  return true;
 }
 export const withLinks = {
   skip: makesLinks()

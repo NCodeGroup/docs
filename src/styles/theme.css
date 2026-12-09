@@ -294,8 +294,7 @@ starlight-theme-select label,
   text-decoration: none;
   white-space: nowrap;
 }
-/* Off the brand's scale: 1.5rem is the mark's height in a bar of 3.5rem, a step under the 1.75rem the brand draws
-   it at in a bar of 4rem. */
+/* Off the brand's scale: 1.5rem is the mark's height in the site bar, which --sl-nav-height makes 3.5rem high. */
 .ncode-logo { height: 1.5rem; width: auto; flex: none; fill: var(--nc-color-logo); }
 .ncode-brand__product {
   padding-inline-start: var(--nc-space-4);

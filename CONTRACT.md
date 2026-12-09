@@ -584,9 +584,9 @@ inline-level, or when there is none and it comes first in an `li`, `div` or `sec
 [NCodeGroup/Buffers#118](https://github.com/NCodeGroup/Buffers/pull/118) read 31 pages and found what makes a page
 loud. The toolchain draws every page in the brand's calm style by itself: text at 16 px on a 42rem measure, headings
 at normal width, a navigation of words on a hairline, the navigation and the index as rails at the window's edges with
-the text between them on one surface, flat keys, quiet
-listings whose head names the file or the language, and sentence case everywhere but the index's name. What stays with
-an author is what a page says and how it is organised, and a page reads calmly when it keeps to these:
+the text between them on one surface, flat keys, quiet listings whose head names the file or the language, and sentence
+case everywhere but the index's name. What stays with an author is what a page says and how it is organised, and a page
+reads calmly when it keeps to these:
 
 - No page-kind plate: no label such as "GUIDE · reach a goal" above a title. The sidebar group says what kind of page
   it is.

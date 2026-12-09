@@ -1,6 +1,6 @@
 # 1025. The landing page is the toolchain's, and a site supplies its words
 
-- **Status:** Accepted (amended by 1030)
+- **Status:** Accepted (amended by 1031)
 - **Date:** 2026-12-07
 - **Deciders:** NCode Group
 - **Amends:** 1023

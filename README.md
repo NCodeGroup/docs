@@ -455,7 +455,7 @@ The theme draws a page in the brand's calm style: the site bar and the navigatio
 are quiet, on the brand's code surface with a head that names the file or the language. The frame is the window: the
 site bar spans it, the navigation is a rail at its start and the "On this page" index a rail at its end, the text
 column stands midway between them on one surface, and a hero with no image is one column
-([ADR-1030](docs/decisions/1030-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md)).
+([ADR-1031](docs/decisions/1031-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md)).
 The landing page's head, its badges and its situations are the toolchain's, drawn in the text column beside the page's
 index; the head is a page's head, and the site bar names the product
 ([ADR-1025](docs/decisions/1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)).

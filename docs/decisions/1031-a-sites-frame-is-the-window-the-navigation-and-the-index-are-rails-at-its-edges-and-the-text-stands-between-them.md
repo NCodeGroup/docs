@@ -1,4 +1,4 @@
-# 1030. A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them
+# 1031. A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them
 
 - **Status:** Accepted
 - **Date:** 2026-12-08

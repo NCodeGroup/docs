@@ -451,12 +451,13 @@ colour roles and its measures, and the Starlight properties `css/starlight.css` 
 or reads a step of a colour ramp or of the type scale, which a brand release may change, and the tests fail when either
 reads such a step or a custom property no vendored stylesheet defines
 ([ADR-1008](docs/decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)).
-The theme draws a page in the brand's calm style: the site bar and the navigation are words on the page, one sheet
-holds the page and its "On this page" index, and listings are quiet, on the brand's code surface with a head that names
-the file or the language. The frame is no wider than 90rem, in the middle of a wider window, and a hero with no image is
-one column
-([ADR-1023](docs/decisions/1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)).
-The landing page's hero, its badges and its situations are the toolchain's, drawn in the sheet beside the page's index
+The theme draws a page in the brand's calm style: the site bar and the navigation are words on the page, and listings
+are quiet, on the brand's code surface with a head that names the file or the language. The frame is the window: the
+site bar spans it, the navigation is a rail at its start and the "On this page" index a rail at its end, the text
+column stands midway between them on one surface, and a hero with no image is one column
+([ADR-1030](docs/decisions/1030-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md)).
+The landing page's head, its badges and its situations are the toolchain's, drawn in the text column beside the page's
+index; the head is a page's head, and the site bar names the product
 ([ADR-1025](docs/decisions/1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)).
 A product's site bar names its sections and its navigation shows the one being read, from `src/styles/product.css`, which
 only a product loads, so a library's pages are as Starlight lays them out

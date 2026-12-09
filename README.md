@@ -166,8 +166,8 @@ column or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sectio
 kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails is kept for a week
 as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job leaves one
 `github-pages` artifact ([ADR-1030](docs/decisions/1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md)).
-Only a run on the default branch deploys. The three permissions are the most the
-called jobs use: the build job reads, and the deploy job, which runs none of the library's code, writes.
+Only a run on the default branch deploys. The three permissions are the most the called jobs use: the build job
+reads, and the deploy job, which runs none of the library's code, writes.
 
 | Input | Default | Meaning |
 | --- | --- | --- |

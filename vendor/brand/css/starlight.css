@@ -1,4 +1,4 @@
-/* NCode Brand 0.18.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
+/* NCode Brand 0.27.0: css/starlight.css, copied by build.mjs from src/css/starlight.css; edit that file. Apache-2.0. */
 /*
  * Instrument for Starlight: Starlight's custom properties, mapped onto NCode's tokens.
  *
@@ -30,15 +30,16 @@
   /* Starlight paints its page with the black of its scale: the sheet of a page that is read. */
   --sl-color-black: var(--nc-color-sheet);
 
-  /* The page is the case; the sheet of text on it is the brightest surface. Starlight paints the inverted text on the
-     accent (the skip link, the sidebar's current page, a file tree's highlight, the banner), so the pair is the brand
-     as text on the brightest surface, turned over: a pairing the contrast gate measures for any tenant's color. */
+  /* A page that is read is one surface, the sheet: the site bar, the sidebar and the page stand on it, apart by
+     hairlines. Starlight paints the inverted text on the accent (the skip link, the sidebar's current page, a file
+     tree's highlight, the banner), so the pair is the brand as text on the brightest surface, turned over: a pairing
+     the contrast gate measures for any tenant's color. */
   --sl-color-text: var(--nc-color-text);
   --sl-color-text-accent: var(--nc-color-primary-text);
   --sl-color-text-invert: var(--nc-color-surface-raised);
-  --sl-color-bg: var(--nc-color-page);
-  --sl-color-bg-nav: var(--nc-color-page);
-  --sl-color-bg-sidebar: var(--nc-color-page);
+  --sl-color-bg: var(--nc-color-sheet);
+  --sl-color-bg-nav: var(--nc-color-sheet);
+  --sl-color-bg-sidebar: var(--nc-color-sheet);
   --sl-color-bg-inline-code: var(--nc-color-code-tint);
   --sl-color-bg-accent: var(--nc-color-primary-text);
   --sl-color-hairline-light: var(--nc-color-border);
@@ -72,8 +73,9 @@
 
   /* Two voices: names and reading in Instrument Sans, every value in Martian Mono. Up to lg each of Starlight's steps
      takes the scale's step of its size; from xl on, the step of its name. The headings take the steps of a page that is
-     read: the title title-long, a section heading-long, a group subheading-long and the smallest heading lead's, on
-     heading-long's line height. Text is the reading step, 17 pixels on a line of 1.75, and code 14. */
+     read: the title title-long's, a section heading-long's, a group subheading-long's and the smallest heading
+     lead's, on heading-long's line height. Text is the reading role's step, 16 pixels on a line of 1.625, and code 13,
+     at every width: a phone takes the same steps. */
   --sl-font: var(--nc-font-sans);
   --sl-font-mono: var(--nc-font-mono);
   --sl-text-2xs: var(--nc-text-xs);
@@ -87,30 +89,32 @@
   --sl-text-4xl: var(--nc-text-4xl);
   --sl-text-5xl: var(--nc-text-5xl);
   --sl-text-6xl: var(--nc-text-6xl);
-  --sl-text-body: var(--nc-text-reading);
+  --sl-text-body: var(--nc-text-base);
   --sl-text-h1: var(--nc-text-title-long);
   --sl-text-h2: var(--nc-text-heading-long);
-  --sl-text-h3: var(--nc-text-subheading-long);
-  --sl-text-h4: var(--nc-text-lg);
+  --sl-text-h3: var(--nc-text-lg);
+  --sl-text-h4: var(--nc-text-base);
   --sl-text-h5: var(--nc-text-md);
-  --sl-text-code: var(--nc-text-md);
+  --sl-text-code: var(--nc-text-sm);
   --sl-line-height: var(--nc-leading-reading);
-  --sl-line-height-headings: 1.25;
+  --sl-line-height-headings: 1.2727;
 
-  /* Depth is drawn with hard edges; the one soft shadow is the overlay's. */
-  --sl-shadow-sm: var(--nc-elevation-flush);
-  --sl-shadow-md: var(--nc-elevation-raised);
+  /* A part is flat: Starlight's small and medium shadows are none, and its large one is the one soft shadow, the
+     overlay's. */
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
   --sl-shadow-lg: var(--nc-elevation-overlay);
 
-  /* The site bar is 4rem high; the sidebar is the navigation with its gutters. The content column holds a listing
-     line of 95 characters at 14 pixels inside its padding; running text keeps to the measure inside it. */
-  --sl-nav-height: 4rem;
+  /* The site bar is 3.5rem high; the sidebar is the navigation's rail, and the rail of the page's index is as wide.
+     The content column holds a listing line of 95 characters at 13 pixels inside its padding; running text keeps to
+     the measure inside it. */
+  --sl-nav-height: 3.5rem;
   --sl-nav-pad-x: 1.5rem;
   --sl-nav-pad-y: var(--nc-space-3);
   --sl-nav-gap: var(--nc-space-5);
-  --sl-sidebar-width: 17rem;
+  --sl-sidebar-width: 16rem;
   --sl-sidebar-pad-x: var(--nc-space-3);
-  --sl-content-width: 53rem;
+  --sl-content-width: 50rem;
   --sl-content-pad-x: var(--nc-bleed);
   --sl-menu-button-size: var(--nc-control-md);
 }
@@ -120,16 +124,5 @@
   :root,
   :root[data-theme='light'] {
     --sl-content-pad-x: 2.5rem;
-  }
-}
-
-/* On a phone, text is the body size, code 13 pixels, the title 32 and a section's heading 24. */
-@media (max-width: 40rem) {
-  :root,
-  :root[data-theme='light'] {
-    --sl-text-body: var(--nc-text-base);
-    --sl-text-code: var(--nc-text-sm);
-    --sl-text-h1: var(--nc-text-3xl);
-    --sl-text-h2: var(--nc-text-2xl);
   }
 }

@@ -649,18 +649,21 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       await tab.evaluate(() => document.fonts.ready);
       const found = await tab.evaluate(() => {
         const brand = document.querySelector('a.site-title');
+        // The brand never shrinks below its content: when its grid track is too narrow, the cell around it clips it.
+        const cell = brand.parentElement;
         const probe = document.body.appendChild(document.createElement('div'));
         probe.style.width = 'var(--sl-sidebar-width)';
         const rail = probe.getBoundingClientRect().width;
         probe.remove();
         return {
-          brand: [brand.scrollWidth, brand.clientWidth],
+          brand: brand.getBoundingClientRect().right,
+          cell: cell.getBoundingClientRect().right,
           search: document.querySelector('site-search > button[data-open-modal]').getBoundingClientRect().width,
           rail,
         };
       });
       await tab.close();
-      assert.ok(found.brand[0] <= found.brand[1], `the brand needs ${found.brand[0]} px and has ${found.brand[1]} px`);
+      assert.ok(found.brand <= found.cell, `the brand ends at ${found.brand} px, past its cell at ${found.cell} px`);
       assert.ok(found.rail > 0, 'the brand sets no --sl-sidebar-width');
       assert.ok(found.search < found.rail, `the search field is ${found.search} px wide, not under ${found.rail} px`);
     });

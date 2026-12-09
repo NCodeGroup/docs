@@ -74,12 +74,26 @@ describe('the site workflow and the pnpm settings', () => {
     assert.doesNotMatch(workflow, /actions\/cache@/);
   });
 
-  it("check the layout of the built site in the runner's browser, after the upload", () => {
-    const build = job('build');
-    const upload = build.indexOf('actions/upload-pages-artifact@');
-    assert.ok(upload >= 0, 'the build job does not upload the site');
-    assert.ok(build.search(/^ +run: node scripts\/site\.mjs check$/m) > upload);
-    assert.doesNotMatch(build, /playwright|npx /);
+  it('upload the site for GitHub Pages only once the layout check has passed, and a failing site under its own name', () => {
+    // A step is the lines from its "- " at the build job's step indent to the next one.
+    const steps = job('build').split(/^ {6}- /m);
+    const check = steps.findIndex((step) => /^ +run: node scripts\/site\.mjs check$/m.test(step));
+    assert.ok(check >= 0, "the build job does not check the layout in the runner's browser");
+    assert.match(steps[check], /^ {8}id: layout$/m);
+    const uploads = steps.filter((step) => step.includes('actions/upload-pages-artifact@'));
+    assert.equal(
+      uploads.length,
+      2,
+      'the build job does not upload the site once to publish and once on a failed check',
+    );
+    assert.ok(steps.indexOf(uploads[0]) > check, 'the build job uploads the site before the layout check');
+    assert.doesNotMatch(uploads[0], /^ {8}if:|^ {10}name:/m);
+    assert.match(uploads[1], /^ {8}if: failure\(\) && steps\.layout\.outcome == 'failure'$/m);
+    assert.match(uploads[1], /^ {10}name: site-failing-layout-check-\$\{\{ github\.run_attempt \}\}$/m);
+  });
+
+  it("check the layout in the runner's Google Chrome, installing no browser through playwright or npx", () => {
+    assert.doesNotMatch(job('build'), /playwright|npx /);
   });
 
   it('take only releases at least three days old, and run no unreviewed build script (R3)', () => {

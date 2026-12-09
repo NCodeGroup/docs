@@ -6,7 +6,7 @@ name: Documentation site (reusable)
 #
 # Two jobs, so the job that runs the site's packages and the library's pages never holds a publishing permission:
 #   - build checks out the calling repository and this repository, installs exactly what pnpm-lock.yaml locks,
-#     builds the site, uploads it, and checks its layout in the runner's Google Chrome. Its token only reads: the
+#     builds the site, checks its layout in the runner's Google Chrome, and uploads it. Its token only reads: the
 #     two repositories, and the Pages settings that name the site's URL. A pull request, from a fork too, runs this
 #     job and nothing else;
 #   - deploy runs only when the caller asks for it and only on the caller's default branch, in the github-pages
@@ -121,19 +121,12 @@ jobs:
           # Such as https://buffers.ncode.io; empty unless this run deploys.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/site.mjs build
-      # The site as GitHub Pages takes it: one tar file, in an artifact named github-pages. Kept a week, so a pull
-      # request's build can be downloaded and browsed while it is reviewed.
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site/
-          retention-days: 7
       # Loads every page of the built site at 1440, 1280, 1024 and 390 px, and fails on an element that leaves its
       # content column or hides part of its content sideways (CONTRACT.md, sections 7 and 8). The browser is the
-      # Google Chrome of GitHub's Ubuntu image, which CHROME_BIN names, so nothing is installed or downloaded. It runs
-      # after the upload, so a failing pull request's site can still be browsed, and its failure still stops the
-      # deploy job.
+      # Google Chrome of GitHub's Ubuntu image, which CHROME_BIN names, so nothing is installed or downloaded. Its
+      # failure stops the job before the upload below, so the deploy job never runs for a site that fails it.
       - name: Check the layout
+        id: layout
         working-directory: toolchain
         env:
           DOCS_LIBRARY: ${{ github.workspace }}/library
@@ -142,6 +135,23 @@ jobs:
           # Such as https://buffers.ncode.io; empty unless this run deploys.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/site.mjs check
+      # The site as GitHub Pages takes it: one tar file, in an artifact named github-pages, uploaded only once the
+      # layout check has passed, so a run whose failed jobs are re-run holds one github-pages artifact for the deploy
+      # job (ADR-1030). Kept a week, so a pull request's build can be downloaded and browsed while it is reviewed.
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/
+          retention-days: 7
+      # A site that fails the layout check, kept a week under a name of its own for each attempt, so its pages can be
+      # downloaded and browsed, and the run never holds a second github-pages artifact (ADR-1030).
+      - name: Upload the site that failed the layout check
+        if: failure() && steps.layout.outcome == 'failure'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: site-failing-layout-check-${{ github.run_attempt }}
+          path: site/
+          retention-days: 7
 
   # Publishes the artifact the build job uploaded. A pull request's ref is refs/pull/<number>/merge, so only a push to
   # the caller's default branch, or a run started by hand on it, gets here; the github-pages environment, which an

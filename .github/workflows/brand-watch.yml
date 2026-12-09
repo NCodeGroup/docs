@@ -6,6 +6,8 @@ name: Brand watch
 # it once the lock pins the newest release. A brand release is taken as soon as it is published (ADR-1008), so the
 # watch names a release however young. scripts/brand-watch.mjs does the work; pnpm run watch:brand --dry-run shows
 # what it would do.
+# Rewriting the issue, it keeps the callouts that open its body and a "(waits on …)" or "(blocked on …)" that ends
+# its title, which say what a blocked update waits on (project-template ADR-0049).
 on:
   schedule:
     - cron: '30 7 * * *'

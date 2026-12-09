@@ -325,7 +325,7 @@ describe('the fixture landing page', () => {
     assert.equal(result.code, 0, result.output);
     const index = html('index.html');
     assert.match(index, /class="ncode-hero not-content"/);
-    assert.match(index, /class="ncode-hero__package"[^>]*>NCode\.Fixture</);
+    assert.doesNotMatch(index, /ncode-hero__package/);
     assert.match(index, /<h1 id="_top"[^>]*>Secrets that clean up after themselves\.<\/h1>/);
 
     const install = index.slice(index.indexOf('class="ncode-hero__install"'));
@@ -498,7 +498,7 @@ describe('a landing page that breaks a rule', () => {
 
 describe('the fixture landing page in a browser', { skip: executable ? false : missing }, () => {
   const base = '/Fixture/';
-  const heroParts = ['ncode-hero__package', 'h1', 'ncode-hero__tagline', 'ncode-hero__actions', 'ncode-hero__install'];
+  const heroParts = ['h1', 'ncode-hero__tagline', 'ncode-hero__actions', 'ncode-hero__install'];
   let site;
   let browser;
 
@@ -573,19 +573,16 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
       imageHeights: [...list.querySelectorAll('img')].map((image) => image.getBoundingClientRect().height),
       // The wrapper also holds the anchor link's hidden label.
       headingBefore: heading.at(-1)?.querySelector('h2')?.textContent.trim(),
-      packageColour: style(part('ncode-hero__package')).color,
-      primaryText: read('color', 'var(--nc-color-primary-text)'),
       taglineColour: style(part('ncode-hero__tagline')).color,
       secondaryText: read('color', 'var(--nc-color-text-secondary)'),
       h1Size: style(part('h1')).fontSize,
-      headlineSize: read('font', 'var(--nc-type-headline)'),
       pageTitleSize: read('font-size', 'var(--sl-text-h1)'),
       buttons: hero.querySelectorAll('.ncode-hero__actions a.sl-link-button').length,
       installText: part('ncode-hero__install').textContent,
       installWidth: part('ncode-hero__install').getBoundingClientRect().width,
       installRight: part('ncode-hero__install').getBoundingClientRect().right,
       heroBorder: style(hero).borderBottomStyle,
-      tocWidth: document.querySelector('.ncode-sheet starlight-toc')?.getBoundingClientRect().width ?? 0,
+      tocWidth: document.querySelector('.ncode-columns starlight-toc')?.getBoundingClientRect().width ?? 0,
       hasToc: document.documentElement.hasAttribute('data-has-toc'),
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
@@ -624,13 +621,11 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
       try {
         const found = await page.evaluate(measure, heroParts);
         assertHeroParts(found);
-        assert.notEqual(found.primaryText, 'rgba(0, 0, 0, 0)', 'the brand defines no primary text colour');
-        assert.equal(found.packageColour, found.primaryText, `${scheme}: the package line's colour`);
         assert.equal(found.taglineColour, found.secondaryText, `${scheme}: the tagline's colour`);
-        assert.equal(found.h1Size, found.headlineSize, `${scheme}: the headline's size`);
+        assert.equal(found.h1Size, found.pageTitleSize, `${scheme}: the headline's size`);
         assert.equal(found.buttons, 2);
         assert.ok(found.installText.includes('dotnet add package NCode.Fixture'));
-        assert.ok(found.installWidth <= 512, `the install command is ${found.installWidth} px wide`);
+        assert.ok(found.installWidth <= 448, `the install command is ${found.installWidth} px wide`);
         assert.equal(found.heroBorder, 'solid');
         assert.ok(found.tocWidth > 0, 'the page lost its index');
         assertBadges(found);

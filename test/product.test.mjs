@@ -389,6 +389,28 @@ describe('the product fixture in a browser', { skip: executable ? false : missin
     }
   });
 
+  it('keeps what the search field shows inside its edge, and its keys where they fit', async () => {
+    for (const width of [800, 820, 900, 1440]) {
+      const page = await open('server/upgrade/', width, 900);
+      try {
+        const found = await page.evaluate(() => {
+          const field = document.querySelector('site-search > button[data-open-modal]');
+          const border = Number.parseFloat(getComputedStyle(field).borderRightWidth);
+          const edge = field.getBoundingClientRect().right - border;
+          const shown = [...field.children].filter((part) => part.getClientRects().length > 0);
+          return {
+            past: shown.filter((part) => part.getBoundingClientRect().right > edge + 0.5).map((part) => part.localName),
+            keys: shown.some((part) => part.localName === 'kbd'),
+          };
+        });
+        assert.deepEqual(found.past, [], `at ${width} px these reach past the search field's edge`);
+        if (width === 1440) assert.ok(found.keys, 'the search field shows no keys at 1440 px');
+      } finally {
+        await page.context().close();
+      }
+    }
+  });
+
   it('lists the sections above the entries in the menu at 390 px', async () => {
     const page = await open('clients/web/', 390, 844);
     try {

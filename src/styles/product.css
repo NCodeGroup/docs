@@ -62,9 +62,20 @@
     justify-content: flex-end;
   }
 
+  /* The field is the query container of its parts, so the keys can be hidden by its width, not the window's. */
   .ncode-bar site-search > button[data-open-modal] {
     width: min(var(--sl-sidebar-width), 100%);
     min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* Off the brand's scale: 9rem is the room the magnifier, the word and the Ctrl K keys take, with a little to spare.
+     In a window up to about 54rem the sections leave the field narrower than that, so there it hides the keys, as
+     Starlight does on a phone, rather than let them reach past its edge. */
+  @container (width < 9rem) {
+    .ncode-bar site-search > button > kbd {
+      display: none;
+    }
   }
 }
 

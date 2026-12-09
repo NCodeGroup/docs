@@ -126,11 +126,17 @@ describe('the product fixture', () => {
 
   it('draws the hero of a site without a package from its title and description, with no install command', () => {
     const html = built.find(({ file }) => file === 'index.html')?.html ?? '';
-    assert.match(html, /class="ncode-hero__package"[^>]*>NCode\.FixtureProduct</);
+    // The head holds the headline and the description; the site bar alone names the product.
+    const start = html.indexOf('class="ncode-hero not-content"');
+    assert.ok(start !== -1, 'the landing page has no hero');
+    const hero = html.slice(start, html.indexOf('class="ncode-hero__actions"', start));
+    assert.match(hero, /^class="ncode-hero not-content"><h1 id="_top"[^>]*>One server, two clients\.<\/h1>/);
     assert.match(
-      html,
+      hero,
       /class="ncode-hero__tagline"[^>]*>A stand-in product with a server and two clients, laid out on the product master page\.</,
     );
+    assert.doesNotMatch(hero, /FixtureProduct/);
+    assert.match(/<header\b.*?<\/header>/s.exec(html)?.[0] ?? '', /FixtureProduct/);
     assert.doesNotMatch(html, /ncode-hero__install/);
   });
 
@@ -380,6 +386,28 @@ describe('the product fixture in a browser', { skip: executable ? false : missin
       assert.ok(scroll <= client, `the page scrolls sideways: ${scroll} px in ${client} px`);
     } finally {
       await page.context().close();
+    }
+  });
+
+  it('keeps what the search field shows inside its edge, and its keys where they fit', async () => {
+    for (const width of [800, 820, 900, 1440]) {
+      const page = await open('server/upgrade/', width, 900);
+      try {
+        const found = await page.evaluate(() => {
+          const field = document.querySelector('site-search > button[data-open-modal]');
+          const border = Number.parseFloat(getComputedStyle(field).borderRightWidth);
+          const edge = field.getBoundingClientRect().right - border;
+          const shown = [...field.children].filter((part) => part.getClientRects().length > 0);
+          return {
+            past: shown.filter((part) => part.getBoundingClientRect().right > edge + 0.5).map((part) => part.localName),
+            keys: shown.some((part) => part.localName === 'kbd'),
+          };
+        });
+        assert.deepEqual(found.past, [], `at ${width} px these reach past the search field's edge`);
+        if (width === 1440) assert.ok(found.keys, 'the search field shows no keys at 1440 px');
+      } finally {
+        await page.context().close();
+      }
     }
   });
 

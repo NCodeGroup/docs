@@ -6,21 +6,22 @@
 // phone's window no page scrolls sideways and a Markdown table is a stack of labelled rows, from 40rem up a wide one
 // fits the content column and breaks the code in its cells only between words, even beside a column of prose, and a
 // code listing that scrolls marks its edge and keeps its focus ring in view. In a wide window the navigation and the
-// sheet, which holds the page and its index, stand together in the middle at the measures the design gives, the
+// index are rails at the window's edges with the text midway between them, at the measures the design gives, a group
+// inside a group is set as an entry, a page with no index starts its text where a page with one does, the
 // navigation's current entry is set in the brand's nav-current role, a weight above the others, the 404 page's hero
 // with no picture is one column, and the content column is as wide as CONTRACT.md says at each width the layout check
-// loads.
+// loads. At 820 px the brand keeps its width and the search field gives way.
 //
 // The browser is the headless Chromium that the locked playwright-core names. "pnpm run browser"
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
 // skipped and says so; DOCS_REQUIRE_BROWSER=1 makes that a failure, as CI sets it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
-import { build, root, serve, visit } from './helpers.mjs';
+import { build, copyOfFixture, root, serve, visit } from './helpers.mjs';
 
 let browser;
 let missing;
@@ -233,40 +234,38 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     assert.deepEqual(found, { picture: false, columns: 1, container: true });
   });
 
-  it('draws a documentation page at 1440 px as the design measures it, in the light and the dark scheme', async () => {
+  it("draws a documentation page in the compact frame at 1440 px, in the light and the dark scheme, with the rails at a 2400 px window's edges", async () => {
     for (const colorScheme of ['light', 'dark']) {
       const tab = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme });
       await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
       await tab.evaluate(() => document.fonts.ready);
       const found = await tab.evaluate(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-        const header = box('header.header');
+        const background = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
         const pane = box('.sidebar-pane');
-        const sheet = box('.ncode-sheet');
-        const index = box('starlight-toc');
+        const index = box('aside.right-sidebar-container');
+        const text = box('.sl-markdown-content');
+        const columns = getComputedStyle(document.querySelector('.ncode-columns'));
         const probe = document.body.appendChild(document.createElement('span'));
         probe.style.backgroundColor = 'var(--nc-color-sheet)';
         const surface = getComputedStyle(probe).backgroundColor;
         probe.remove();
         return {
-          header: Math.round(header.height),
+          header: Math.round(box('header.header').height),
+          paneStart: Math.round(pane.left),
           pane: Math.round(pane.width),
-          gap: Math.round(sheet.left - pane.right),
-          drop: Math.round(sheet.top - header.bottom),
-          holds: document.querySelector('.ncode-sheet').contains(document.querySelector('starlight-toc')),
-          inside:
-            index.left >= sheet.left &&
-            index.right <= sheet.right &&
-            index.top >= sheet.top &&
-            index.bottom <= sheet.bottom,
+          indexEnd: Math.round(index.right) - document.documentElement.clientWidth,
+          index: Math.round(index.width),
+          even: Math.abs(text.left - pane.right - (index.left - text.right)) <= 1,
           size: getComputedStyle(document.querySelector('.sl-markdown-content')).fontSize,
           measure: getComputedStyle(document.querySelector('.sl-markdown-content > p')).maxWidth,
           surface,
-          background: getComputedStyle(document.querySelector('.ncode-sheet')).backgroundColor,
+          backgrounds: [background('body'), background('header.header'), background('.sidebar-pane')],
+          border: ['Top', 'Right', 'Bottom', 'Left'].map((side) => columns[`border${side}Style`]),
         };
       });
       await tab.close();
-      // An undefined token computes to transparent on the sheet and on the probe alike, so equality alone would pass.
+      // An undefined token computes to transparent on the parts and on the probe alike, so equality alone would pass.
       assert.notEqual(
         found.surface,
         'rgba(0, 0, 0, 0)',
@@ -275,22 +274,23 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       assert.deepEqual(
         found,
         {
-          header: 64,
-          pane: 272,
-          gap: 24,
-          drop: 24,
-          holds: true,
-          inside: true,
-          size: '17px',
+          header: 56,
+          paneStart: 0,
+          pane: 256,
+          indexEnd: 0,
+          index: 256,
+          even: true,
+          size: '16px',
           measure: '672px',
           surface: found.surface,
-          background: found.surface,
+          backgrounds: [found.surface, found.surface, found.surface],
+          border: ['none', 'none', 'none', 'none'],
         },
         `the page at 1440 px in the ${colorScheme} scheme`,
       );
     }
 
-    // In a wide window the frame stands in the middle, and the sheet ends at the gutter the navigation starts at.
+    // Nothing caps the frame: in a wide window the site bar keeps its padding at the edges, and the rails stay there.
     const tab = await browser.newPage({ viewport: { width: 2400, height: 900 } });
     await visit(tab, `${site.origin}${BASE}guides/derive-a-key/`);
     await tab.evaluate(() => document.fonts.ready);
@@ -300,13 +300,12 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       return {
         before: Math.round(box('a.site-title').left),
         after: Math.round(window - box('.right-group').right),
-        edge: window - box('.sidebar-pane').left - box('.ncode-sheet').right,
+        pane: Math.round(box('.sidebar-pane').left),
+        index: Math.round(window - box('aside.right-sidebar-container').right),
       };
     });
     await tab.close();
-    assert.ok(wide.before > 200, `a 2400 px window leaves a margin, not ${wide.before} px`);
-    assert.ok(Math.abs(wide.before - wide.after) <= 1, `the margins differ: ${wide.before} and ${wide.after} px`);
-    assert.ok(Math.abs(wide.edge) <= 1, `the sheet ends ${wide.edge} px from the gutter the navigation starts at`);
+    assert.deepEqual(wide, { before: 24, after: 24, pane: 0, index: 0 }, 'the frame in a 2400 px window');
   });
 
   it("draws the index's first entry, and no other, in the current colour at the top of a page", async () => {
@@ -391,8 +390,8 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   it("gives a page's content column the widths CONTRACT.md states", async () => {
     const contract = readFileSync(join(root, 'CONTRACT.md'), 'utf8');
     // The table of section 7, each row as [window, rem, px], the narrowest column beside the index as [rem, px], the
-    // widest as [rem, px], which is the column beside the index in a wide window, where the frame sets it, and the
-    // window, to the nearest 10 px, that the widest column is reached in.
+    // widest as [rem, px], which is the column beside the index in a wide window, where the brand's content width sets
+    // it, and the window, to the nearest 10 px, that the widest column is reached in.
     const rows = [...contract.matchAll(/^\| (\d+) px \| about (\d+)rem \((\d+) px\)/gm)].map((row) =>
       row.slice(1).map(Number),
     );
@@ -425,7 +424,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     for (const window of WIDTHS) measured.push([window, ...about((await column(window))[0])]);
     // 1152 px is 72rem, the narrowest window with the index beside the page.
     const [narrowest] = await column(1152);
-    // In a 2400 px window the frame, not the brand's content width, sets the column: the widest it gets.
+    // In a 2400 px window the brand's content width sets the column: the widest it gets.
     const [content, cap] = await column(2400);
     assert.ok(narrowest < content && content <= cap, `the widest column is ${content} px, past the brand's ${cap}`);
     // The narrowest window that gives the page its widest column, found by halving between one too narrow and one
@@ -451,7 +450,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     );
   });
 
-  it('makes a navigation entry a small control high and a link button a large one, in every window', async () => {
+  it('makes a navigation entry a small control high, and a link button a control high and a large one on a phone', async () => {
     const heights = async (width) => {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
       await visit(tab, `${site.origin}${BASE}`);
@@ -477,7 +476,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const desk = await heights(1440);
     const [small, medium, large] = desk.controls;
     assert.ok(0 < small && small < medium && medium < large, `the brand's controls are ${desk.controls} px high`);
-    assert.deepEqual([desk.entry, desk.button], [small, large]);
+    assert.deepEqual([desk.entry, desk.button], [small, medium]);
     const held = await heights(390);
     assert.deepEqual([held.entry, held.button], [large, large]);
   });
@@ -612,6 +611,101 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       assert.deepEqual({ background: found.background, edge: found.edge }, { background: found.tint, edge: 'none' });
     }
     assert.notEqual(dark.tint, light.tint, 'the dark scheme draws its own code tint');
+  });
+
+  describe('a copy of the fixture with a long product name, a group inside a group and a page with no index', () => {
+    let changed;
+
+    before(async () => {
+      const library = copyOfFixture('browser-frame');
+      const config = join(library, 'docs', 'site', 'site.config.json');
+      const text = readFileSync(config, 'utf8');
+      const product = '"product": "Fixture"';
+      const concepts = '{ "label": "Concepts", "items": ["concepts/how-sealing-works"] }';
+      assert.ok(text.includes(product) && text.includes(concepts), 'the fixture names its product and Concepts group');
+      writeFileSync(
+        config,
+        text
+          .replace(product, '"product": "Fixture.Extensions.Hosting"')
+          .replace(
+            concepts,
+            '{ "label": "Concepts", "items": [{ "label": "Sealing", "items": ["concepts/how-sealing-works"] }] }',
+          ),
+      );
+      const behaviour = join(library, 'docs', 'site', 'reference', 'behaviour.mdx');
+      writeFileSync(behaviour, readFileSync(behaviour, 'utf8').replace(/^---\r?\n/, '---\ntableOfContents: false\n'));
+      const result = build('browser-frame', { library });
+      assert.equal(result.code, 0, result.output);
+      changed = await serve(result.out, BASE);
+    });
+
+    after(async () => {
+      await changed?.close();
+    });
+
+    it('keeps the brand whole and narrows the search field at 820 px', async () => {
+      const tab = await browser.newPage({ viewport: { width: 820, height: 900 } });
+      await visit(tab, `${changed.origin}${BASE}guides/derive-a-key/`);
+      await tab.evaluate(() => document.fonts.ready);
+      const found = await tab.evaluate(() => {
+        const brand = document.querySelector('a.site-title');
+        // The brand never shrinks below its content: when its grid track is too narrow, the cell around it clips it.
+        const cell = brand.parentElement;
+        const probe = document.body.appendChild(document.createElement('div'));
+        probe.style.width = 'var(--sl-sidebar-width)';
+        const rail = probe.getBoundingClientRect().width;
+        probe.remove();
+        return {
+          brand: brand.getBoundingClientRect().right,
+          cell: cell.getBoundingClientRect().right,
+          search: document.querySelector('site-search > button[data-open-modal]').getBoundingClientRect().width,
+          rail,
+        };
+      });
+      await tab.close();
+      assert.ok(found.brand <= found.cell, `the brand ends at ${found.brand} px, past its cell at ${found.cell} px`);
+      assert.ok(found.rail > 0, 'the brand sets no --sl-sidebar-width');
+      assert.ok(found.search < found.rail, `the search field is ${found.search} px wide, not under ${found.rail} px`);
+    });
+
+    it("sets a group inside a group in an entry's size and weight, not a top-level group's", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await visit(tab, `${changed.origin}${BASE}concepts/how-sealing-works/`);
+      await tab.evaluate(() => document.fonts.ready);
+      const found = await tab.evaluate(() => {
+        const font = (selector) => {
+          const style = getComputedStyle(document.querySelector(selector));
+          return [style.fontSize, style.fontWeight];
+        };
+        return {
+          inner: font('.sidebar-content details details > summary .group-label'),
+          entry: font('.sidebar-content a:not([aria-current])'),
+          group: font('.sidebar-content .top-level > li > details > summary .group-label'),
+        };
+      });
+      await tab.close();
+      assert.deepEqual(found.inner, found.entry, "the inner group's name is set as an entry");
+      assert.notDeepEqual(found.inner, found.group, "the inner group's name is set as a top-level group's");
+    });
+
+    it('starts the text column of a page with no index where it starts on a page with one', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      const start = async (path) => {
+        await visit(tab, `${changed.origin}${BASE}${path}`);
+        return tab.evaluate(() => ({
+          toc: document.documentElement.hasAttribute('data-has-toc'),
+          left: document.querySelector('.sl-markdown-content').getBoundingClientRect().left,
+        }));
+      };
+      const withIndex = await start('guides/derive-a-key/');
+      const without = await start('reference/behaviour/');
+      await tab.close();
+      assert.deepEqual([withIndex.toc, without.toc], [true, false], 'one page has an index and the other none');
+      assert.ok(
+        Math.abs(withIndex.left - without.left) <= 0.5,
+        `the text starts at ${without.left} px with no index and at ${withIndex.left} px with one`,
+      );
+    });
   });
 
   it('asks no other origin for anything', () => {

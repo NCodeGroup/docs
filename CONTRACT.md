@@ -204,7 +204,7 @@ word, so check its spelling.
 ### The landing page
 
 `index.mdx` at the root of the content folder is the landing page, and a folder's `index.mdx` is that folder's page,
-under the rules of any other page. The toolchain draws the landing page's head, the hero, inside the sheet; the page
+under the rules of any other page. The toolchain draws the landing page's head, the hero, in the text column; the page
 keeps its navigation and its "On this page" index. A site writes the words:
 
 ```mdx
@@ -225,9 +225,10 @@ hero:
 ---
 ```
 
-The hero is, in order, the package's ID (or the site's `title` without `package`); the headline, `hero.title`, at most
-two lines; the line, `hero.tagline`, one paragraph, else the site's `description`; the keys, `hero.actions`, a primary
-one to the quick start and at most one secondary; and `dotnet add package <id>` with `package`. A hairline ends it.
+The hero is a page's head, in order: the headline, `hero.title`, at most two lines, set as the page's title; the line,
+`hero.tagline`, one paragraph, else the site's `description`, set as a lead; the keys, `hero.actions`, a primary one to
+the quick start and at most one secondary; and `dotnet add package <id>` with `package`. A hairline ends it. The site
+bar names the product, so the hero does not.
 
 Its sections are second-level headings from this table, in order. A page leaves out one it has nothing for and adds
 none:
@@ -480,24 +481,23 @@ text styles stay off it. It ships no client-side script that loads from another 
 and `.css` file under `_components/` before it starts, and stops on a `--nc-` token the brand does not define or on a
 step of a ramp or scale, naming the file and the token.
 
-A page's content column is as wide as the window leaves it, in the sheet beside the navigation and, from 72rem (1152
-px), beside the page's "On this page" index, which stands inside the sheet, 13rem wide. Measured on the fixture in
-headless Chromium, 2026-12-06, at the widths the layout check loads; `pnpm run test` measures them again and fails
-when this table differs:
+A page's content column is as wide as the window leaves it between the navigation, a rail at the window's start, and,
+from 72rem (1152 px), the page's "On this page" index, a rail at the window's end as wide as the navigation. Measured
+on the fixture in headless Chromium, 2026-12-08, at the widths the layout check loads; `pnpm run test` measures them
+again and fails when this table differs:
 
 | Window | Content column |
 | --- | --- |
-| 1440 px | about 48rem (766 px), beside the index |
-| 1280 px | about 38rem (606 px), beside the index |
-| 1024 px | about 37rem (598 px); the index is a menu under the site bar |
+| 1440 px | about 50rem (800 px), beside the index |
+| 1280 px | about 43rem (688 px), beside the index |
+| 1024 px | about 43rem (688 px); the index is a menu under the site bar |
 | 390 px | about 22rem (350 px) |
 
-The column is never wider than about 51rem (814 px) beside the index: the frame, no wider than 90rem, holds the
-navigation, the sheet and its index, and leaves the page that much of the 53rem (848 px) the brand gives a listing. A
-page with no index, `tableOfContents: false`, has a wider column, up to those 53rem. A page with an index reaches it in
-a window about 1490 px wide; in a wider one the navigation and the sheet stay together in the middle of the window, and
-the rest is margin on both sides. The column is narrowest beside the index in a window of 72rem, about 30rem (478 px).
-Design a component for a column of about 30rem that still reads at 20rem. Lay out data with more than three or four
+The column is never wider than about 50rem (800 px), the width the brand gives a listing: it stands midway between the
+two rails, and in a wider window the room on each side of it grows. A page with an index reaches it in a window about
+1390 px wide. A page with no index, `tableOfContents: false`, keeps the index's rail, so its column is as wide and
+starts in the same place. The column is narrowest beside the index in a window of 72rem, about 35rem (560 px).
+Design a component for a column of about 35rem that still reads at 20rem. Lay out data with more than three or four
 columns, or with long identifiers, as a card per entry with its fields labelled, not as a wide table. Never give an
 element a `min-width` wider than the column.
 
@@ -582,10 +582,11 @@ inline-level, or when there is none and it comes first in an `li`, `div` or `sec
 
 [NCodeGroup/Buffers#114](https://github.com/NCodeGroup/Buffers/pull/114) and
 [NCodeGroup/Buffers#118](https://github.com/NCodeGroup/Buffers/pull/118) read 31 pages and found what makes a page
-loud. The toolchain draws every page in the brand's calm style by itself: text at 17 px on a 42rem measure, headings
-at normal width, a navigation of words on a hairline, one sheet that holds the page and its index, flat keys, quiet
-listings whose head names the file or the language, and sentence case everywhere but the index's name. What stays with
-an author is what a page says and how it is organised, and a page reads calmly when it keeps to these:
+loud. The toolchain draws every page in the brand's calm style by itself: text at 16 px on a 42rem measure, headings
+at normal width, a navigation of words on a hairline, the navigation and the index as rails at the window's edges with
+the text between them on one surface, flat keys, quiet listings whose head names the file or the language, and sentence
+case everywhere but the index's name. What stays with an author is what a page says and how it is organised, and a page
+reads calmly when it keeps to these:
 
 - No page-kind plate: no label such as "GUIDE · reach a goal" above a title. The sidebar group says what kind of page
   it is.

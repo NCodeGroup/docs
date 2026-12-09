@@ -66,9 +66,8 @@ From the approved design, which gives each with its reason:
 
 ## Consequences
 
-- The content column follows the window, `--sl-sidebar-width` and `--sl-content-width`: about 50rem from a window of
-  1392 px up, and about 35rem beside the index at 72rem. `CONTRACT.md` section 7 states the measured widths, and the
-  browser test fails, naming each number, when a brand release moves them.
+- The content column follows the window, `--sl-sidebar-width` and `--sl-content-width`. `CONTRACT.md` section 7
+  states its measured widths, and the browser test fails, naming each number, when a brand release moves them.
 - A site changes nothing: it takes the frame with the toolchain's release through its pin.
 - A Starlight release that renames `.right-sidebar-container`, `.main-pane`, `.sidebar-pane` or the index's markup
   fails the browser tests.

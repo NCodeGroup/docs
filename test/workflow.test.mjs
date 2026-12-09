@@ -90,6 +90,9 @@ describe('the site workflow and the pnpm settings', () => {
     assert.doesNotMatch(uploads[0], /^ {8}if:|^ {10}name:/m);
     assert.match(uploads[1], /^ {8}if: failure\(\) && steps\.layout\.outcome == 'failure'$/m);
     assert.match(uploads[1], /^ {10}name: site-failing-layout-check-\$\{\{ github\.run_attempt \}\}$/m);
+  });
+
+  it("check the layout in the runner's Google Chrome, installing no browser through playwright or npx", () => {
     assert.doesNotMatch(job('build'), /playwright|npx /);
   });
 

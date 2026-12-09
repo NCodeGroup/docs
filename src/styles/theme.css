@@ -9,7 +9,10 @@
  * the tokens. customCss in astro.config.mjs loads them before this file. The rules below depend on the
  * markup of one Starlight version, so they live here, beside the version they were written for:
  *
- *   One framed part   the sheet holds the page and its index inside one hairline edge.
+ *   One surface       the site bar, the navigation, the text and its index stand on one colour, the brand's
+ *                     sheet, apart by hairlines and space; no part is framed.
+ *   The window        the site bar spans it, the navigation is a rail at its start and the index a rail at
+ *                     its end, and the text column stands midway between them.
  *   Words on the page the site bar and the navigation are words on a hairline, not parts of a case.
  *   One accent        the brand as text says state: the current entry, a link.
  *   Sentence case     but the index's name, which the label role sets.
@@ -75,8 +78,8 @@ h3,
 .sl-markdown-content h4:not(:where(.not-content *)) { font-size: var(--sl-text-h4); }
 .sl-markdown-content h5:not(:where(.not-content *)) { font-size: var(--sl-text-h5); }
 
-/* Running text is read: the reading role, at the size css/starlight.css gives the body (17 px, 16 on a
-   phone), on the measure section 5 gives it. */
+/* Running text is read: the reading role, at the size css/starlight.css gives the body, on the measure
+   section 5 gives it. */
 .sl-markdown-content {
   font: var(--nc-type-reading);
   font-size: var(--sl-text-body);
@@ -142,15 +145,10 @@ site-search kbd > kbd {
 
 /* ================================================================== 2. Shared parts */
 
-/* The frame: the navigation and the sheet stand together in the middle of a wide window, no wider than the
-   brand's widest frame. The gutter is what a wider window leaves on each side, or the page's own margin;
-   sections 3 to 5 give it to the site bar, the navigation and the sheet. A percentage in it is of the
-   window's width wherever it is read. */
-:root {
-  --ncode-frame: 90rem;
-  --ncode-gutter: max(var(--nc-space-6), (100% - var(--ncode-frame)) / 2);
-  --ncode-index-width: 13rem;
-}
+/* The frame is the window. The site bar spans it (section 3); from 50rem the navigation is a rail at its start
+   (section 4); from 72rem the index is a rail at its end, as wide as the navigation, and the text column stands
+   midway between the two (sections 5 and 7). Nothing caps the frame: in a wider window the rails stay at the
+   edges and the room on each side of the text grows. */
 
 .ncode-icon {
   width: 1rem;
@@ -278,17 +276,13 @@ starlight-theme-select label,
 
 /* ================================================================== 3. The site bar */
 
-/* Words on the page over a hairline: the bar has no case and no plate. Its height is Starlight's, which
-   css/starlight.css sets to the brand's 4rem. */
-.page > .header {
-  background: var(--nc-color-page);
-  border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
-}
+/* Words over a hairline, from one edge of the window to the other: the bar has no case and no plate. Its
+   height, its side padding and its colour are Starlight's, which css/starlight.css sets. */
+.page > .header { border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
 @media (min-width: 50rem) {
-  .page > .header { padding-inline: var(--ncode-gutter); }
-  /* The search stands at the end, before the tools. */
-  .page > .header > .header { grid-template-columns: minmax(0, 1fr) auto auto; }
-  site-search { justify-self: end; }
+  /* The brand keeps its width; the search field stands at the end, before the tools, and gives way first. */
+  .page > .header > .header:not(.ncode-bar) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .page > .header > .header:not(.ncode-bar) > :has(> site-search) { min-width: 0; justify-content: flex-end; }
 }
 
 .ncode-brand {
@@ -300,14 +294,15 @@ starlight-theme-select label,
   text-decoration: none;
   white-space: nowrap;
 }
-.ncode-logo { height: 1.75rem; width: auto; flex: none; fill: var(--nc-color-logo); }
+/* Off the brand's scale: 1.5rem is the mark's height in a bar of 3.5rem, a step under the 1.75rem the brand draws
+   it at in a bar of 4rem. */
+.ncode-logo { height: 1.5rem; width: auto; flex: none; fill: var(--nc-color-logo); }
 .ncode-brand__product {
   padding-inline-start: var(--nc-space-4);
   border-inline-start: var(--nc-border-hair) solid var(--nc-color-border);
-  font: var(--nc-type-nav-group);
-  font-size: var(--sl-text-lg);
-  font-stretch: var(--nc-type-nav-group-stretch);
-  letter-spacing: var(--nc-type-nav-group-tracking);
+  font: var(--nc-type-minor);
+  font-stretch: var(--nc-type-minor-stretch);
+  letter-spacing: var(--nc-type-minor-tracking);
   line-height: normal;
 }
 
@@ -317,7 +312,8 @@ site-search > button[data-open-modal] {
 }
 @media (min-width: 50rem) {
   site-search > button[data-open-modal] {
-    width: var(--sl-sidebar-width);
+    width: min(var(--sl-sidebar-width), 100%);
+    min-width: 0;
     max-width: none;
     min-height: var(--nc-control-md);
     border: var(--nc-border-hair) solid var(--nc-color-border);
@@ -384,13 +380,12 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 
 /* ================================================================== 4. The navigation */
 
-/* From 50rem the navigation is words on the page, standing at the gutter, as wide as Starlight's sidebar. */
+/* From 50rem the navigation is a rail at the window's start, as wide as Starlight's sidebar, with a hairline at
+   its end. Its words start under the brand: the rail is padded at its sides as the site bar is. */
 @media (min-width: 50rem) {
   .sidebar-pane {
-    inset-inline-start: var(--ncode-gutter);
     width: var(--sl-sidebar-width);
-    border-inline-end: 0;
-    background: var(--nc-color-page);
+    border-inline-end: var(--nc-border-hair) solid var(--nc-color-border);
     padding: 0;
     scrollbar-gutter: auto;
     scrollbar-width: thin;
@@ -398,7 +393,7 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
   .sidebar-content {
     height: auto;
     min-height: 0;
-    padding: var(--nc-space-7) 0 var(--nc-space-6);
+    padding: var(--nc-space-6) var(--sl-nav-pad-x) var(--nc-space-8);
     gap: 0;
     border: 0;
     background: none;
@@ -406,19 +401,21 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
   .sidebar-content::after { content: none; }
 }
 
-/* A top-level group's name is a nav-group label with no caret, and 32 px of space stands between groups. */
+/* A top-level group's name is a nav-group label with no caret, 8 px above its list, and 24 px of space stands
+   between groups. The room under the name is the summary's alone: the parts inside it add none. */
 .sidebar-content .large { display: block; }
 .sidebar-content .top-level > li > details > summary,
 .sidebar-content .top-level > li > details > summary .large,
 .sidebar-content .top-level > li > details > summary .group-label {
-  padding: 0 0 var(--nc-space-3);
+  padding: 0;
   color: var(--nc-color-text);
   font: var(--nc-type-nav-group);
   font-stretch: var(--nc-type-nav-group-stretch);
   letter-spacing: var(--nc-type-nav-group-tracking);
 }
+.sidebar-content .top-level > li > details > summary { padding-bottom: var(--nc-space-3); }
 .sidebar-content .top-level > li > details > summary .caret { display: none; }
-.sidebar-content .top-level > li + li { margin-top: var(--nc-space-7); }
+.sidebar-content .top-level > li + li { margin-top: var(--nc-space-6); }
 
 /* A group's list stands on a hairline. */
 .sidebar-content details > ul {
@@ -428,14 +425,22 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 }
 .sidebar-content ul ul li { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
 
-/* A group inside a group is a nav label of its own, a step in. */
+/* A group inside a group is an entry that opens, a step in: the nav role, as high as an entry, with its caret.
+   Starlight sets a group's name large and bold on the parts inside the summary, so they take the summary's role. */
 .sidebar-content details details > summary {
-  padding: var(--nc-space-2) 0 var(--nc-space-2) var(--nc-space-5);
+  padding: 0.375rem 0 0.375rem var(--nc-space-5);
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-nav);
   font-stretch: var(--nc-type-nav-stretch);
   letter-spacing: var(--nc-type-nav-tracking);
 }
+.sidebar-content details details > summary :is(.large, .group-label) {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.sidebar-content details details > summary:hover { color: var(--nc-color-text); }
 .sidebar-content details details > ul { margin-inline-start: var(--nc-space-5); }
 
 /* An entry is a word on the hairline; the brand's colour on the line and the word, and the nav-current role's weight,
@@ -476,7 +481,7 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 .sidebar-content a[aria-current='page']::after { content: none; }
 
 @media (max-width: 49.99rem) {
-  /* Below 50rem the navigation is a sheet over the page: an entry is as high as a control on a phone. */
+  /* Below 50rem the navigation is a menu over the page: an entry is as high as a control on a phone. */
   /* The current entry's role sets its size too, so it is named here to stay the size of the others. */
   .sidebar-content a,
   .sidebar-content a[aria-current='page'] {
@@ -487,11 +492,13 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
   }
 }
 
-/* ================================================================== 5. The sheet, the head and the text */
+/* ================================================================== 5. The columns, the head and the text */
 
-/* The page is one sheet: it holds the text and, at its end, the index (TwoColumnContent.astro puts them
-   inside div.ncode-sheet). Below 50rem it is the page's whole width with no edge; the page itself is the
-   sheet's colour, so nothing frames it. */
+/* The text and its index stand in div.ncode-columns (TwoColumnContent.astro). From 72rem a page with the
+   navigation is two columns: the text's, and the index's rail at the window's end, as wide as the navigation.
+   The rail's column stays on a page with no index, so the text column stands in one place on every page.
+   Starlight centres the text in its column from 72rem; below that the text starts beside the navigation.
+   Nothing is framed: the page is one surface, the colour css/starlight.css gives Starlight's background. */
 main {
   --sl-main-pad: 0;
   margin: 0;
@@ -499,41 +506,27 @@ main {
   background: none;
   box-shadow: none;
 }
-.ncode-sheet { background: var(--nc-color-sheet); }
-@media (min-width: 50rem) {
-  /* No overflow rule here: anything but visible would stop the index from sticking under the site bar. */
-  .ncode-sheet {
-    margin-block: var(--nc-space-6);
-    border: var(--nc-border-hair) solid var(--nc-color-border);
-    border-radius: var(--nc-radius-module);
-  }
-  /* The gutter stands on each side of the navigation and the sheet together; the sheet starts one space
-     after the navigation. */
-  .main-frame { padding-inline: var(--ncode-gutter); }
-  [data-has-sidebar] .main-frame {
-    padding-inline-start: calc(var(--ncode-gutter) + var(--sl-sidebar-width) + var(--nc-space-6));
-  }
-}
-/* The text starts at the sheet's left edge; it is not centred in the column. */
-.ncode-sheet .main-pane { --sl-content-margin-inline: 0; }
 @media (min-width: 72rem) {
-  :root[data-has-toc] .ncode-sheet {
+  :root[data-has-sidebar] .ncode-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(var(--ncode-index-width) + var(--sl-content-pad-x));
+    grid-template-columns: minmax(0, 1fr) var(--sl-sidebar-width);
     align-items: start;
   }
-  :root[data-has-toc] .ncode-sheet .main-pane { grid-column: 1; grid-row: 1; min-width: 0; }
-  :root[data-has-toc] .ncode-sheet .right-sidebar-container { grid-column: 2; grid-row: 1; align-self: stretch; }
+  :root[data-has-sidebar] .ncode-columns .main-pane { grid-column: 1; grid-row: 1; min-width: 0; }
+  :root[data-has-sidebar] .ncode-columns .right-sidebar-container { grid-column: 2; grid-row: 1; align-self: stretch; }
 }
 
-/* The head: the title and its description as the lead, set apart from the text by a hairline's room. */
-.content-panel { padding-block: 0; }
+/* The head: the title and its description as the lead, set apart from the text by a hairline's room. The
+   hairline is as wide as the text column, so the column draws it, not the panel, which is as wide as the room. */
+.content-panel { padding-block: 0; border-top: 0; }
+.content-panel:first-child { padding-top: var(--nc-space-6); }
+.content-panel:last-child { padding-bottom: var(--nc-space-8); }
 @media (min-width: 50rem) {
-  .content-panel:first-child { padding-top: var(--sl-content-pad-x); }
-  .content-panel:last-child { padding-bottom: var(--sl-content-pad-x); }
+  .content-panel:first-child { padding-top: var(--nc-space-8); }
+  .content-panel:last-child { padding-bottom: var(--nc-space-9); }
 }
 .content-panel:has(> .sl-container > h1#_top) { padding-bottom: var(--nc-space-7); }
-.content-panel + .content-panel {
+.content-panel + .content-panel > .sl-container {
   padding-top: var(--nc-space-7);
   border-top: var(--nc-border-hair) solid var(--nc-color-border);
 }
@@ -548,15 +541,15 @@ h1#_top { color: var(--nc-color-text); font-size: var(--sl-text-h1); }
   text-wrap: pretty;
 }
 
-/* Running text keeps the brand's reading measure; listings, tables, tabs and cards may use the whole sheet. */
+/* Running text keeps the brand's reading measure; listings, tables, tabs and cards may use the whole column. */
 .sl-markdown-content > :where(p, ul, ol, dl, blockquote, .starlight-aside, .sl-heading-wrapper, h1, h2, h3, h4, h5, h6, details):not(:where(.not-content *)) {
   max-width: var(--nc-measure);
 }
 /* Space before a line: the gap between parts, and more before a heading than after it. */
 .sl-markdown-content > * + *:not(:where(.not-content *)) { margin-top: var(--nc-space-6); }
-.sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: var(--nc-space-9); }
+.sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: var(--nc-space-8); }
 .sl-markdown-content > .sl-heading-wrapper.level-h2 + * { margin-top: var(--nc-space-5); }
-.sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: var(--nc-space-8); }
+.sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: var(--nc-space-7); }
 .sl-markdown-content > .sl-heading-wrapper.level-h3 + * { margin-top: var(--nc-space-4); }
 .sl-markdown-content li + li { margin-top: var(--nc-space-3); }
 
@@ -766,9 +759,9 @@ starlight-tabs .tab > [role='tab'][aria-selected='true'] {
 }
 starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 
-/* ---- Cards: a hairline edge on the sheet; a card that is a link answers the pointer with the brand's tint. */
+/* ---- Cards: a hairline edge on the page; a card that is a link answers the pointer with the brand's tint. */
 .card {
-  padding: var(--nc-space-6);
+  padding: var(--nc-space-5);
   border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-panel);
   background: none;
@@ -785,7 +778,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 /* Off the brand's scale: the line-height of 1.55 is a leading the brand keeps private, so no public role gives it. */
 .card .body { color: var(--nc-color-text-secondary); font-size: var(--sl-text-sm); line-height: 1.55; }
 .sl-link-card {
-  padding: var(--nc-space-5) var(--nc-space-6);
+  padding: var(--nc-space-4) var(--nc-space-5);
   gap: var(--nc-space-3);
   border: var(--nc-border-hair) solid var(--nc-color-border);
   border-radius: var(--nc-radius-panel);
@@ -811,10 +804,11 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
   .card-grid { gap: var(--nc-space-4); }
 }
 
-/* ---- Link buttons: flat keys, a large control high at every width; the primary one carries the brand. */
+/* ---- Link buttons: flat keys, a control high, and a large control high on a phone; the primary one carries the
+   brand. */
 .sl-link-button {
-  min-height: var(--nc-control-lg);
-  padding: 0 var(--nc-space-6);
+  min-height: var(--nc-control-md);
+  padding: 0 var(--nc-space-5);
   gap: var(--nc-space-3);
   font: var(--nc-type-minor);
   font-size: var(--sl-text-sm);
@@ -823,7 +817,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
   line-height: 1;
 }
 @media (max-width: 40rem) {
-  .sl-link-button { font-size: var(--sl-text-base); }
+  .sl-link-button { min-height: var(--nc-control-lg); font-size: var(--sl-text-base); }
 }
 .sl-link-button.primary {
   border-color: var(--nc-color-primary);
@@ -836,7 +830,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 .sl-link-button.secondary { border-color: var(--nc-color-border-strong); background: transparent; }
 .sl-link-button.minimal { border-color: transparent; background: transparent; }
 
-/* ---- The foot of the sheet: edit link, date, previous and next. */
+/* ---- The foot of the page: edit link, date, previous and next. */
 footer .meta { margin-top: var(--nc-space-8); color: var(--nc-color-text-muted); font-size: var(--sl-text-xs); }
 footer .meta a { color: var(--nc-color-text-secondary); }
 footer .meta a:hover { color: var(--nc-color-text); }
@@ -883,7 +877,10 @@ footer .meta a:hover { color: var(--nc-color-text); }
 }
 .pagination-links svg { color: var(--nc-color-text); width: 1rem; height: 1rem; }
 
-/* ---- The landing page (ADR-1025): the toolchain's hero, then the page's sections, in the sheet beside its index. */
+/* ---- The landing page (ADR-1025): its head, then the page's sections, in the text column beside the index. The
+   head is a page's head with two parts more: the headline is the page's title, set by section 1 as any title is,
+   and the line under it is a lead; then come the keys and the command that installs the package. The site bar
+   names the product, so the head does not. */
 .ncode-hero {
   display: grid;
   /* One track no wider than the column: a track sized by its content grows to the install command's width on a
@@ -893,38 +890,18 @@ footer .meta a:hover { color: var(--nc-color-text); }
   padding-bottom: var(--nc-space-7);
   border-bottom: var(--nc-border-hair) solid var(--nc-color-border);
 }
-.ncode-hero__package {
-  color: var(--nc-color-primary-text);
-  font: var(--nc-type-code);
-  font-size: var(--sl-text-xs);
-  font-stretch: var(--nc-type-code-stretch);
-  letter-spacing: var(--nc-type-code-tracking);
-}
-.ncode-hero h1#_top {
-  color: var(--nc-color-text);
-  font: var(--nc-type-headline);
-  font-stretch: var(--nc-type-headline-stretch);
-  letter-spacing: var(--nc-type-headline-tracking);
-  text-wrap: balance;
-}
-@media (max-width: 49.99rem) {
-  /* On a narrow window the headline takes a page title's size. */
-  .ncode-hero h1#_top { font-size: var(--sl-text-h1); line-height: var(--sl-line-height-headings); }
-}
 .ncode-hero__tagline {
   max-width: var(--nc-measure);
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-lead);
   font-stretch: var(--nc-type-lead-stretch);
   letter-spacing: var(--nc-type-lead-tracking);
-  /* Off the brand's scale: the design sets the hero's line at 20 px, Starlight's --sl-text-xl, a step above the lead
-     role's 18 px, so the one line under the headline reads as its subtitle. */
-  font-size: var(--sl-text-xl);
   text-wrap: pretty;
 }
 .ncode-hero__actions { display: flex; flex-wrap: wrap; gap: var(--nc-space-4); }
-/* Off the brand's scale: 32rem is the 512 px the design gives the install command, narrower than the measure. */
-.ncode-hero__install { max-width: 32rem; }
+/* Off the brand's scale: 28rem holds the longest install command of an NCode package on one line at the code
+   role's size, narrower than the measure. */
+.ncode-hero__install { max-width: 28rem; }
 .ncode-hero__install .expressive-code { margin: 0; }
 /* The first section starts a hairline's room under the hero. */
 .ncode-hero + .sl-markdown-content { margin-top: var(--nc-space-7); }
@@ -959,7 +936,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
 }
 .ncode-situations > ul > li > ul { margin-top: var(--nc-space-4); padding: 0; list-style: none; }
 
-/* The API map (src/components/ApiMap.astro): a table whose rows are cards on the sheet, each cell under its column's
+/* The API map (src/components/ApiMap.astro): a table whose rows are cards on the page, each cell under its column's
    name, side by side where the card has room. Its head is hidden from sight and read by a screen reader. */
 .ncode-api-map { margin-block: var(--nc-space-5); color: var(--nc-color-text); font: var(--nc-type-ui); }
 .ncode-api-map table { display: block; width: 100%; margin: 0; border: 0; }
@@ -998,7 +975,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
   outline-offset: var(--nc-focus-gap);
 }
 
-/* ---- Starlight's hero, on a page with one and no navigation, such as the 404 page: copy set straight on the sheet,
+/* ---- Starlight's hero, on a page with one and no navigation, such as the 404 page: copy set straight on the page,
    flat. */
 :root[data-has-hero]:not([data-has-sidebar]) { --sl-content-width: 81rem; }
 /* A hero with no picture is its copy alone: one column, so the headline has the width of the page. Starlight
@@ -1014,13 +991,7 @@ footer .meta a:hover { color: var(--nc-color-text); }
 /* Off the brand's scale: 56rem is wider than --nc-measure and --sl-content-width, the headline's line on the landing
    page. */
 .hero .copy > * { max-width: 56rem; }
-.hero h1 {
-  color: var(--nc-color-text);
-  font: var(--nc-type-headline);
-  font-size: clamp(var(--sl-text-4xl), 1.5rem + 2.5vw, var(--sl-text-6xl));
-  font-stretch: var(--nc-type-headline-stretch);
-  letter-spacing: var(--nc-type-headline-tracking);
-}
+/* Its headline is a page's title, which section 1 sets: no page of a documentation site takes the headline role. */
 /* Off the brand's scale: the line-height of 1.5 is named only by the private --nc-leading-normal, so no public role
    gives it. */
 .hero .copy > .tagline { max-width: var(--nc-measure); color: var(--nc-color-text-secondary); font-size: var(--sl-text-lg); line-height: 1.5; text-wrap: pretty; }
@@ -1029,18 +1000,20 @@ footer .meta a:hover { color: var(--nc-color-text); }
 /* ================================================================== 7. The index */
 
 @media (min-width: 72rem) {
-  /* The index sticks under the site bar while the page scrolls, inside the sheet's edge. */
+  /* The index sticks under the site bar while the page scrolls, in its rail at the window's end. It starts level
+     with the page's title and ends where the site bar's last word does: the rail is padded at its end as the site
+     bar is. */
   .right-sidebar {
     position: sticky;
-    top: calc(var(--sl-nav-height) + var(--nc-space-6));
-    max-height: calc(100vh - var(--sl-nav-height) - 2 * var(--nc-space-6));
+    top: var(--sl-nav-height);
+    max-height: calc(100vh - var(--sl-nav-height));
     overflow-y: auto;
     scrollbar-width: none;
-    padding: var(--sl-content-pad-x) var(--sl-content-pad-x) var(--sl-content-pad-x) 0;
+    padding: var(--nc-space-8) var(--sl-nav-pad-x) var(--nc-space-8) var(--nc-space-5);
     border-inline-start: 0;
   }
   .right-sidebar-panel { padding: 0; }
-  .right-sidebar-panel .sl-container { width: auto; max-width: var(--ncode-index-width); }
+  .right-sidebar-panel .sl-container { width: auto; max-width: none; }
 }
 starlight-toc h2 {
   margin-bottom: var(--nc-space-4);
@@ -1071,7 +1044,7 @@ starlight-toc:not(:has(a[aria-current='true'])) nav > ul > li:first-child > a {
   color: var(--nc-color-primary-text);
 }
 
-mobile-starlight-toc nav { border-top: 0; border-bottom: var(--nc-border-hair) solid var(--nc-color-border); background: var(--nc-color-page); }
+mobile-starlight-toc nav { border-top: 0; border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
 mobile-starlight-toc summary { border-bottom: 0; }
 mobile-starlight-toc .toggle {
   border: var(--nc-border-hair) solid transparent;
@@ -1218,7 +1191,8 @@ mobile-starlight-toc .dropdown {
 /* ================================================================== 9. Print and motion */
 
 @media print {
-  .ncode-sheet { border: 0; }
+  /* The index is not printed, so its rail gives its room to the text. */
+  :root[data-has-sidebar] .ncode-columns { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }

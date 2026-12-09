@@ -2,11 +2,11 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The landing page's head, the same on every NCode site (ADR-1025): the package's ID, or the site's
-// title without `package`; the headline from hero.title; the line from hero.tagline, else the site's
-// description; the keys from hero.actions; and the command that installs the package. An override
-// because Starlight's hero is a picture beside its copy that each site drew its own way; here it
-// stands inside the sheet and the page keeps its index. src/route-data.ts has checked the page before
+// The landing page's head, the same on every NCode site (ADR-1025): the headline from hero.title, as
+// the page's title; the line from hero.tagline, else the site's description; the keys from
+// hero.actions; and the command that installs the package. The site bar names the product, so the
+// head does not. An override because Starlight's hero is a picture beside its copy that each site
+// drew its own way; here it stands in the text column and the page keeps its index. src/route-data.ts has checked the page before
 // this renders. Any other page with a hero, such as the 404 page or a folder's index, keeps
 // Starlight's own.
 import StarlightHero from '@astrojs/starlight/components/Hero.astro';
@@ -24,9 +24,6 @@ const landing = isLandingEntry(entry);
 {
   landing ? (
     <div class="ncode-hero not-content">
-      <p class="ncode-hero__package" translate="no">
-        {site.package?.id ?? site.title}
-      </p>
       <h1 id="_top" data-page-title><Fragment set:html={title} /></h1>
       <div class="ncode-hero__tagline" set:html={tagline} />
       {actions.length > 0 && (

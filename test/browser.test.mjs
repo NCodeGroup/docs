@@ -16,12 +16,12 @@
 // downloads it, once for each version of playwright-core. Where it is not installed the check is
 // skipped and says so; DOCS_REQUIRE_BROWSER=1 makes that a failure, as CI sets it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
-import { build, root, serve, visit } from './helpers.mjs';
+import { build, copyOfFixture, root, serve, visit } from './helpers.mjs';
 
 let browser;
 let missing;
@@ -611,6 +611,98 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       assert.deepEqual({ background: found.background, edge: found.edge }, { background: found.tint, edge: 'none' });
     }
     assert.notEqual(dark.tint, light.tint, 'the dark scheme draws its own code tint');
+  });
+
+  describe('a copy of the fixture with a long product name, a group inside a group and a page with no index', () => {
+    let changed;
+
+    before(async () => {
+      const library = copyOfFixture('browser-frame');
+      const config = join(library, 'docs', 'site', 'site.config.json');
+      const text = readFileSync(config, 'utf8');
+      const product = '"product": "Fixture"';
+      const concepts = '{ "label": "Concepts", "items": ["concepts/how-sealing-works"] }';
+      assert.ok(text.includes(product) && text.includes(concepts), 'the fixture names its product and Concepts group');
+      writeFileSync(
+        config,
+        text
+          .replace(product, '"product": "Fixture.Extensions.Hosting"')
+          .replace(
+            concepts,
+            '{ "label": "Concepts", "items": [{ "label": "Sealing", "items": ["concepts/how-sealing-works"] }] }',
+          ),
+      );
+      const behaviour = join(library, 'docs', 'site', 'reference', 'behaviour.mdx');
+      writeFileSync(behaviour, readFileSync(behaviour, 'utf8').replace(/^---\r?\n/, '---\ntableOfContents: false\n'));
+      const result = build('browser-frame', { library });
+      assert.equal(result.code, 0, result.output);
+      changed = await serve(result.out, BASE);
+    });
+
+    after(async () => {
+      await changed?.close();
+    });
+
+    it('keeps the brand whole and narrows the search field at 820 px', async () => {
+      const tab = await browser.newPage({ viewport: { width: 820, height: 900 } });
+      await visit(tab, `${changed.origin}${BASE}guides/derive-a-key/`);
+      await tab.evaluate(() => document.fonts.ready);
+      const found = await tab.evaluate(() => {
+        const brand = document.querySelector('a.site-title');
+        const probe = document.body.appendChild(document.createElement('div'));
+        probe.style.width = 'var(--sl-sidebar-width)';
+        const rail = probe.getBoundingClientRect().width;
+        probe.remove();
+        return {
+          brand: [brand.scrollWidth, brand.clientWidth],
+          search: document.querySelector('site-search > button[data-open-modal]').getBoundingClientRect().width,
+          rail,
+        };
+      });
+      await tab.close();
+      assert.ok(found.brand[0] <= found.brand[1], `the brand needs ${found.brand[0]} px and has ${found.brand[1]} px`);
+      assert.ok(found.rail > 0, 'the brand sets no --sl-sidebar-width');
+      assert.ok(found.search < found.rail, `the search field is ${found.search} px wide, not under ${found.rail} px`);
+    });
+
+    it("sets a group inside a group in an entry's size and weight, not a top-level group's", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await visit(tab, `${changed.origin}${BASE}concepts/how-sealing-works/`);
+      await tab.evaluate(() => document.fonts.ready);
+      const found = await tab.evaluate(() => {
+        const font = (selector) => {
+          const style = getComputedStyle(document.querySelector(selector));
+          return [style.fontSize, style.fontWeight];
+        };
+        return {
+          inner: font('.sidebar-content details details > summary .group-label'),
+          entry: font('.sidebar-content a:not([aria-current])'),
+          group: font('.sidebar-content .top-level > li > details > summary .group-label'),
+        };
+      });
+      await tab.close();
+      assert.deepEqual(found.inner, found.entry, "the inner group's name is set as an entry");
+      assert.notDeepEqual(found.inner, found.group, "the inner group's name is set as a top-level group's");
+    });
+
+    it('starts the text column of a page with no index where it starts on a page with one', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      const start = async (path) => {
+        await visit(tab, `${changed.origin}${BASE}${path}`);
+        return tab.evaluate(() => ({
+          toc: document.documentElement.hasAttribute('data-has-toc'),
+          left: document.querySelector('.sl-markdown-content').getBoundingClientRect().left,
+        }));
+      };
+      const withIndex = await start('guides/derive-a-key/');
+      const without = await start('reference/behaviour/');
+      await tab.close();
+      assert.deepEqual([withIndex.toc, without.toc], [true, false], 'one page has an index and the other none');
+      assert.ok(
+        Math.abs(withIndex.left - without.left) <= 0.5,
+        `the text starts at ${without.left} px with no index and at ${withIndex.left} px with one`,
+      );
+    });
   });
 
   it('asks no other origin for anything', () => {

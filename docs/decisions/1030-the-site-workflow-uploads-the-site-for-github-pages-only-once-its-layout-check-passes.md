@@ -32,8 +32,8 @@ browsed.**
    keeps the name `github-pages`, which the deploy job reads.
 3. `Upload the site that failed the layout check` runs when `failure() && steps.layout.outcome == 'failure'`, and
    names its artifact `site-failing-layout-check-${{ github.run_attempt }}`. Both uploads are kept for 7 days.
-4. This replaces ADR-1013's item 5. A failed check still fails the build job, which the deploy job needs, so a site
-   that fails it is not published.
+4. Items 1 to 3 amend ADR-1013's item 5, which runs the layout check after the upload. A failed check still fails the
+   build job, which the deploy job needs, so a site that fails it is not published.
 
 ## Options considered
 

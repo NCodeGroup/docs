@@ -160,12 +160,14 @@ jobs:
       deploy: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 ```
 
-Every pull request builds the site, so a page that does not build fails its check, and keeps the result for a week
-as the `github-pages` artifact. The build job then loads every page in the runner's Google Chrome at 1440, 1280, 1024
-and 390 px, and fails when an element leaves its page's content column or hides part of its content sideways
-([CONTRACT.md](CONTRACT.md), sections 7 and 8). The artifact is uploaded first, so a failing pull request's site can
-still be browsed. Only a run on the default branch deploys. The three permissions are the most the
-called jobs use: the build job reads, and the deploy job, which runs none of the library's code, writes.
+Every pull request builds the site, so a page that does not build fails its check. The build job then loads every
+page in the runner's Google Chrome at 1440, 1280, 1024 and 390 px, and fails when an element leaves its page's content
+column or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8). A site that passes is
+kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails is kept for a week
+as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job leaves one
+`github-pages` artifact ([ADR-1030](docs/decisions/1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md)).
+Only a run on the default branch deploys. The three permissions are the most the called jobs use: the build job
+reads, and the deploy job, which runs none of the library's code, writes.
 
 | Input | Default | Meaning |
 | --- | --- | --- |
@@ -475,7 +477,9 @@ only a product loads, so a library's pages are as Starlight lays them out
   vendored files, so the brand-watch workflow, `.github/workflows/brand-watch.yml`, checks NCodeGroup/brand every day:
   while the lock pins an older release than the newest, it keeps one open issue labeled `brand-update` and
   `dependencies`, "Update the brand to <version>", with the release's links and these steps, and closes it once the
-  lock pins the newest release. `pnpm run watch:brand --dry-run` shows what it would do for NCodeGroup/docs; a later
+  lock pins the newest release. When it rewrites the issue, it keeps the `> [!NOTE]` and `> [!IMPORTANT]` callouts
+  that open its body and a `(waits on …)` or `(blocked on …)` that ends its title, so a brand update that waits on
+  other work keeps saying so. `pnpm run watch:brand --dry-run` shows what it would do for NCodeGroup/docs; a later
   `--repo=<owner/name>` names another repository. The update needs the GitHub CLI, signed in, and writes the files only
   once `gh attestation verify` proves the release's archive was built by brand's publish workflow for its tag. A brand
   release is taken when it is published, without the packages' three-day wait

@@ -6,6 +6,7 @@
     { "repository": "NCodeGroup/NCode.Disposables" },
     { "repository": "NCodeGroup/PropertyBag" },
     { "repository": "NCodeGroup/Randomness" },
-    { "repository": "NCodeGroup/Registration" }
+    { "repository": "NCodeGroup/Registration" },
+    { "repository": "NCodeGroup/Secrets" }
   ]
 }

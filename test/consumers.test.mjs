@@ -12,13 +12,14 @@ import { describe, it } from 'node:test';
 import { CONSUMERS, consumersMatrix, DEFAULT_CONTENT, readConsumers } from '../scripts/consumers.mjs';
 import { root, work } from './helpers.mjs';
 
-const SIX = [
+const SITES = [
   'NCodeGroup/Buffers',
   'NCodeGroup/LiveCollections',
   'NCodeGroup/NCode.Disposables',
   'NCodeGroup/PropertyBag',
   'NCodeGroup/Randomness',
   'NCodeGroup/Registration',
+  'NCodeGroup/Secrets',
 ];
 
 /** A list file under .work/consumers/ holding `data`, written as JSON unless it is a string. */
@@ -48,11 +49,11 @@ function job(name) {
 }
 
 describe('consumers.json', () => {
-  it('matches its schema and lists the six NCode sites, each once, at docs/site', () => {
+  it('matches its schema and lists the NCode sites, each once, at docs/site', () => {
     const sites = readConsumers();
     assert.deepEqual(
       sites.map((site) => site.repository),
-      SIX,
+      SITES,
     );
     for (const site of sites) assert.equal(site.content, DEFAULT_CONTENT);
     assert.equal(JSON.parse(readFileSync(CONSUMERS, 'utf8')).$schema, './schema/consumers.schema.json');
@@ -101,7 +102,7 @@ describe("ci.yml's site matrix", () => {
     assert.deepEqual(JSON.parse(result.stdout), consumersMatrix(readConsumers()));
     assert.deepEqual(
       JSON.parse(result.stdout).include.map((site) => site.repository),
-      SIX,
+      SITES,
     );
   });
 
@@ -121,7 +122,7 @@ describe("ci.yml's site matrix", () => {
     assert.match(site, /^ {6}matrix: \$\{\{ fromJSON\(needs\.consumers\.outputs\.matrix\) \}\}$/m);
     assert.match(site, /^ {6}fail-fast: false$/m);
     // A repository written into the workflow would be a second list that consumers.json does not govern.
-    for (const repository of SIX) assert.ok(!ci.includes(repository), `ci.yml names ${repository}`);
+    for (const repository of SITES) assert.ok(!ci.includes(repository), `ci.yml names ${repository}`);
   });
 
   it('builds and checks each site as site.yml does, with no write permission, kept credential or cache', () => {

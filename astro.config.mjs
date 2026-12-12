@@ -131,6 +131,7 @@ export default defineConfig({
         notFoundPage: ownNotFoundPage(library),
         editLinks: config.editLinks,
         lastUpdated: config.lastUpdated,
+        heroGlow: config.heroGlow,
         lastUpdatedByFile: config.lastUpdated ? readLastUpdated(library) : {},
         apiMap: { file: apiMap.file, map: apiMap.map },
       },

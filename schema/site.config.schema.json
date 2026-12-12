@@ -140,6 +140,10 @@
       "description": "Whether each page shows the date of the last commit that changed it. Default: true.",
       "type": "boolean"
     },
+    "heroGlow": {
+      "description": "Whether the landing page's headline stands in a soft glow of the brand's blue. Default: false, a plain head.",
+      "type": "boolean"
+    },
     "requiredHeadings": {
       "description": "Headings that the pages a rule names must have, in the order listed, such as a Checklist section on every guide. A page without a listed heading, or with them out of order, stops the build, and so does a rule whose glob matches no page or whose exception names a page it does not cover. Default: no rule.",
       "type": "array",

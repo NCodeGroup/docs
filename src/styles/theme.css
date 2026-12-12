@@ -902,6 +902,84 @@ footer .meta a:hover { color: var(--nc-color-text); }
    role's size, narrower than the measure. */
 .ncode-hero__install { max-width: 28rem; }
 .ncode-hero__install .expressive-code { margin: 0; }
+/* A site that sets heroGlow stands the head in a glow of the brand's blue (ADR-1032): one large, dim disc behind the
+   headline, as wide as the headline and the room beside the column, so the whole headline stands inside it, and deep
+   enough to take in the tagline, the keys and the install command under it. The headline's first pseudo-element
+   draws it, so the head holds no element for it, and the headline is as wide as its words, where it otherwise fills
+   the column, so the disc is centred on them. */
+.ncode-hero[data-glow] {
+  /* The glow sits under the head's words and over the sheet. */
+  isolation: isolate;
+  /* The room above the head, which is the panel's padding there. */
+  --ncode-glow-room: var(--nc-space-6);
+  /* Off the brand's scale: 14rem under the headline's foot is the foot of a head of a few lines of tagline, its keys
+     and its install command, and a disc that deep on a headline of one line is about two thirds as deep as it is
+     wide. */
+  --ncode-glow-depth: 14rem;
+}
+@media (min-width: 50rem) {
+  .ncode-hero[data-glow] { --ncode-glow-room: var(--nc-space-8); }
+}
+.ncode-hero[data-glow] > h1 { position: relative; justify-self: start; }
+.ncode-hero[data-glow] > h1::before {
+  /* The least half-width: a short headline gets a round disc, never a tall one, that starts where a long one's does,
+     and half the window bounds it so it ends at a phone's edge. */
+  --ncode-glow-least: min(var(--ncode-glow-depth), 50vw);
+  /* The length the glow comes in over, from the bar above the head down into the headline. */
+  --ncode-glow-rise: calc(var(--ncode-glow-room) + var(--nc-space-6));
+  content: '';
+  position: absolute;
+  z-index: -1;
+  /* Up by the room above the head, down by the disc's depth, and out by the room beside the column on both sides: to
+     the navigation at the start and, on a phone, to the window's edge at the end, so the page scrolls no further
+     sideways. A headline shorter than the least disc keeps its start and reaches further at its end. */
+  top: calc(-1 * var(--ncode-glow-room));
+  bottom: calc(-1 * var(--ncode-glow-depth));
+  inset-inline:
+    calc(-1 * var(--sl-content-pad-x))
+    min(calc(-1 * var(--sl-content-pad-x)), calc(100% + var(--sl-content-pad-x) - 2 * var(--ncode-glow-least)));
+  pointer-events: none;
+  /* The brand's blue is stronger on the light sheet than its light step is on the dark one, so it takes less of it.
+     At these strengths the tagline, the fainter of the head's words, keeps well over 4.5 to 1 at the disc's centre in
+     both themes, which test/landing.test.mjs measures. */
+  background: light-dark(
+    color-mix(in oklab, var(--nc-color-primary) 16%, transparent),
+    color-mix(in oklab, var(--nc-color-primary) 20%, transparent)
+  );
+  /* A flat tint under two masks. The first is the disc: an ellipse centred on the headline's foot that ends at the
+     box's sides and its foot, whose steps hold its strength across the headline and then ease to nothing, where a
+     gradient's straight ramp would dim the headline's first and last words and end in a rim. The second brings it in
+     from nothing under the bar above the head, which would otherwise cut an edge into it. */
+  mask-image:
+    radial-gradient(
+      ellipse 50% var(--ncode-glow-depth) at 50% calc(100% - var(--ncode-glow-depth)),
+      #000,
+      rgb(0 0 0 / 0.984) 20%,
+      rgb(0 0 0 / 0.947) 30%,
+      rgb(0 0 0 / 0.876) 40%,
+      rgb(0 0 0 / 0.766) 50%,
+      rgb(0 0 0 / 0.615) 60%,
+      rgb(0 0 0 / 0.432) 70%,
+      rgb(0 0 0 / 0.238) 80%,
+      rgb(0 0 0 / 0.149) 85%,
+      rgb(0 0 0 / 0.073) 90%,
+      rgb(0 0 0 / 0.02) 95%,
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0 / 0.1) calc(0.2 * var(--ncode-glow-rise)),
+      rgb(0 0 0 / 0.5) calc(0.5 * var(--ncode-glow-rise)),
+      rgb(0 0 0 / 0.9) calc(0.8 * var(--ncode-glow-rise)),
+      #000 var(--ncode-glow-rise)
+    );
+  mask-composite: intersect;
+}
+/* A reader who asked for more contrast, or for their own colours, gets the plain head. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ncode-hero[data-glow] > h1::before { display: none; }
+}
 /* The first section starts a hairline's room under the hero. */
 .ncode-hero + .sl-markdown-content { margin-top: var(--nc-space-7); }
 .ncode-hero + .sl-markdown-content > .sl-heading-wrapper.level-h2:first-child { margin-top: 0; }
@@ -1192,6 +1270,8 @@ mobile-starlight-toc .dropdown {
 @media print {
   /* The index is not printed, so its rail gives its room to the text. */
   :root[data-has-sidebar] .ncode-columns { display: block; }
+  /* Paper does not glow. */
+  .ncode-hero[data-glow] > h1::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }

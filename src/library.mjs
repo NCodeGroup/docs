@@ -202,6 +202,7 @@ export function resolveLibrary(environment = process.env) {
       samples: globs,
       editLinks: config.editLinks ?? true,
       lastUpdated: config.lastUpdated ?? true,
+      heroGlow: config.heroGlow ?? false,
       requiredHeadings: config.requiredHeadings ?? [],
     },
     sampleFiles: [...new Set(sampleFiles)].sort(),

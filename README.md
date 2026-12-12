@@ -111,6 +111,7 @@ before anything is built:
 | `samples` | No | Globs of the sample files, under the repository root. Default `["tests/**/*.cs"]` |
 | `editLinks` | No | Default `true` |
 | `lastUpdated` | No | Default `true` |
+| `heroGlow` | No | Whether the landing page's headline stands in a soft glow of the brand's blue. Default `false` |
 | `requiredHeadings` | No | Headings the pages a glob names must have, in order. Default: none |
 
 `requiredHeadings` keeps a skeleton on every page a glob names; the build stops on a page without a listed heading or

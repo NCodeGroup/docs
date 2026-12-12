@@ -6,7 +6,9 @@
 // the page's title; the line from hero.tagline, else the site's description; the keys from
 // hero.actions; and the command that installs the package. The site bar names the product, so the
 // head does not. An override because Starlight's hero is a picture beside its copy that each site
-// drew its own way; here it stands in the text column and the page keeps its index.
+// drew its own way; here it stands in the text column and the page keeps its index. A site that sets
+// heroGlow in site.config.json has the head stand in a soft glow of the brand's blue (ADR-1032): the
+// attribute is all this file says of it, and src/styles/theme.css draws it.
 // src/route-data.ts has checked the page before this renders. Any other page with a hero, such as the
 // 404 page or a folder's index, keeps Starlight's own.
 import StarlightHero from '@astrojs/starlight/components/Hero.astro';
@@ -23,7 +25,7 @@ const landing = isLandingEntry(entry);
 
 {
   landing ? (
-    <div class="ncode-hero not-content">
+    <div class="ncode-hero not-content" data-glow={site.heroGlow ? '' : undefined}>
       <h1 id="_top" data-page-title><Fragment set:html={title} /></h1>
       <div class="ncode-hero__tagline" set:html={tagline} />
       {actions.length > 0 && (

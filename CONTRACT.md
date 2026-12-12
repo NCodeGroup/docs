@@ -63,6 +63,7 @@ wrong value stops the build with a message that names the key. For editor suppor
 | `samples` | No | Globs of the files that hold sample regions, under the repository root. Default `["tests/**/*.cs"]` |
 | `editLinks` | No | Whether each page links to its source. Default `true` |
 | `lastUpdated` | No | Whether each page shows the date of the last commit that changed it. Default `true` |
+| `heroGlow` | No | Whether the landing page's headline stands in a soft glow of the brand's blue (section 3). Default `false` |
 | `requiredHeadings` | No | Headings the pages a glob names must have, in order (below). Default: none |
 
 The "last updated" date comes from the library's git history: `git log` for the content folder. A page shows a date
@@ -229,6 +230,11 @@ The hero is a page's head, in order: the headline, `hero.title`, at most two lin
 `hero.tagline`, one paragraph, else the site's `description`, set as a lead; the keys, `hero.actions`, a primary one to
 the quick start and at most one secondary; and `dotnet add package <id>` with `package`. A hairline ends it. The site
 bar names the product, so the hero does not.
+
+With `"heroGlow": true` in `site.config.json`, the hero stands in a soft glow of the brand's blue: one large, dim
+disc that the toolchain draws behind the headline, centred on it, wider than it, and deep enough to take in the line
+and the keys under it. The glow moves no part of the hero, fades out inside the room around it, and is left out on
+paper, in forced colours and for a reader who asks for more contrast. Without the key the hero is plain.
 
 Its sections are second-level headings from this table, in order. A page leaves out one it has nothing for and adds
 none:

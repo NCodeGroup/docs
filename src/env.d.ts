@@ -40,6 +40,8 @@ declare module 'virtual:ncode-docs/site' {
     mount: string;
     editLinks: boolean;
     lastUpdated: boolean;
+    /** Whether the landing page's hero stands in a glow of the brand's blue (src/components/overrides/Hero.astro). */
+    heroGlow: boolean;
     lastUpdatedByFile: Record<string, number>;
     /**
      * The site's API map for <ApiMap /> (src/api-map.mjs): its data file as its author knows it, and the checked map,

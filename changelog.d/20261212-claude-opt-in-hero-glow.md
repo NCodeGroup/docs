@@ -1,0 +1,3 @@
+### Added
+
+- A site turns on a soft glow of the brand's blue behind its landing page's headline with `"heroGlow": true` in `site.config.json`; without the key the hero is plain. The toolchain draws one large, dim disc centred on the headline, wider than it and deep enough to take in the tagline and the keys: it moves no part of the hero, fades out inside the room around it, keeps the headline and the tagline at 4.5 to 1 or more in both themes, and is left out on paper, in forced colours and for a reader who asks for more contrast ([#144](https://github.com/NCodeGroup/docs/issues/144), [ADR-1032](docs/decisions/1032-a-site-turns-on-a-glow-behind-its-landing-pages-headline-and-the-toolchain-draws-it.md)).

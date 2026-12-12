@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The landing page: its badges, its rules, the fixture's built landing page, failing builds, and the page in a
-// browser.
+// The landing page: its badges, its rules, the fixture's built landing page, failing builds, the page in a
+// browser, and the glow a site turns on behind its head.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { BADGE_HOSTS, badges, checkBadgeImages } from '../src/badges.mjs';
 import { checkLanding, isLandingEntry, LANDING_SLUG, SECTIONS } from '../src/landing.mjs';
+import { checkLayout } from '../src/layout/check.mjs';
 import { listPages, pageSlug, resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, failingBuild, fixture, productFixture, root, serve, visit, work } from './helpers.mjs';
 
@@ -325,6 +326,8 @@ describe('the fixture landing page', () => {
     assert.equal(result.code, 0, result.output);
     const index = html('index.html');
     assert.match(index, /class="ncode-hero not-content"/);
+    // The fixture sets no heroGlow, so its head is plain.
+    assert.doesNotMatch(index, /data-glow/);
     assert.doesNotMatch(index, /ncode-hero__package/);
     assert.match(index, /<h1 id="_top"[^>]*>Secrets that clean up after themselves\.<\/h1>/);
 
@@ -682,5 +685,257 @@ describe('the fixture landing page in a browser', { skip: executable ? false : m
         await page.context().close();
       }
     }
+  });
+});
+
+describe('a landing page whose site sets heroGlow', () => {
+  const base = '/Fixture/';
+  const library = copyOfFixture('landing-glow');
+  const configFile = join(library, 'docs/site/site.config.json');
+  writeFileSync(configFile, JSON.stringify({ ...JSON.parse(readFileSync(configFile, 'utf8')), heroGlow: true }));
+  const result = build('landing-glow', { library });
+  const html = (file) => readFileSync(join(result.out, file), 'utf8');
+
+  it('marks the head for the glow, on the landing page alone', () => {
+    assert.equal(result.code, 0, result.output);
+    assert.match(html('index.html'), /class="ncode-hero not-content" data-glow>/);
+    assert.doesNotMatch(html('404.html'), /data-glow/);
+    assert.doesNotMatch(html('guides/derive-a-key/index.html'), /data-glow/);
+  });
+
+  describe('in a browser', { skip: executable ? false : missing }, () => {
+    let site;
+    let browser;
+
+    before(async () => {
+      assert.equal(result.code, 0, result.output);
+      site = await serve(result.out, base);
+      browser = await chromium.launch();
+    });
+
+    after(async () => {
+      await browser?.close();
+      await site?.close();
+    });
+
+    /** The landing page at a window width and colour scheme, with its page errors collected in `errors`. */
+    async function open(width, colorScheme) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
+      const page = await context.newPage();
+      page.errors = [];
+      page.on('pageerror', (error) => page.errors.push(error.message));
+      await visit(page, `${site.origin}${base}`);
+      await page.evaluate(() => document.fonts.ready);
+      return page;
+    }
+
+    /**
+     * What the page measures, in the page: the glow's box and paint, the room around the head, and the head's parts
+     * with the glow and without it. `headline` replaces the headline's words first, when it is given.
+     */
+    function measure(headline) {
+      const hero = document.querySelector('.ncode-hero');
+      const title = hero.querySelector('h1');
+      if (headline) title.textContent = headline;
+      const sides = ({ left, top, right, bottom }) => ({ left, top, right, bottom });
+      const box = (element) => sides(element.getBoundingClientRect());
+      /** Where the head and each of its parts stand, and the headline's words, which are narrower than a headline that fills the column. */
+      const parts = () => {
+        const words = document.createRange();
+        words.selectNodeContents(title);
+        return {
+          hero: box(hero),
+          words: sides(words.getBoundingClientRect()),
+          tagline: box(hero.querySelector('.ncode-hero__tagline')),
+          actions: box(hero.querySelector('.ncode-hero__actions')),
+          install: box(hero.querySelector('.ncode-hero__install')),
+        };
+      };
+      const glow = getComputedStyle(title, '::before');
+      // The glow is placed from the headline's own box.
+      const headlineBox = box(title);
+      const left = headlineBox.left + Number.parseFloat(glow.left);
+      const top = headlineBox.top + Number.parseFloat(glow.top);
+      const found = {
+        lit: parts(),
+        headline: headlineBox,
+        glow: { left, top, right: left + Number.parseFloat(glow.width), bottom: top + Number.parseFloat(glow.height) },
+        paint: {
+          content: glow.content,
+          display: glow.display,
+          position: glow.position,
+          zIndex: glow.zIndex,
+          pointerEvents: glow.pointerEvents,
+          mask: glow.maskImage,
+        },
+        // The room the page leaves around the head: the panel's padding, under the bar above it and beside the navigation.
+        panel: box(hero.closest('.content-panel')),
+        rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      };
+      hero.removeAttribute('data-glow');
+      found.plain = parts();
+      found.plainContent = getComputedStyle(title, '::before').content;
+      return found;
+    }
+
+    it('draws one disc centred on the headline and wider than it, inside the room around the head, and moves no part of the head, in both themes at 1440, 1024 and 390 px', async () => {
+      for (const width of [1440, 1024, 390]) {
+        for (const scheme of ['light', 'dark']) {
+          const page = await open(width, scheme);
+          try {
+            const at = `${scheme} at ${width} px`;
+            const found = await page.evaluate(measure);
+            assert.deepEqual(
+              { ...found.paint, mask: found.paint.mask.startsWith('radial-gradient(') },
+              {
+                content: '""',
+                display: 'block',
+                position: 'absolute',
+                zIndex: '-1',
+                pointerEvents: 'none',
+                mask: true,
+              },
+              at,
+            );
+            const { glow, headline, panel } = found;
+            const { words } = found.lit;
+            // The whole headline stands inside the disc's box, which reaches past its words on every side.
+            assert.ok(glow.left < words.left, `${at}: the glow starts after the headline's first letter`);
+            assert.ok(glow.right > words.right, `${at}: the glow ends before the headline's last letter`);
+            assert.ok(glow.top < words.top, `${at}: the glow starts under the headline's top`);
+            assert.ok(glow.bottom > found.lit.tagline.bottom, `${at}: the glow ends over the tagline's foot`);
+            const off = (glow.left + glow.right) / 2 - (headline.left + headline.right) / 2;
+            assert.ok(Math.abs(off) <= 0.5, `${at}: the glow is ${off} px off the headline's centre`);
+            // It stays in the room the page leaves: under the bar above the head, and beside the navigation.
+            assert.ok(glow.top >= panel.top - 0.5, `${at}: the glow reaches over the panel's top`);
+            // On a phone the panel's padding is the window's edge, which nothing reaches past to be scrolled to.
+            if (width >= 1024) assert.ok(glow.left >= panel.left - 0.5, `${at}: the glow reaches under the navigation`);
+            assert.ok(glow.right <= found.clientWidth + 0.5, `${at}: the glow reaches past the window's edge`);
+            assert.ok(found.scrollWidth <= found.clientWidth, `${at}: the page scrolls sideways`);
+            assert.deepEqual(found.lit, found.plain, `${at}: the glow moves a part of the head`);
+            assert.equal(found.plainContent, 'none', `${at}: a head without the attribute draws a glow`);
+            assert.deepEqual(page.errors, []);
+          } finally {
+            await page.context().close();
+          }
+        }
+      }
+    });
+
+    it('gives a short headline a disc of the least width that starts where a long one does, at 1440 and 390 px', async () => {
+      for (const width of [1440, 390]) {
+        const page = await open(width, 'dark');
+        try {
+          const at = `at ${width} px`;
+          const long = await page.evaluate(measure);
+          await page.reload();
+          await page.evaluate(() => document.fonts.ready);
+          const found = await page.evaluate(measure, 'Keys');
+          const { glow } = found;
+          const { words } = found.lit;
+          // 14rem each way from its centre, or half the window where that is less.
+          const least = 2 * Math.min(14 * found.rem, width / 2);
+          assert.ok(words.right - words.left < least / 2, `${at}: the headline is not a short one`);
+          assert.ok(
+            Math.abs(glow.right - glow.left - least) <= 0.5,
+            `${at}: the glow is ${glow.right - glow.left} px wide`,
+          );
+          assert.ok(Math.abs(glow.left - long.glow.left) <= 0.5, `${at}: the glow starts at ${glow.left} px`);
+          assert.ok(glow.left < words.left && glow.right > words.right, `${at}: the headline stands outside the glow`);
+          assert.ok(glow.right <= found.clientWidth + 0.5, `${at}: the glow reaches past the window's edge`);
+          assert.ok(found.scrollWidth <= found.clientWidth, `${at}: the page scrolls sideways`);
+          assert.deepEqual(found.lit, found.plain, `${at}: the glow moves a part of the head`);
+        } finally {
+          await page.context().close();
+        }
+      }
+    });
+
+    it("keeps the head's words at 4.5 to 1 over the glow at its strongest, in both themes", async () => {
+      for (const scheme of ['light', 'dark']) {
+        const page = await open(1440, scheme);
+        try {
+          const found = await page.evaluate(() => {
+            const hero = document.querySelector('.ncode-hero');
+            const canvas = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+            /** The pixel that painting `layers` one over the other leaves: sRGB bytes, then its alpha. */
+            const pixel = (...layers) => {
+              canvas.clearRect(0, 0, 1, 1);
+              for (const layer of layers) {
+                canvas.fillStyle = layer;
+                canvas.fillRect(0, 0, 1, 1);
+              }
+              return [...canvas.getImageData(0, 0, 1, 1).data];
+            };
+            const painted = (...layers) => pixel(...layers).slice(0, 3);
+            const luminance = (colour) => {
+              const [red, green, blue] = colour.map((byte) => {
+                const channel = byte / 255;
+                return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+            };
+            const contrast = (one, other) => {
+              const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+              return (light + 0.05) / (dark + 0.05);
+            };
+            // The sheet the head stands on: the nearest ground under it that is painted.
+            let ground;
+            for (let element = hero; element && !ground; element = element.parentElement) {
+              const colour = getComputedStyle(element).backgroundColor;
+              if (pixel(colour)[3] === 255) ground = colour;
+            }
+            if (!ground) return { ground: null };
+            const sheet = painted(ground);
+            // The glow's tint with nothing masked off it, which is what its centre shows.
+            const lit = painted(ground, getComputedStyle(hero.querySelector('h1'), '::before').backgroundColor);
+            const words = (selector) => painted(getComputedStyle(hero.querySelector(selector)).color);
+            return {
+              glow: contrast(lit, sheet),
+              headline: contrast(words('h1'), lit),
+              tagline: contrast(words('.ncode-hero__tagline'), lit),
+            };
+          });
+          assert.notEqual(found.ground, null, `${scheme}: nothing under the head paints a ground`);
+          // A glow nobody can see would keep every contrast, so it has to tint the sheet.
+          assert.ok(found.glow >= 1.15, `${scheme}: the glow is ${found.glow.toFixed(2)} to 1 against the sheet`);
+          assert.ok(found.headline >= 4.5, `${scheme}: the headline is ${found.headline.toFixed(2)} to 1`);
+          assert.ok(found.tagline >= 4.5, `${scheme}: the tagline is ${found.tagline.toFixed(2)} to 1`);
+        } finally {
+          await page.context().close();
+        }
+      }
+    });
+
+    it('leaves the glow out on paper, in forced colours and for a reader who asks for more contrast', async () => {
+      const page = await open(1440, 'light');
+      try {
+        const display = () =>
+          page.evaluate(() => getComputedStyle(document.querySelector('.ncode-hero > h1'), '::before').display);
+        assert.equal(await display(), 'block');
+        await page.emulateMedia({ media: 'print' });
+        assert.equal(await display(), 'none', 'on paper');
+        await page.emulateMedia({ media: 'screen', forcedColors: 'active' });
+        assert.equal(await display(), 'none', 'in forced colours');
+        await page.emulateMedia({ forcedColors: 'none', contrast: 'more' });
+        assert.equal(await display(), 'none', 'with more contrast asked for');
+        await page.emulateMedia({ contrast: 'no-preference' });
+        assert.equal(await display(), 'block');
+      } finally {
+        await page.context().close();
+      }
+    });
+
+    it('passes the layout check at every width', async () => {
+      const problems = await checkLayout({
+        out: result.out,
+        base,
+        browser: executable,
+        pages: [{ name: 'docs/site/index.mdx', path: '' }],
+      });
+      assert.deepEqual(problems, []);
+    });
   });
 });

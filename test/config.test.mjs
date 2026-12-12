@@ -144,6 +144,18 @@ describe('the site configuration', () => {
     );
   });
 
+  it('leaves the landing page plain unless heroGlow turns its glow on, and takes no other value for it', () => {
+    assert.equal(resolveLibrary({ DOCS_LIBRARY: fixture }).config.heroGlow, false);
+    const glowing = resolveChanged('config-glow', (config) => {
+      config.heroGlow = true;
+    });
+    assert.equal(glowing().config.heroGlow, true);
+    const wrong = resolveChanged('config-glow-wrong', (config) => {
+      config.heroGlow = 'blue';
+    });
+    assert.throws(wrong, /heroGlow must be a boolean, not string/);
+  });
+
   it('rejects a missing key, a wrong type and a wrong value, all at once', () => {
     const resolve = resolveChanged('config-wrong', (config) => {
       delete config.title;

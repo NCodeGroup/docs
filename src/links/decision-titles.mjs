@@ -12,7 +12,10 @@
 // the build, naming the page and the link (ADR-1033).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+/** The text of a link to a decision record, and its number. */
+const LABEL = /^ADR-(\d+)$/;
 /** A record's first line, its number and its title. */
 const HEADING = /^# (\d+)\. (\S.*)$/;
 
@@ -62,4 +65,58 @@ export function titleNodes(title) {
     if (index % 2 === 0) return [{ type: 'text', value: part }];
     return [{ type: 'element', tagName: 'code', properties: {}, children: [{ type: 'text', value: part }] }];
   });
+}
+
+const isElement = (node, tagName) => node?.type === 'element' && node.tagName === tagName;
+const isBlank = (node) => node.type === 'text' && node.value.trim() === '';
+/** Whether `child` is all `parent` holds but white space. */
+const holdsOnly = (parent, child, ctx) => {
+  const at = ctx.indexOf(child);
+  return (parent.children ?? []).every((other, index) => index === at || isBlank(other));
+};
+
+/** Whether `link` is all its list item holds, directly or as the one paragraph of a loose list's item. */
+function isWholeItem(link, ctx) {
+  const holder = ctx.parent(link);
+  if (isElement(holder, 'li')) return holdsOnly(holder, link, ctx);
+  if (!isElement(holder, 'p') || !holdsOnly(holder, link, ctx)) return false;
+  const item = ctx.parent(holder);
+  return isElement(item, 'li') && holdsOnly(item, holder, ctx);
+}
+
+/**
+ * For `satteri({ hastPlugins: [decisionTitles(repositoryUrl, root)] })`.
+ * @param {string} repositoryUrl The library's `repository.url`.
+ * @param {string} root The library's folder, which holds `docs/decisions/`.
+ * @param {{ describePage?: (file: string) => string }} [options] Names a page file in an error message.
+ */
+export function decisionTitles(repositoryUrl, root, { describePage = (file) => file } = {}) {
+  const pattern = recordLink(repositoryUrl);
+  return ({ fileURL }) => {
+    const page = fileURL ? describePage(fileURLToPath(fileURL)) : 'A page';
+    return {
+      name: 'ncode-decision-titles',
+      element: {
+        filter: ['a'],
+        visit(link, ctx) {
+          const href = link.properties?.href;
+          const target = typeof href === 'string' ? pattern.exec(href) : null;
+          const label = target ? LABEL.exec(ctx.textContent(link).trim()) : null;
+          if (!label) return;
+          const [, number] = label;
+          if (target[2] !== number) {
+            throw new Error(
+              `${page}: the link ADR-${number} leads to ${target[1]}, the record of ADR-${target[2]}. Write the number of the record it links.`,
+            );
+          }
+          const title = readRecordTitle(root, target[1], number, page);
+          if (isWholeItem(link, ctx)) {
+            ctx.setField(link, 'children', [{ type: 'text', value: `ADR-${number}: ` }, ...titleNodes(title)]);
+          } else {
+            ctx.setProperty(link, 'title', `ADR-${number}: ${title.replaceAll('`', '')}`);
+          }
+        },
+      },
+    };
+  };
 }

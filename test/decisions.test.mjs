@@ -3,11 +3,11 @@
 
 // A link to one of the library's decision records shows the record's title, read from the library's repository.
 import assert from 'node:assert/strict';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { readRecordTitle, recordLink, titleNodes } from '../src/links/decision-titles.mjs';
-import { work } from './helpers.mjs';
+import { build, copyOfFixture, failingBuild, page, work } from './helpers.mjs';
 
 describe('a link to a decision record', () => {
   const pattern = recordLink('https://github.com/NCodeGroup/Fixture');
@@ -77,5 +77,102 @@ describe("a decision record's title", () => {
     ]);
     assert.deepEqual(titleNodes('A `half title'), [{ type: 'text', value: 'A `half title' }]);
     assert.deepEqual(titleNodes('A vault is pinned'), [{ type: 'text', value: 'A vault is pinned' }]);
+  });
+});
+
+describe("the fixture's links to its decision records", () => {
+  const result = build('decisions');
+  const concept = () => readFileSync(join(result.out, 'concepts/how-sealing-works/index.html'), 'utf8');
+  const records = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
+
+  it('builds', () => {
+    assert.equal(result.code, 0, result.output);
+  });
+
+  it("show the record's title where the link is all its list item holds", () => {
+    const html = concept();
+    assert.ok(
+      html.includes(
+        `<a href="${records}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md">ADR-1000: A vault is pinned, so no stale copy of its secret is left behind</a>`,
+      ),
+    );
+    assert.ok(
+      html.includes(
+        `<a href="${records}1001-dispose-zeroes-every-byte-of-a-vault.md">ADR-1001: <code dir="auto">Dispose</code> zeroes every byte of a vault</a>`,
+      ),
+    );
+  });
+
+  it('keep their words in a sentence, with the title as the link title', () => {
+    assert.ok(
+      concept().includes(
+        `<a href="${records}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md" title="ADR-1000: A vault is pinned, so no stale copy of its secret is left behind">ADR-1000</a>`,
+      ),
+    );
+  });
+});
+
+describe('a link to a decision record in a changed copy of the fixture', () => {
+  const records = 'https://github.com/NCodeGroup/Fixture/blob/v1/docs/decisions/';
+  const library = copyOfFixture('decision-links');
+  writeFileSync(
+    join(library, 'docs/site/guides/related.md'),
+    [
+      '---',
+      'title: Related',
+      '---',
+      '',
+      `- [ADR-1001](${records}1001-dispose-zeroes-every-byte-of-a-vault.md)`,
+      '',
+      `- [ADR-1000](https://github.com/NCodeGroup/Other/blob/main/docs/decisions/1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md)`,
+      '',
+      `- [The pinning record](${records}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md)`,
+      '',
+    ].join('\n'),
+  );
+  const result = build('decision-links', { library });
+  const html = () => readFileSync(join(result.out, 'guides/related/index.html'), 'utf8');
+
+  it('builds', () => {
+    assert.equal(result.code, 0, result.output);
+  });
+
+  it("shows the title in a loose list's item, from a link to a tag", () => {
+    assert.match(
+      html(),
+      /<li>\s*<p><a href="[^"]+1001-dispose-zeroes-every-byte-of-a-vault\.md">ADR-1001: <code dir="auto">Dispose<\/code> zeroes every byte of a vault<\/a><\/p>\s*<\/li>/,
+    );
+  });
+
+  it("leaves a link to another repository's record, and a link with other words, as they were written", () => {
+    assert.ok(
+      html().includes(
+        '/NCodeGroup/Other/blob/main/docs/decisions/1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md">ADR-1000</a>',
+      ),
+    );
+    assert.ok(html().includes('-left-behind.md">The pinning record</a>'));
+  });
+
+  it('stops the build for a record the library does not have', () => {
+    const output = failingBuild('decision-missing', (copy) =>
+      writeFileSync(join(copy, 'docs/site/guides/related.md'), page(`- [ADR-1009](${records}1009-missing.md)`)),
+    );
+    assert.match(
+      output,
+      /docs\/site\/guides\/related\.md: the link ADR-1009 leads to docs\/decisions\/1009-missing\.md, which the library does not have\./,
+    );
+  });
+
+  it("stops the build for a link whose number is not its record's", () => {
+    const output = failingBuild('decision-number', (copy) =>
+      writeFileSync(
+        join(copy, 'docs/site/guides/related.md'),
+        page(`- [ADR-1000](${records}1001-dispose-zeroes-every-byte-of-a-vault.md)`),
+      ),
+    );
+    assert.match(
+      output,
+      /docs\/site\/guides\/related\.md: the link ADR-1000 leads to docs\/decisions\/1001-dispose-zeroes-every-byte-of-a-vault\.md, the record of ADR-1001\./,
+    );
   });
 });

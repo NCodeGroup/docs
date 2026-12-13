@@ -35,6 +35,7 @@ import {
 } from './src/library.mjs';
 import { baseLinks } from './src/links/base-links.mjs';
 import { checkBuiltLinks } from './src/links/built-links.mjs';
+import { decisionTitles } from './src/links/decision-titles.mjs';
 import { checkSections } from './src/product.mjs';
 import { checkComponentNames } from './src/shipped.mjs';
 import { readSnippets } from './src/snippets/catalog.mjs';
@@ -111,7 +112,11 @@ export default defineConfig({
         }),
         headingsPlugin(headingRules, { describePage, slugOf, configName: library.configName }),
       ],
-      hastPlugins: [baseLinks(base, { describePage }), stackedTables()],
+      hastPlugins: [
+        baseLinks(base, { describePage }),
+        decisionTitles(config.repository.url, library.root, { describePage }),
+        stackedTables(),
+      ],
     }),
   },
   integrations: [

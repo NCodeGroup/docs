@@ -397,6 +397,17 @@ one in a page's body or frontmatter by page and line, and a check of the built p
 `link` of the sidebar, by the built pages that have it. A heading (`#salt`) is checked in a page's body and
 frontmatter only. External links (`https://…`) are left as written and are not checked.
 
+A link to one of the library's decision records shows the record's title. Write the number alone as the link's text,
+`ADR-<number>`, and link the record, `<repository.url>/blob/<branch or tag>/docs/decisions/<number>-<slug>.md`,
+such as `- [ADR-1540](https://github.com/NCodeGroup/Secrets/blob/main/docs/decisions/1540-<slug>.md)`. The build reads
+the title from the record's first line, `# <number>. <title>`, in the library's checkout. A link that is all its list
+item holds, as in a page's closing "Related" list, reads `ADR-<number>: <title>`, with each span of the title between
+backticks shown as code. A link in a sentence keeps its words, and gets `ADR-<number>: <title>` as its `title`
+attribute. Any other link, such as one to another repository's record or one with other words, is left as written. A
+link to a record the library does not have, to a record whose first line is not that heading, or whose number is not
+its record's stops the build, naming the page and the link
+([ADR-1033](docs/decisions/1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md)).
+
 ## 6. Images and other assets
 
 An image lives in `_assets/` and is referenced through the alias, or by a path relative to the page's own file
@@ -637,7 +648,9 @@ the key or the link:
    library through a symbolic link or cannot be read, is over 1 MiB, is not UTF-8 text, or is empty; a `from` or `to`
    that is on no line, a `from` that is on several, and a selection of blank lines only (section 4).
 4. A link to a page or heading that does not exist, a relative link, a link without its trailing slash, a link
-   written with the base path, and a site-absolute link the build could not put the base path on (section 5).
+   written with the base path, a site-absolute link the build could not put the base path on, and an `ADR-<number>`
+   link to a decision record the library does not have, whose first line is not its heading, or whose number is not
+   the link's (section 5).
 5. Frontmatter with a missing `title` or a wrong value; a `sidebar` slug that names no page.
 6. An import or an image that does not resolve, or MDX that does not parse.
 7. A page without a heading a `requiredHeadings` rule requires, or with them out of order; a rule whose glob matches

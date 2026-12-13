@@ -14,7 +14,8 @@ A vault has three moments: it is rented, used, and disposed.
 
 ## Pinning
 
-The buffer is allocated where the garbage collector never moves it, so no stale copy of it is left behind.
+The buffer is allocated where the garbage collector never moves it, so no stale copy of it is left behind
+([ADR-1000](https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md)).
 
 <img src={lifecycle.src} width="360" height="80" alt="The same three moments, as a vector drawing" />
 
@@ -37,3 +38,9 @@ A 64-byte vault is one row of 64 bytes, each numbered by its offset. After `Disp
 <MemoryMap length={64} label="A 64-byte buffer after Dispose: every byte is zero" />
 
 Back to the [quick start](/start/quick-start/).
+
+## Related
+
+- [Quick start](/start/quick-start/)
+- [ADR-1000](https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md)
+- [ADR-1001](https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/1001-dispose-zeroes-every-byte-of-a-vault.md)

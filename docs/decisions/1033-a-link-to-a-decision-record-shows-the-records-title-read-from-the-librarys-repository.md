@@ -7,18 +7,17 @@
 ## Context
 
 A library's pages cite its decision records by number, as a link to the record on GitHub:
-`[ADR-1540](https://github.com/NCodeGroup/Secrets/blob/main/docs/decisions/1540-<slug>.md)`. On 2026-12-13 the sites
-`consumers.json` lists held 144 such links, in five of its seven sites, and every one of them had the text
-`ADR-<number>` alone. 55 of them were all a list item held, most in a page's closing "Related" list, where they stand
-beside links that carry a page's title, such as NCodeGroup/Secrets' `security/what-it-protects` page:
+`[ADR-1540](https://github.com/NCodeGroup/Secrets/blob/main/docs/decisions/1540-<slug>.md)`. The text of every such
+link is `ADR-<number>` alone, and many of them are all a list item holds, most in a page's closing "Related" list,
+where they stand beside links that carry a page's title, such as NCodeGroup/Secrets' `security/what-it-protects` page:
 
 - Trace and measure remote key calls
 - ADR-1540
 - ADR-1575
 
 A reader who doesn't know the project learns nothing from the number. The record's title says what was decided, and
-every record of those seven libraries, 176 on 2026-12-13, starts with its heading, `# <number>. <title>`, as the project
-template's record template writes it. The site is built from the library's checkout, which holds the records.
+every record of the NCode libraries starts with its heading, `# <number>. <title>`, as the project template's
+record template writes it. The site is built from the library's checkout, which holds the records.
 
 ## Decision
 
@@ -41,7 +40,7 @@ gets `ADR-<number>: <title>` as its `title` attribute.**
 
 ## Options considered
 
-- **Each library writes the title into its links.** Rejected: 144 links in five repositories to rewrite, a title
+- **Each library writes the title into its links.** Rejected: every link in every repository to rewrite, a title
   copied into every page that cites a record, and nothing to catch a copy that drifts from its record.
 - **Show the title in every link, in sentences too.** Rejected: a sentence such as "as ADR-1540 says" was written
   around a number, and a title of 20 words in its place breaks it.

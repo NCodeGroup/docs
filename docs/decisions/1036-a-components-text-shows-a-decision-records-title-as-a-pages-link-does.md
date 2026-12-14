@@ -23,8 +23,7 @@ A component is rendered by the same build as a page, from the library's checkout
 all the text holds reads `ADR-<number>: <title>`, and any other keeps its words and gets `ADR-<number>: <title>` as
 its `title` attribute.**
 
-1. A link is a link to a record, and its title is read, as ADR-1033's first two rules say. Each span of the title
-   between backticks shows as code, and the `title` attribute leaves the backticks out.
+1. A link is a link to a record, and its title is read and marked up, as ADR-1033's first two rules say.
 2. A text stands for a list item: a link is all the text holds when the text, trimmed of white space, is that link,
    such as a matrix's cell that names a record. A link in a sentence keeps its words.
 3. A link the build cannot place, as ADR-1033's fourth rule lists them, stops the build. The message names the text

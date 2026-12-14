@@ -295,6 +295,13 @@ const rowIds = (html) =>
     .slice(1)
     .map((table) => [...table.matchAll(/<tr id="([^"]+)"/g)].map((match) => match[1]));
 
+/** The address and the text of each card's "Explained on" link, in order. */
+const explainedOn = (html) =>
+  [...html.matchAll(/data-label="Explained on"[^>]*>\s*<a href="([^"]+)">([^<]*)<\/a>/g)].map((match) => [
+    match[1],
+    match[2],
+  ]);
+
 /** The text of every column heading of a page's first table. */
 const headings = (html) => [...html.matchAll(/<th scope="col"[^>]*>([^<>]*)</g)].map((match) => match[1]);
 
@@ -322,7 +329,45 @@ describe("the fixture's API map page", () => {
   it('marks the summary up and links its pages under the base path', () => {
     assert.match(html, /<code>Span&lt;byte&gt;<\/code>/);
     assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">quick start<\/a>/);
-    assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">\/start\/quick-start\/<\/a>/);
+  });
+
+  it("links each entry's page under the base path, showing the page's title", () => {
+    assert.deepEqual(explainedOn(html), [
+      ['/Fixture/concepts/how-sealing-works/', 'How sealing works'],
+      ['/Fixture/start/quick-start/', 'Quick start'],
+      ['/Fixture/guides/derive-a-key/', 'Derive a key from a password'],
+      ['/Fixture/reference/behaviour/', 'Behaviour of each member'],
+      ['/Fixture/concepts/how-sealing-works/', 'How sealing works'],
+    ]);
+  });
+
+  it("shows the title of the landing page and of a folder's index page", () => {
+    const library = copyOfFixture('api-map-page-titles');
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    entryOf(map, 'vault').page = '/';
+    entryOf(map, 'vault-wrap').page = '/guides/';
+    writeFileSync(file, JSON.stringify(map, null, 2));
+    writeFileSync(join(library, 'docs/site/guides/index.mdx'), '---\ntitle: Every guide\n---\n\nA folder page.\n');
+    const result = build('api-map-page-titles', { library });
+    assert.equal(result.code, 0, result.output);
+    const links = explainedOn(mapPage(result.out));
+    assert.deepEqual(links[0], ['/Fixture/', 'NCode.Fixture']);
+    assert.deepEqual(links[2], ['/Fixture/guides/', 'Every guide']);
+  });
+
+  it('stops the build for an entry whose page Astro builds at another path, naming the entry', () => {
+    const output = failingBuild('api-map-page-slug', (library) => {
+      const file = join(library, MAP);
+      const map = JSON.parse(readFileSync(file, 'utf8'));
+      entryOf(map, 'vault-wrap').page = '/guides/v1.2/';
+      writeFileSync(file, JSON.stringify(map, null, 2));
+      writeFileSync(join(library, 'docs/site/guides/v1.2.mdx'), page('A page whose name holds a dot.'));
+    });
+    assert.match(
+      output,
+      /<ApiMap group="renting" \/> on \/Fixture\/reference\/api-map\/ finds no page at \/guides\/v1\.2\/, which entry "vault-wrap" names: Astro builds that page at another path/,
+    );
   });
 
   it('draws what each entry throws, and Nothing for an entry that throws nothing', () => {

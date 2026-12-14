@@ -332,6 +332,14 @@ describe("the fixture's API map page", () => {
     assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">quick start<\/a>/);
   });
 
+  it("gives a summary's link to a decision record the record's title as its title", () => {
+    assert.ok(
+      html.includes(
+        `<a href="${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md" title="ADR-1001: Dispose zeroes every byte of a vault">ADR-1001</a>`,
+      ),
+    );
+  });
+
   it("links each entry's page under the base path, showing the page's title", () => {
     assert.deepEqual(explainedOn(html), [
       ['/Fixture/concepts/how-sealing-works/', 'How sealing works'],

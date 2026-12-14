@@ -51,8 +51,11 @@ deviation.
 - Write every section in the present tense, so it reads the same a year later: what is, and why. Avoid words that
   date it, such as "now", "new", "currently", "previously", "originally", "we decided to change" or "the first
   version"; the history belongs in the commit log and in the records a record supersedes.
-- Give a volatile fact (a price, a quota, a limit, a supported version) its source and the date it was read, and mark
-  an estimate as an estimate.
+- Give a volatile fact from outside the project (a price, a quota, a limit, a supported version) its source and the
+  date it was read, and mark an estimate as an estimate.
+- State no count of something the project's own work changes, such as how many sites, pages, labels or files an
+  effect reaches: say what the effect is, and name the issue or the file that lists them, since the next pull
+  request can make any such count wrong.
 - Name a pinned tool, package, action or template version by the file that pins it, such as a workflow or
   `.copier-answers.yml`, never by its version number, so a routine pin bump leaves the record true.
 - Keep a record short, and link to the code, issues and records it depends on rather than restating them.

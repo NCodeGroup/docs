@@ -21,6 +21,19 @@ export const productFixture = join(root, 'fixture-product');
 export const work = join(root, '.work');
 
 /**
+ * Removes a symbolic-link probe's folder. Windows can refuse to remove it for a moment while other processes probe at
+ * once: Node retries, and a folder it still cannot remove stays in .work, which git ignores, since no answer needs it
+ * gone.
+ */
+function removeProbe(probe) {
+  try {
+    rmSync(probe, { recursive: true, force: true, maxRetries: 5 });
+  } catch (error) {
+    if (!['EPERM', 'EBUSY', 'ENOTEMPTY'].includes(error.code)) throw error;
+  }
+}
+
+/**
  * Whether this system makes symbolic links. Windows makes one only in Developer Mode or for an
  * administrator, so there a test that needs one is skipped, and says why.
  */
@@ -34,7 +47,7 @@ export function makesLinks() {
     if (error.code === 'EPERM') return false;
     throw error;
   } finally {
-    rmSync(probe, { recursive: true, force: true });
+    removeProbe(probe);
   }
 }
 export const withLinks = {

@@ -689,6 +689,10 @@ answers each request a page makes to another origin itself, with a blank image 8
 loads without waiting on another host, and an image from another origin is measured at that size
 ([ADR-1029](docs/decisions/1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md)).
 
+The workflow runs this check on Ubuntu, where text can take more room than on Windows or macOS, so a label or an
+element that just fits in a local run can wrap or overflow there: keep each sidebar label well short of the rail's
+width rather than just inside it.
+
 A message from Astro or one of its plugins names the file it read, which is the copy of the content folder in the run's
 folder under `.runs/` in the toolchain: a path that ends in `src/content/docs/guides/x.mdx` there is
 `docs/site/guides/x.mdx` in the library. The link validator names a page by its path under the content folder, and

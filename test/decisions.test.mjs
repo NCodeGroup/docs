@@ -133,6 +133,65 @@ describe("a link in a component's text", () => {
   });
 });
 
+describe("a link in a site's own component", () => {
+  const records = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
+  const dispose = `${records}1001-dispose-zeroes-every-byte-of-a-vault.md`;
+  // A component that marks its text up with `inline` and gives no `where`, as a site's own component does (ADR-1036),
+  // and a page that draws it once for each text.
+  const drawCells = (library, texts) => {
+    writeFileSync(
+      join(library, 'docs', 'site', '_components', 'Cell.astro'),
+      [
+        '---',
+        "import { inline } from '@ncodegroup/docs/components';",
+        'const { text } = Astro.props;',
+        '---',
+        '<p set:html={inline(text)} />',
+        '',
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(library, 'docs', 'site', 'guides', 'cells.mdx'),
+      [
+        '---',
+        'title: Cells',
+        '---',
+        '',
+        "import Cell from '@site/components/Cell.astro';",
+        '',
+        ...texts.map((text) => `<Cell text="${text}" />`),
+        '',
+      ].join('\n'),
+    );
+  };
+
+  it('shows a record by its title, as its text when the link is all the text and as its title in a sentence', () => {
+    const library = copyOfFixture('decisions-cells');
+    drawCells(library, [`[ADR-1001](${dispose})`, `Zeroes it, as [ADR-1001](${dispose}) records.`]);
+    const result = build('decisions-cells', { library });
+    assert.equal(result.code, 0, result.output);
+    const html = readFileSync(join(result.out, 'guides', 'cells', 'index.html'), 'utf8');
+    assert.ok(html.includes(`<a href="${dispose}">ADR-1001: <code>Dispose</code> zeroes every byte of a vault</a>`));
+    assert.ok(
+      html.includes(
+        `<a href="${dispose}" title="ADR-1001: Dispose zeroes every byte of a vault">ADR-1001</a> records.`,
+      ),
+    );
+  });
+
+  it('stops the build for a record the library does not have, quoting the text when the component names none', () => {
+    const output = failingBuild('decisions-cells-missing', (library) =>
+      drawCells(library, [`[ADR-1009](${records}1009-missing.md)`]),
+    );
+    assert.ok(
+      output.includes(
+        `The text "[ADR-1009](${records}1009-missing.md)": the link ADR-1009 leads to docs/decisions/1009-missing.md, which the library does not have.`,
+      ),
+      output,
+    );
+  });
+});
+
 describe("the fixture's links to its decision records", () => {
   const result = build('decisions');
   const concept = () => readFileSync(join(result.out, 'concepts/how-sealing-works/index.html'), 'utf8');

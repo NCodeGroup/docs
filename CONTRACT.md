@@ -408,6 +408,11 @@ link to a record the library does not have, to a record whose first line is not 
 its record's stops the build, naming the page and the link
 ([ADR-1033](docs/decisions/1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md)).
 
+A component's text that `inline` marks up, such as an API map card's `summary` or a site's own data, shows a record's
+title the same way, the whole text standing for the list item, and a link there that the build cannot place stops
+the build too, naming the text (section 7,
+[ADR-1036](docs/decisions/1036-a-components-text-shows-a-decision-records-title-as-a-pages-link-does.md)).
+
 ## 6. Images and other assets
 
 An image lives in `_assets/` and is referenced through the alias, or by a path relative to the page's own file
@@ -656,8 +661,8 @@ the key or the link:
    that is on no line, a `from` that is on several, and a selection of blank lines only (section 4).
 4. A link to a page or heading that does not exist, a relative link, a link without its trailing slash, a link
    written with the base path, a site-absolute link the build could not put the base path on, and an `ADR-<number>`
-   link to a decision record the library does not have, whose first line is not its heading, or whose number is not
-   the link's (section 5).
+   link, in a page or in a component's text that `inline` marks up, to a decision record the library does not have,
+   whose first line is not its heading, or whose number is not the link's (sections 5 and 7).
 5. Frontmatter with a missing `title` or a wrong value; a `sidebar` slug that names no page.
 6. An import or an image that does not resolve, or MDX that does not parse.
 7. A page without a heading a `requiredHeadings` rule requires, or with them out of order; a rule whose glob matches

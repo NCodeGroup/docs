@@ -72,7 +72,7 @@
       "type": "Vault",
       "member": "Dispose",
       "signatures": ["public void Dispose()"],
-      "summary": "Zeroes the buffer, then returns it to the pool.",
+      "summary": "Zeroes the buffer, then returns it to the pool, as [ADR-1001](https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/1001-dispose-zeroes-every-byte-of-a-vault.md) records.",
       "throws": null,
       "page": "/concepts/how-sealing-works/",
       "source": {

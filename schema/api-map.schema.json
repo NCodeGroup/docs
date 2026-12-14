@@ -33,7 +33,7 @@
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "text": {
-      "description": "Text that may hold `code` and [links](/x/) from the site's root.",
+      "description": "Text that may hold `code`, [links](/x/) from the site's root and [ADR-<number>](<record>) links to the library's decision records, which show the record's title.",
       "type": "string",
       "minLength": 1
     },

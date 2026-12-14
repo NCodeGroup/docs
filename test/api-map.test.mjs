@@ -13,6 +13,7 @@ import { build, copyOfFixture, failingBuild, fixture, page, root } from './helpe
 
 const MAP = 'docs/site/_components/data/api-map.json';
 const INVALID = `${MAP} is not a valid API map`;
+const RECORDS = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
 
 /** The check of a copy of the fixture whose map `edit` has changed: calling it reads the map. */
 function withMap(name, edit) {
@@ -305,6 +306,21 @@ const explainedOn = (html) =>
 /** The text of every column heading of a page's first table. */
 const headings = (html) => [...html.matchAll(/<th scope="col"[^>]*>([^<>]*)</g)].map((match) => match[1]);
 
+/**
+ * What a build prints when the `key` field of the entry `vault-dispose` links a decision record the library does not
+ * have, and the message that should name that entry and field. `ApiMap` passes `inline` the field's name for each
+ * card's text, so each field is built here: a wrong name fails its test (ADR-1036).
+ */
+const missingRecord = (key) => ({
+  output: failingBuild(`api-map-record-missing-${key}`, (library) => {
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    entryOf(map, 'vault-dispose')[key] = `Zeroes the buffer, as [ADR-1009](${RECORDS}1009-missing.md) records.`;
+    writeFileSync(file, JSON.stringify(map, null, 2));
+  }),
+  message: `${MAP}, entry "vault-dispose" (entries[4]).${key}: the link ADR-1009 leads to docs/decisions/1009-missing.md, which the library does not have.`,
+});
+
 describe("the fixture's API map page", () => {
   const { code, output, out } = build('api-map');
   const html = code === 0 ? mapPage(out) : '';
@@ -329,6 +345,14 @@ describe("the fixture's API map page", () => {
   it('marks the summary up and links its pages under the base path', () => {
     assert.match(html, /<code>Span&lt;byte&gt;<\/code>/);
     assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">quick start<\/a>/);
+  });
+
+  it("gives a summary's link to a decision record the record's title as its title", () => {
+    assert.ok(
+      html.includes(
+        `<a href="${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md" title="ADR-1001: Dispose zeroes every byte of a vault">ADR-1001</a>`,
+      ),
+    );
   });
 
   it("links each entry's page under the base path, showing the page's title", () => {
@@ -373,6 +397,39 @@ describe("the fixture's API map page", () => {
   it('draws what each entry throws, and Nothing for an entry that throws nothing', () => {
     assert.match(html, /data-label="Throws"[^>]*><code>ArgumentOutOfRangeException<\/code>/);
     assert.match(html, /data-label="Throws"[^>]*>Nothing</);
+  });
+
+  it("shows the title of a decision record a card's text links, as its text or as the link's title", () => {
+    const library = copyOfFixture('api-map-records');
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    entryOf(map, 'vault').summary =
+      `Holds a secret, as [ADR-1000](${RECORDS}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md) records.`;
+    entryOf(map, 'vault-wrap').throws = `[ADR-1001](${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md)`;
+    writeFileSync(file, JSON.stringify(map, null, 2));
+    const result = build('api-map-records', { library });
+    assert.equal(result.code, 0, result.output);
+    const drawn = mapPage(result.out);
+    assert.ok(
+      drawn.includes(
+        `<a href="${RECORDS}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md" title="ADR-1000: A vault is pinned, so no stale copy of its secret is left behind">ADR-1000</a>`,
+      ),
+    );
+    assert.ok(
+      drawn.includes(
+        `<a href="${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md">ADR-1001: <code>Dispose</code> zeroes every byte of a vault</a>`,
+      ),
+    );
+  });
+
+  it("stops the build for a link in a card's summary to a record the library does not have, naming the field", () => {
+    const { output, message } = missingRecord('summary');
+    assert.ok(output.includes(message), output);
+  });
+
+  it('stops the build for a link in what a card throws to a record the library does not have, naming the field', () => {
+    const { output, message } = missingRecord('throws');
+    assert.ok(output.includes(message), output);
   });
 
   it('links the source, and draws no T column for a file without constraints', () => {

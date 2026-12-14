@@ -9,10 +9,12 @@
 // wrote it. A link is one of these when its text is `ADR-<number>` and its URL is a record in the library's repository,
 // `docs/decisions/<number>-<slug>.md` on any branch or tag; every other link is left as it was written. A record the
 // library does not have, a record whose first line is not its heading, and a link whose number is not its record's stop
-// the build, naming the page and the link (ADR-1033).
+// the build, naming the page and the link (ADR-1033). `inline` (src/components/text.ts) marks a link in a component's
+// text up the same way with `textLinkHtml`, the whole text standing for the list item (ADR-1036).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../html.mjs';
 
 /** The text of a link to a decision record, and its number. */
 const LABEL = /^ADR-(\d+)$/;
@@ -67,6 +69,55 @@ export function titleNodes(title) {
   });
 }
 
+/**
+ * The record a link leads to when its text is `ADR-<number>` and its URL is one of the library's records, or null for
+ * any other link. A link whose number is not its record's, and a record `readRecordTitle` refuses, stop the build.
+ * @param {RegExp} pattern The library's records, as `recordLink` gives them.
+ * @param {string} root The library's folder.
+ * @param {unknown} href The link's URL.
+ * @param {string} text The link's text.
+ * @param {string} where The page or text, as its author knows it, that a message names.
+ * @returns {{ number: string, title: string } | null}
+ */
+export function linkedRecord(pattern, root, href, text, where) {
+  const target = typeof href === 'string' ? pattern.exec(href) : null;
+  const label = target ? LABEL.exec(text.trim()) : null;
+  if (!label) return null;
+  const [, number] = label;
+  if (target[2] !== number) {
+    throw new Error(
+      `${where}: the link ADR-${number} leads to ${target[1]}, the record of ADR-${target[2]}. Write the number of the record it links.`,
+    );
+  }
+  return { number, title: readRecordTitle(root, target[1], number, where) };
+}
+
+/** A title as HTML, as `titleNodes` shows it: escaped, with each span between backticks a `<code>` element. */
+export function titleHtml(title) {
+  return titleNodes(title)
+    .map((node) =>
+      node.type === 'text' ? escapeHtml(node.value) : `<code>${escapeHtml(node.children[0].value)}</code>`,
+    )
+    .join('');
+}
+
+/**
+ * A link of a component's text as `inline` (src/components/text.ts) marks it up (ADR-1036). A link to one of the
+ * library's records whose text is `ADR-<number>` reads `ADR-<number>: <title>` when it is all the text holds, and
+ * otherwise keeps its text and gets `ADR-<number>: <title>` as its `title` attribute, as a page's link does; any other
+ * link is `<a href="<target>"><text></a>`.
+ * @param {{ pattern: RegExp, root: string, href: string, target: string, text: string, whole: boolean, where: string }} link
+ *   `href` is the URL as the text writes it and `target` the URL the link leads to, both escaped as HTML; `text` is the
+ *   link's text as HTML, `whole` whether the link is all the text holds, and `where` the text as a message names it.
+ */
+export function textLinkHtml({ pattern, root, href, target, text, whole, where }) {
+  const record = linkedRecord(pattern, root, href, text, where);
+  if (!record) return `<a href="${target}">${text}</a>`;
+  const shown = `ADR-${record.number}: `;
+  if (whole) return `<a href="${target}">${shown}${titleHtml(record.title)}</a>`;
+  return `<a href="${target}" title="${escapeHtml(shown + record.title.replaceAll('`', ''))}">${text}</a>`;
+}
+
 const isElement = (node, tagName) => node?.type === 'element' && node.tagName === tagName;
 const isBlank = (node) => node.type === 'text' && node.value.trim() === '';
 /** Whether `child` is all `parent` holds but white space. */
@@ -99,17 +150,9 @@ export function decisionTitles(repositoryUrl, root, { describePage = (file) => f
       element: {
         filter: ['a'],
         visit(link, ctx) {
-          const href = link.properties?.href;
-          const target = typeof href === 'string' ? pattern.exec(href) : null;
-          const label = target ? LABEL.exec(ctx.textContent(link).trim()) : null;
-          if (!label) return;
-          const [, number] = label;
-          if (target[2] !== number) {
-            throw new Error(
-              `${page}: the link ADR-${number} leads to ${target[1]}, the record of ADR-${target[2]}. Write the number of the record it links.`,
-            );
-          }
-          const title = readRecordTitle(root, target[1], number, page);
+          const record = linkedRecord(pattern, root, link.properties?.href, ctx.textContent(link), page);
+          if (!record) return;
+          const { number, title } = record;
           if (isWholeItem(link, ctx)) {
             ctx.setField(link, 'children', [{ type: 'text', value: `ADR-${number}: ` }, ...titleNodes(title)]);
           } else {

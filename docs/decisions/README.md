@@ -51,8 +51,11 @@ deviation.
 - Write every section in the present tense, so it reads the same a year later: what is, and why. Avoid words that
   date it, such as "now", "new", "currently", "previously", "originally", "we decided to change" or "the first
   version"; the history belongs in the commit log and in the records a record supersedes.
-- Give a volatile fact (a price, a quota, a limit, a supported version) its source and the date it was read, and mark
-  an estimate as an estimate.
+- Give a volatile fact from outside the project (a price, a quota, a limit, a supported version) its source and the
+  date it was read, and mark an estimate as an estimate.
+- State no count of something the project's own work changes, such as how many sites, pages, labels or files an
+  effect reaches: say what the effect is, and name the issue or the file that lists them, since the next pull
+  request can make any such count wrong.
 - Name a pinned tool, package, action or template version by the file that pins it, such as a workflow or
   `.copier-answers.yml`, never by its version number, so a routine pin bump leaves the record true.
 - Keep a record short, and link to the code, issues and records it depends on rather than restating them.
@@ -102,6 +105,7 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1029](1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md) | A browser check answers each request to another origin with a blank badge (amends 1013) | Accepted |
 | [ADR-1030](1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md) | The site workflow uploads the site for GitHub Pages only once its layout check passes (amends 1013) | Accepted |
 | [ADR-1031](1031-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md) | A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them (supersedes 1023, amends 1025) | Accepted |
-| [ADR-1033](1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md) | A link to a decision record shows the record's title, read from the library's repository | Accepted |
+| [ADR-1033](1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md) | A link to a decision record shows the record's title, read from the library's repository | Accepted (amended by 1036) |
 | [ADR-1034](1034-the-layout-check-fails-a-navigation-label-that-takes-more-than-one-line.md) | The layout check fails a navigation label that takes more than one line (amends 1013) | Accepted |
 | [ADR-1035](1035-an-api-map-card-names-the-page-that-explains-its-entry-by-the-pages-title.md) | An API map card names the page that explains its entry by the page's title (amends 1026) | Accepted |
+| [ADR-1036](1036-a-components-text-shows-a-decision-records-title-as-a-pages-link-does.md) | A component's text shows a decision record's title as a page's link does (amends 1033) | Accepted |

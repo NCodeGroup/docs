@@ -31,6 +31,8 @@ declare module 'virtual:ncode-docs/site' {
     repository: { url: string; branch: string };
     social: { label: string; href: string }[];
     contentPath: string;
+    /** The library's folder, which holds docs/decisions/: `inline` reads a decision record's title there (ADR-1036). */
+    root: string;
     /** The library's own 404 page, 404.mdx or 404.md, when it has one (src/library.mjs). */
     notFoundPage?: string;
     /**

@@ -420,7 +420,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
 | `src/brand/` | Checks the brand tokens a library's components read |
-| `src/links/` | Adds the base path to links; checks the built pages |
+| `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, and checks the built pages |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |

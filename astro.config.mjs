@@ -133,6 +133,8 @@ export default defineConfig({
         repository: config.repository,
         social: config.social,
         contentPath: library.contentPath,
+        // The library's folder, where inline reads the title of a decision record a component's text links (ADR-1036).
+        root: library.root,
         notFoundPage: ownNotFoundPage(library),
         editLinks: config.editLinks,
         lastUpdated: config.lastUpdated,

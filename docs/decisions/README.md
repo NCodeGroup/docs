@@ -37,6 +37,9 @@ record, and the old record's status and index row say so. When the new record ch
 old one stays `Accepted` with a note, "Accepted (amended by NNNN)", and the new one's index row says "(amends NNNN)".
 The old record's text is not edited beyond its status line.
 
+A superseded record's Status names every record that replaces it, `Superseded by NNNN`, and drops any
+`(amended by NNNN)` note: an earlier amendment stays recorded in the amending record's `Amends:` line and its index row.
+
 ## What a Record Is
 
 A record is a decision the project made, not an authority. Where an external standard or current security practice
@@ -80,7 +83,7 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1010](1010-a-page-shows-a-repository-file-or-the-lines-between-two-texts-of-it-when-the-site-is-built.md) | A page shows a repository file, or the lines between two texts of it, when the site is built | Accepted |
 | [ADR-1011](1011-a-site-can-require-headings-on-the-pages-a-glob-names-and-the-build-fails-a-page-without-them.md) | A site can require headings on the pages a glob names, and the build fails a page without them | Accepted (amended by 1022) |
 | [ADR-1012](1012-the-build-fails-a-library-component-that-reads-a-token-the-brand-does-not-offer.md) | The build fails a library component that reads a token the brand does not offer | Accepted (amended by 1022) |
-| [ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md) | The site workflow loads each page in a browser and fails an element that leaves its content column | Accepted (amended by 1015, 1018, 1022, 1029, 1030) |
+| [ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md) | The site workflow loads each page in a browser and fails an element that leaves its content column | Accepted (amended by 1015, 1018, 1022, 1029, 1030, 1034) |
 | [ADR-1014](1014-a-markdown-table-wraps-its-cells-to-fit-the-content-column-and-scrolls-inside-it-when-it-cannot.md) | A Markdown table wraps its cells to fit the content column, and scrolls inside it when it cannot (amends 1007) | Accepted (amended by 1015, 1021) |
 | [ADR-1015](1015-a-markdown-table-must-fit-its-content-column-and-the-layout-check-names-one-that-does-not.md) | A Markdown table must fit its content column, and the layout check names one that does not (amends 1013, 1014) | Accepted |
 | [ADR-1016](1016-a-library-runs-the-toolchain-through-a-launcher-it-copies-which-finds-the-toolchain-beside-its-main-checkout.md) | A library runs the toolchain through a launcher it copies, which finds the toolchain beside its main checkout | Accepted |
@@ -93,10 +96,12 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md) | The sheet holds the page and its index, and the navigation stands on the page (supersedes 1020, amends 1008) | Superseded by 1031 |
 | [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md) | A site is laid out on one of two master pages | Accepted |
 | [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md) | The landing page is the toolchain's, and a site supplies its words (amends 1023) | Accepted (amended by 1031) |
-| [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted (amended by 1027) |
+| [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted (amended by 1027, 1035) |
 | [ADR-1027](1027-a-new-site-starts-from-the-starter-that-site-new-writes.md) | A new site starts from the starter that site new writes (amends 1026) | Accepted |
 | [ADR-1028](1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md) | CI builds every listed site with a pull request's toolchain | Accepted |
 | [ADR-1029](1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md) | A browser check answers each request to another origin with a blank badge (amends 1013) | Accepted |
 | [ADR-1030](1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md) | The site workflow uploads the site for GitHub Pages only once its layout check passes (amends 1013) | Accepted |
 | [ADR-1031](1031-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md) | A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them (supersedes 1023, amends 1025) | Accepted |
 | [ADR-1033](1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md) | A link to a decision record shows the record's title, read from the library's repository | Accepted |
+| [ADR-1034](1034-the-layout-check-fails-a-navigation-label-that-takes-more-than-one-line.md) | The layout check fails a navigation label that takes more than one line (amends 1013) | Accepted |
+| [ADR-1035](1035-an-api-map-card-names-the-page-that-explains-its-entry-by-the-pages-title.md) | An API map card names the page that explains its entry by the page's title (amends 1026) | Accepted |

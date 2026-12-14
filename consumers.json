@@ -1,12 +1,6 @@
 {
   "$schema": "./schema/consumers.schema.json",
   "sites": [
-    { "repository": "NCodeGroup/Buffers" },
-    { "repository": "NCodeGroup/LiveCollections" },
-    { "repository": "NCodeGroup/NCode.Disposables" },
-    { "repository": "NCodeGroup/PropertyBag" },
-    { "repository": "NCodeGroup/Randomness" },
-    { "repository": "NCodeGroup/Registration" },
-    { "repository": "NCodeGroup/Secrets" }
+    { "repository": "NCodeGroup/Registration" }
   ]
 }

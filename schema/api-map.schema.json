@@ -87,7 +87,7 @@
           "$ref": "#/$defs/text"
         },
         "page": {
-          "description": "The page that explains it, by its path from the site's root with its trailing slash, such as /guides/derive-a-key/.",
+          "description": "The page that explains it, by its path from the site's root with its trailing slash, such as /guides/derive-a-key/; its card's Explained on link shows the page's title.",
           "type": "string",
           "pattern": "^/([^\\s#?]+/)?$"
         },

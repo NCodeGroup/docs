@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The layout check (ADR-1013): it loads each built page in a Chromium-based browser at a few widths and reports
-// an element that leaves its content column or hides content sideways, and an inline component marked data-inline
-// that stands apart from its sentence (ADR-1018). This file finds the browser, lists the pages to load, measures
-// each page at each width and words the message.
+// an element that leaves its content column or hides content sideways, an inline component marked data-inline that
+// stands apart from its sentence (ADR-1018), and a label of the navigation that takes more than one line (ADR-1034).
+// This file finds the browser, lists the pages to load, measures each page at each width and words the message.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { listPages } from '../library.mjs';
@@ -13,6 +13,9 @@ import { serve } from './serve.mjs';
 
 /** The widths, in px, that each page is loaded at: a wide screen, a laptop, a tablet and a phone. */
 export const WIDTHS = [1440, 1280, 1024, 390];
+
+/** The width, in px, from which the navigation is a rail beside the page (50rem), where each label fits on one line. */
+const RAIL_WIDTH = 800;
 
 /**
  * The browser to check with: DOCS_BROWSER, else CHROME_BIN (GitHub's Ubuntu images set it to Google Chrome), else
@@ -146,6 +149,30 @@ function measure(inline) {
   return found;
 }
 
+// This function runs in the page, not in Node: the browser takes its source text, so it uses only browser globals.
+// Each label of the navigation that takes more than one line, with its text and its number of lines. A collapsed group
+// is opened first, so the labels it holds are measured too.
+function measureSidebar() {
+  const sidebar = document.getElementById('starlight__sidebar');
+  if (!sidebar) return [];
+  for (const group of sidebar.querySelectorAll('details:not([open])')) group.open = true;
+  const wrapped = [];
+  for (const label of sidebar.querySelectorAll(
+    'a > span:first-child, summary .group-label > .large, .ncode-section__name',
+  )) {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    // A box whose top is half a box's height or more from the top of every box before it starts a new line.
+    const tops = [];
+    for (const box of range.getClientRects()) {
+      if (box.width < 1 || box.height < 1) continue;
+      if (!tops.some((top) => Math.abs(top - box.top) < box.height / 2)) tops.push(box.top);
+    }
+    if (tops.length > 1) wrapped.push({ label: label.textContent.replace(/\s+/g, ' ').trim(), lines: tops.length });
+  }
+  return wrapped;
+}
+
 /**
  * Loads each page at each width and measures it.
  * @param {object} options
@@ -167,6 +194,8 @@ export async function checkLayout({ out, base, pages, browser }) {
   try {
     const page = await chrome.newPage({ origin: site.origin });
     const problems = [];
+    // A label that wraps is named once at each width, on the first page where it does.
+    const named = new Set();
     for (const { name, path } of pages) {
       for (const width of WIDTHS) {
         await page.setWidth(width);
@@ -174,6 +203,17 @@ export async function checkLayout({ out, base, pages, browser }) {
         // Stranding is structural, so an inline component is checked once per page, at the first width.
         const found = await page.evaluate(`document.fonts.ready.then(() => (${measure})(${width === WIDTHS[0]}))`);
         for (const problem of found) problems.push({ page: name, width, ...problem });
+        if (width < RAIL_WIDTH) continue;
+        for (const { label, lines } of await page.evaluate(`(${measureSidebar})()`)) {
+          if (named.has(`${width} ${label}`)) continue;
+          named.add(`${width} ${label}`);
+          problems.push({
+            page: name,
+            width,
+            element: `sidebar label "${label}"`,
+            problem: `takes ${lines} lines in the navigation: give its entry a shorter "label" in site.config.json`,
+          });
+        }
       }
     }
     return problems;
@@ -196,6 +236,6 @@ export function layoutMessage(problems) {
       `  ${page} at ${width} px: ${element}${heading === undefined ? '' : `, under "${heading}"`}, ${problem}`,
   );
   const last =
-    'Each element of a page fits its content column, about 36rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. Write an inline component marked data-inline on the line of the sentence it belongs to (section 7).';
+    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line: give its entry a shorter "label" in site.config.json, or a page that an autogenerated group lists a shorter sidebar.label in its frontmatter (sections 2 and 3).';
   return [first, ...lines, last].join('\n');
 }

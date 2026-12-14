@@ -6,6 +6,7 @@
 // cards, so no field is hidden at any width. Each row is anchored by its entry's id. The map is the site's
 // _components/data/api-map.json, which src/api-map.mjs checks before Astro starts. Usage:
 // <ApiMap group="vaults" />
+import { getCollection } from 'astro:content';
 import { site } from 'virtual:ncode-docs/site';
 import { inline, sitePath } from './text';
 
@@ -26,6 +27,19 @@ if (!known) {
   throw new Error(`${usage} names no group of ${file}: its groups are ${ids}`);
 }
 const rows = map.entries.filter((entry) => entry.group === group);
+// Each card's "Explained on" link shows the title of the page its entry names (ADR-1035). Starlight's docs collection
+// holds each page by its slug: `/` is `index`, and a folder's index page is the folder's path.
+const pageTitles = new Map((await getCollection('docs')).map((page) => [page.id, page.data.title]));
+const titles = new Map<string, string>();
+for (const entry of rows) {
+  const title = pageTitles.get(entry.page === '/' ? 'index' : entry.page.slice(1, -1));
+  if (title === undefined) {
+    throw new Error(
+      `${usage} finds no page at ${entry.page}, which entry "${entry.id}" names: Astro builds that page at another path, so give its file a name of lower-case words joined by hyphens`,
+    );
+  }
+  titles.set(entry.id, title);
+}
 const has = (column: string) => map.columns.includes(column);
 // The optional columns the file's entries carry, in the order the table draws them.
 const headings = [
@@ -65,7 +79,7 @@ const headings = [
           )}
           {has('throws') && <td data-label="Throws" set:html={inline(entry.throws === null ? 'Nothing' : entry.throws)} />}
           <td data-label="Explained on">
-            <a href={sitePath(entry.page)}>{entry.page}</a>
+            <a href={sitePath(entry.page)}>{titles.get(entry.id)}</a>
           </td>
           {has('source') && (
             <td data-label="Source">

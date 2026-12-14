@@ -450,6 +450,35 @@ describe('the product fixture in a browser', { skip: executable ? false : missin
   });
 });
 
+describe('a product section whose name takes more than one line', { skip: executable ? false : missing }, () => {
+  it('fails the layout check, once at each width of the rail', async () => {
+    const library = copyOfFixture('product-section-name', productFixture);
+    const file = join(library, 'docs', 'site', 'site.config.json');
+    const config = JSON.parse(readFileSync(file, 'utf8'));
+    const label = 'A section whose name is too long for one line';
+    // The navigation names the section being read above its entries.
+    config.sidebar.find((section) => section.label === 'Server').label = label;
+    writeFileSync(file, JSON.stringify(config, null, 2));
+    const result = build('product-section-name', { library });
+    assert.equal(result.code, 0, result.output);
+    const problems = await checkLayout({
+      out: result.out,
+      base,
+      browser: executable,
+      pages: [{ name: 'docs/site/server/configure.mdx', path: 'server/configure/' }],
+    });
+    assert.deepEqual(
+      problems,
+      [1440, 1280, 1024].map((width) => ({
+        page: 'docs/site/server/configure.mdx',
+        width,
+        element: `sidebar label "${label}"`,
+        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+      })),
+    );
+  });
+});
+
 describe('a product site that breaks the rules of its sections', () => {
   /** Edits the product copy's site.config.json. */
   const editConfig = (edit) => (library) => {

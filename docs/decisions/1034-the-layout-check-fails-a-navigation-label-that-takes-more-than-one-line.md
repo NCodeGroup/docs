@@ -15,8 +15,8 @@ the site's words, and the current entry, set a weight above the others, is wider
 The layout check
 ([ADR-1013](1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md))
 measures a page's content alone, so a label on two lines passes it:
-[#141](https://github.com/NCodeGroup/docs/issues/141) records six labels of one library's sidebar on two lines at
-1440, 1280 and 1024 px that no check named, found by measuring the built pages by hand.
+[#141](https://github.com/NCodeGroup/docs/issues/141) asks for the check this record decides: a label on two lines at
+1440, 1280 and 1024 px is found only by measuring the built pages by hand.
 
 ## Decision
 
@@ -35,7 +35,8 @@ than one line, and says to shorten it.**
 
 ## Options considered
 
-- **Measure by hand.** Rejected: the labels of #141 were found that way, after a release.
+- **Measure by hand.** Rejected: a person measuring the built pages finds a wrapped label only when someone thinks to
+  look.
 - **Truncate a long label, or set it smaller.** Rejected: a label cut short hides the words a reader looks for, and
   the words are the site's to choose.
 - **Name a label on each page where it wraps.** Rejected: most pages show the same navigation, so one long label

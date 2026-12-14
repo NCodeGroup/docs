@@ -37,6 +37,9 @@ record, and the old record's status and index row say so. When the new record ch
 old one stays `Accepted` with a note, "Accepted (amended by NNNN)", and the new one's index row says "(amends NNNN)".
 The old record's text is not edited beyond its status line.
 
+A superseded record's Status names every record that replaces it, `Superseded by NNNN`, and drops any
+`(amended by NNNN)` note: an earlier amendment stays recorded in the amending record's `Amends:` line and its index row.
+
 ## What a Record Is
 
 A record is a decision the project made, not an authority. Where an external standard or current security practice

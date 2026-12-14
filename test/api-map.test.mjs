@@ -306,6 +306,21 @@ const explainedOn = (html) =>
 /** The text of every column heading of a page's first table. */
 const headings = (html) => [...html.matchAll(/<th scope="col"[^>]*>([^<>]*)</g)].map((match) => match[1]);
 
+/**
+ * What a build prints when the `key` field of the entry `vault-dispose` links a decision record the library does not
+ * have, and the message that should name that entry and field. `ApiMap` passes `inline` the field's name for each
+ * card's text, so each field is built here: a wrong name fails its test (ADR-1036).
+ */
+const missingRecord = (key) => ({
+  output: failingBuild(`api-map-record-missing-${key}`, (library) => {
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    entryOf(map, 'vault-dispose')[key] = `Zeroes the buffer, as [ADR-1009](${RECORDS}1009-missing.md) records.`;
+    writeFileSync(file, JSON.stringify(map, null, 2));
+  }),
+  message: `${MAP}, entry "vault-dispose" (entries[4]).${key}: the link ADR-1009 leads to docs/decisions/1009-missing.md, which the library does not have.`,
+});
+
 describe("the fixture's API map page", () => {
   const { code, output, out } = build('api-map');
   const html = code === 0 ? mapPage(out) : '';
@@ -407,17 +422,14 @@ describe("the fixture's API map page", () => {
     );
   });
 
-  it("stops the build for a card's link to a record the library does not have, naming the entry and field", () => {
-    const output = failingBuild('api-map-record-missing', (library) => {
-      const file = join(library, MAP);
-      const map = JSON.parse(readFileSync(file, 'utf8'));
-      entryOf(map, 'vault-dispose').summary = `Zeroes the buffer, as [ADR-1009](${RECORDS}1009-missing.md) records.`;
-      writeFileSync(file, JSON.stringify(map, null, 2));
-    });
-    assert.match(
-      output,
-      /docs\/site\/_components\/data\/api-map\.json, entry "vault-dispose" \(entries\[4\]\)\.summary: the link ADR-1009 leads to docs\/decisions\/1009-missing\.md, which the library does not have\./,
-    );
+  it("stops the build for a link in a card's summary to a record the library does not have, naming the field", () => {
+    const { output, message } = missingRecord('summary');
+    assert.ok(output.includes(message), output);
+  });
+
+  it('stops the build for a link in what a card throws to a record the library does not have, naming the field', () => {
+    const { output, message } = missingRecord('throws');
+    assert.ok(output.includes(message), output);
   });
 
   it('links the source, and draws no T column for a file without constraints', () => {

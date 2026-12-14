@@ -137,7 +137,7 @@ describe("a link in a site's own component", () => {
   const records = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
   const dispose = `${records}1001-dispose-zeroes-every-byte-of-a-vault.md`;
   // A component that marks its text up with `inline` and gives no `where`, as a site's own component does (ADR-1036),
-  // and a page that draws it once for each text.
+  // and a page that draws it once for each text, written as a JavaScript string so a text can hold any white space.
   const drawCells = (library, texts) => {
     writeFileSync(
       join(library, 'docs', 'site', '_components', 'Cell.astro'),
@@ -159,7 +159,7 @@ describe("a link in a site's own component", () => {
         '',
         "import Cell from '@site/components/Cell.astro';",
         '',
-        ...texts.map((text) => `<Cell text="${text}" />`),
+        ...texts.map((text) => `<Cell text={${JSON.stringify(text)}} />`),
         '',
       ].join('\n'),
     );
@@ -177,6 +177,21 @@ describe("a link in a site's own component", () => {
         `<a href="${dispose}" title="ADR-1001: Dispose zeroes every byte of a vault">ADR-1001</a> records.`,
       ),
     );
+  });
+
+  it('counts a link with white space around it as all the text holds', () => {
+    // `inline` compares the text, trimmed, with the link (ADR-1036 rule 2), since a data file's text can be padded or
+    // end in a line ending.
+    const library = copyOfFixture('decisions-cells-padded');
+    const link = `[ADR-1001](${dispose})`;
+    const texts = [`  ${link}  `, `${link}\n`, `\t${link}\r\n`];
+    drawCells(library, texts);
+    const result = build('decisions-cells-padded', { library });
+    assert.equal(result.code, 0, result.output);
+    const html = readFileSync(join(result.out, 'guides', 'cells', 'index.html'), 'utf8');
+    const whole = `<a href="${dispose}">ADR-1001: <code>Dispose</code> zeroes every byte of a vault</a>`;
+    assert.equal(html.split(whole).length - 1, texts.length);
+    assert.ok(!html.includes('title="ADR-1001:'));
   });
 
   it('stops the build for a record the library does not have, quoting the text when the component names none', () => {

@@ -546,7 +546,7 @@ draws one group of it as cards. `schema/api-map.schema.json` describes the file;
 | `member` | Yes | The member's name, such as `Rent`; `null` for the type's own entry |
 | `signatures` | Yes | The declarations, one line of code each |
 | `summary` | Yes | What it does, in a sentence that may hold `` `code` `` and `[links](/x/)` from the site's root |
-| `page` | Yes | The page that explains it, by its path from the site's root with its trailing slash, such as `/guides/derive-a-key/` |
+| `page` | Yes | The page that explains it, by its path from the site's root with its trailing slash, such as `/guides/derive-a-key/`; its card links it under the page's title |
 | `constraint` | No | The constraint on the type parameter `T`; `null` draws `Any` |
 | `throws` | No | What it throws, in the same text as `summary`; `null` draws `Nothing` |
 | `source` | No | The entry's source file, `{ "label", "href" }` with an `https://` address |
@@ -556,7 +556,8 @@ draws one group of it as cards. `schema/api-map.schema.json` describes the file;
 `$schema` and `$comment` are allowed at the top level of the file, and any other key fails. Each card has the columns
 Member (`Type.Member`, or `Type` for a `null` member), Signature, What it does and Explained on, and, when the file's
 entries carry their keys, `T`, Throws and Source. Every entry carries the same optional keys, so each card has the same
-fields. Each row is anchored by its entry's `id`.
+fields. Each row is anchored by its entry's `id`. The Explained on link shows the title of the page the entry's `page`
+names ([ADR-1035](docs/decisions/1035-an-api-map-card-names-the-page-that-explains-its-entry-by-the-pages-title.md)).
 
 A file whose `groups` and `entries` are both empty is a map with nothing in it yet, as `pnpm run site new` writes it: a page draws no `<ApiMap>` until the file has a group.
 
@@ -566,8 +567,9 @@ comes twice, an entry whose `group` the file does not have, an entry whose `page
 landing page), a link from the site's root in an entry's `summary` or `throws` to a page the site does not have (named
 by entry and field, such as `entry "vault" (entries[0]).summary`; a fragment is not checked and an external link is
 left alone), and an optional key that some entries carry and others lack. The build also stops on an `<ApiMap>` whose
-group the file lacks, and on one drawn by a site with no file. A site's own check that the map covers its public API
-stays in the site.
+group the file lacks, on one drawn by a site with no file, and on one with an entry whose page Astro builds at another
+path, such as a page whose file name holds a `.`, naming the entry. A site's own check that the map covers its public
+API stays in the site.
 
 ### Inline components
 
@@ -668,7 +670,8 @@ the key or the link:
 12. A file under `_components/` named like a part the toolchain ships (section 7).
 13. An API map file that is not JSON, does not match its schema, names a group or page that does not exist, links from
     `summary` or `throws` to a page that does not exist, gives an id twice or carries an optional key on some entries
-    only, named by entry; an `<ApiMap>` whose group the file lacks, or with no file (section 7).
+    only, named by entry; an `<ApiMap>` whose group the file lacks, with no file, or with an entry whose page Astro
+    builds at another path (section 7).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element
 of a page's content that extends past its content column, and on a scroll container in it that hides part of its

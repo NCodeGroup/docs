@@ -5,10 +5,12 @@
 // run side by side call it at the same time.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import fs, { readdirSync, rmSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { root } from './helpers.mjs';
+import { makesLinks, root, work } from './helpers.mjs';
 
 // How many times each process calls `makesLinks()`.
 const probesPerProcess = 300;
@@ -36,5 +38,25 @@ describe('makesLinks', () => {
   it(`probes in ${processes} processes at once without failing`, async () => {
     const runs = await Promise.all(Array.from({ length: processes }, probeInAProcess));
     for (const { code, output } of runs) assert.equal(code, 0, output);
+  });
+
+  it('answers when its probe folder cannot be removed', () => {
+    // Stands in for Windows, which can refuse to remove the probe folder while other processes probe at once.
+    const before = new Set(readdirSync(work));
+    const denied = mock.method(fs, 'rmSync', () => {
+      throw Object.assign(new Error('EPERM, Permission denied'), { code: 'EPERM' });
+    });
+    syncBuiltinESMExports();
+    try {
+      assert.doesNotThrow(() => makesLinks(), 'makesLinks fails when it cannot remove its probe folder');
+    } finally {
+      denied.mock.restore();
+      syncBuiltinESMExports();
+      // The folder the stand-in kept makesLinks from removing.
+      for (const name of readdirSync(work)) {
+        if (name.startsWith('link-probe-') && !before.has(name))
+          rmSync(join(work, name), { recursive: true, force: true });
+      }
+    }
   });
 });

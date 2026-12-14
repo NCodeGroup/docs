@@ -41,6 +41,10 @@ for (const entry of rows) {
   titles.set(entry.id, title);
 }
 const has = (column: string) => map.columns.includes(column);
+// A record link the build cannot place in a card's text is named by file, entry and field, as src/api-map.mjs names
+// an entry (ADR-1036).
+const field = (entry: { id: string }, key: string) =>
+  `${file}, entry "${entry.id}" (entries[${map.entries.findIndex((other) => other.id === entry.id)}]).${key}`;
 // The optional columns the file's entries carry, in the order the table draws them.
 const headings = [
   'Member',
@@ -73,11 +77,11 @@ const headings = [
               <code class="ncode-api-map__signature">{signature}</code>
             ))}
           </td>
-          <td data-label="What it does" set:html={inline(entry.summary)} />
+          <td data-label="What it does" set:html={inline(entry.summary, field(entry, 'summary'))} />
           {has('constraint') && (
             <td data-label="T">{entry.constraint === null ? 'Any' : <code>{entry.constraint}</code>}</td>
           )}
-          {has('throws') && <td data-label="Throws" set:html={inline(entry.throws === null ? 'Nothing' : entry.throws)} />}
+          {has('throws') && <td data-label="Throws" set:html={inline(entry.throws === null ? 'Nothing' : entry.throws, field(entry, 'throws'))} />}
           <td data-label="Explained on">
             <a href={sitePath(entry.page)}>{titles.get(entry.id)}</a>
           </td>

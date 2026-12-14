@@ -13,6 +13,7 @@ import { build, copyOfFixture, failingBuild, fixture, page, root } from './helpe
 
 const MAP = 'docs/site/_components/data/api-map.json';
 const INVALID = `${MAP} is not a valid API map`;
+const RECORDS = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
 
 /** The check of a copy of the fixture whose map `edit` has changed: calling it reads the map. */
 function withMap(name, edit) {
@@ -373,6 +374,42 @@ describe("the fixture's API map page", () => {
   it('draws what each entry throws, and Nothing for an entry that throws nothing', () => {
     assert.match(html, /data-label="Throws"[^>]*><code>ArgumentOutOfRangeException<\/code>/);
     assert.match(html, /data-label="Throws"[^>]*>Nothing</);
+  });
+
+  it("shows the title of a decision record a card's text links, as its text or as the link's title", () => {
+    const library = copyOfFixture('api-map-records');
+    const file = join(library, MAP);
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    entryOf(map, 'vault').summary =
+      `Holds a secret, as [ADR-1000](${RECORDS}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md) records.`;
+    entryOf(map, 'vault-wrap').throws = `[ADR-1001](${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md)`;
+    writeFileSync(file, JSON.stringify(map, null, 2));
+    const result = build('api-map-records', { library });
+    assert.equal(result.code, 0, result.output);
+    const drawn = mapPage(result.out);
+    assert.ok(
+      drawn.includes(
+        `<a href="${RECORDS}1000-a-vault-is-pinned-so-no-stale-copy-of-its-secret-is-left-behind.md" title="ADR-1000: A vault is pinned, so no stale copy of its secret is left behind">ADR-1000</a>`,
+      ),
+    );
+    assert.ok(
+      drawn.includes(
+        `<a href="${RECORDS}1001-dispose-zeroes-every-byte-of-a-vault.md">ADR-1001: <code>Dispose</code> zeroes every byte of a vault</a>`,
+      ),
+    );
+  });
+
+  it("stops the build for a card's link to a record the library does not have, naming the entry and field", () => {
+    const output = failingBuild('api-map-record-missing', (library) => {
+      const file = join(library, MAP);
+      const map = JSON.parse(readFileSync(file, 'utf8'));
+      entryOf(map, 'vault-dispose').summary = `Zeroes the buffer, as [ADR-1009](${RECORDS}1009-missing.md) records.`;
+      writeFileSync(file, JSON.stringify(map, null, 2));
+    });
+    assert.match(
+      output,
+      /docs\/site\/_components\/data\/api-map\.json, entry "vault-dispose" \(entries\[4\]\)\.summary: the link ADR-1009 leads to docs\/decisions\/1009-missing\.md, which the library does not have\./,
+    );
   });
 
   it('links the source, and draws no T column for a file without constraints', () => {

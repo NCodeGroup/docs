@@ -317,6 +317,46 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     );
   });
 
+  it('fails a sidebar label that takes more than one line, in a collapsed group too, once at each width of the rail', async () => {
+    const library = copyOfFixture('layout-sidebar-label');
+    const file = join(library, 'docs', 'site', 'site.config.json');
+    const config = JSON.parse(readFileSync(file, 'utf8'));
+    const label = 'A link whose label is too long for one line';
+    // A nested group may be collapsed (CONTRACT.md section 2), and the check opens it.
+    config.sidebar
+      .find((group) => group.label === 'Reference')
+      .items.push({ label: 'More', collapsed: true, items: [{ label, link: 'https://example.test/' }] });
+    writeFileSync(file, JSON.stringify(config, null, 2));
+    const result = build('layout-sidebar-label', { library });
+    assert.equal(result.code, 0, result.output);
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      browser: executable,
+      pages: [
+        { name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' },
+        { name: 'docs/site/reference/behaviour.mdx', path: 'reference/behaviour/' },
+      ],
+    });
+    // Named on the first page where it wraps, and not again on the second; below 50rem the navigation is a menu.
+    assert.deepEqual(
+      problems,
+      [1440, 1280, 1024].map((width) => ({
+        page: 'docs/site/start/quick-start.mdx',
+        width,
+        element: `sidebar label "${label}"`,
+        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+      })),
+    );
+    const message = layoutMessage(problems);
+    assert.ok(
+      message.includes(
+        `\n  docs/site/start/quick-start.mdx at 1024 px: sidebar label "${label}", takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json\n`,
+      ),
+    );
+    assert.ok(message.includes('Keep each sidebar label on one line'));
+  });
+
   describe('on a built site', () => {
     before(() => {
       const result = build('layout');

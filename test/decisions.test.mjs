@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { readRecordTitle, recordLink, titleNodes } from '../src/links/decision-titles.mjs';
+import { readRecordTitle, recordLink, textLinkHtml, titleHtml, titleNodes } from '../src/links/decision-titles.mjs';
 import { build, copyOfFixture, failingBuild, page, work } from './helpers.mjs';
 
 describe('a link to a decision record', () => {
@@ -77,6 +77,59 @@ describe("a decision record's title", () => {
     ]);
     assert.deepEqual(titleNodes('A `half title'), [{ type: 'text', value: 'A `half title' }]);
     assert.deepEqual(titleNodes('A vault is pinned'), [{ type: 'text', value: 'A vault is pinned' }]);
+  });
+});
+
+describe("a link in a component's text", () => {
+  const library = join(work, 'decisions', 'text');
+  rmSync(library, { recursive: true, force: true });
+  mkdirSync(join(library, 'docs', 'decisions'), { recursive: true });
+  writeFileSync(
+    join(library, 'docs', 'decisions', '1000-dispose-zeroes-a-vault.md'),
+    '# 1000. `Dispose` zeroes a <vault> & "copy"\n',
+  );
+  const pattern = recordLink('https://github.com/NCodeGroup/Fixture');
+  const records = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
+  const record = `${records}1000-dispose-zeroes-a-vault.md`;
+  const where = 'docs/site/_components/data/x.json, row "a"';
+  const html = (href, text, whole) => textLinkHtml({ pattern, root: library, href, target: href, text, whole, where });
+
+  it('reads ADR-<number>: <title> when it is all the text holds, with each code span as code', () => {
+    assert.equal(
+      html(record, 'ADR-1000', true),
+      `<a href="${record}">ADR-1000: <code>Dispose</code> zeroes a &lt;vault&gt; &amp; &quot;copy&quot;</a>`,
+    );
+  });
+
+  it('keeps its words in a sentence, with the title as the link title', () => {
+    assert.equal(
+      html(record, 'ADR-1000', false),
+      `<a href="${record}" title="ADR-1000: Dispose zeroes a &lt;vault&gt; &amp; &quot;copy&quot;">ADR-1000</a>`,
+    );
+  });
+
+  it('leaves a link with other words, or to another repository, as it was written', () => {
+    assert.equal(html(record, 'the record', true), `<a href="${record}">the record</a>`);
+    const other = 'https://github.com/NCodeGroup/Other/blob/main/docs/decisions/1000-dispose-zeroes-a-vault.md';
+    assert.equal(html(other, 'ADR-1000', true), `<a href="${other}">ADR-1000</a>`);
+  });
+
+  it('shows a title with an unpaired backtick as text', () => {
+    assert.equal(titleHtml('A `half <title>'), 'A `half &lt;title&gt;');
+  });
+
+  it('stops the build for a record the library does not have, naming the text and the link', () => {
+    assert.throws(
+      () => html(`${records}1009-missing.md`, 'ADR-1009', true),
+      /^Error: docs\/site\/_components\/data\/x\.json, row "a": the link ADR-1009 leads to docs\/decisions\/1009-missing\.md, which the library does not have\./,
+    );
+  });
+
+  it("stops the build for a link whose number is not its record's", () => {
+    assert.throws(
+      () => html(record, 'ADR-1001', false),
+      /^Error: docs\/site\/_components\/data\/x\.json, row "a": the link ADR-1001 leads to docs\/decisions\/1000-dispose-zeroes-a-vault\.md, the record of ADR-1000\./,
+    );
   });
 });
 

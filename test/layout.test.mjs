@@ -357,6 +357,35 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     assert.ok(message.includes('Keep each sidebar label on one line'));
   });
 
+  it("fails a group's heading that takes more than one line, once at each width of the rail", async () => {
+    const library = copyOfFixture('layout-sidebar-group');
+    const file = join(library, 'docs', 'site', 'site.config.json');
+    const config = JSON.parse(readFileSync(file, 'utf8'));
+    const label = 'A group whose heading is too long for one line';
+    // The heading of a nested group, collapsed, holding a link whose label fits.
+    config.sidebar
+      .find((group) => group.label === 'Reference')
+      .items.push({ label, collapsed: true, items: [{ label: 'More', link: 'https://example.test/' }] });
+    writeFileSync(file, JSON.stringify(config, null, 2));
+    const result = build('layout-sidebar-group', { library });
+    assert.equal(result.code, 0, result.output);
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      browser: executable,
+      pages: [{ name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' }],
+    });
+    assert.deepEqual(
+      problems,
+      [1440, 1280, 1024].map((width) => ({
+        page: 'docs/site/start/quick-start.mdx',
+        width,
+        element: `sidebar label "${label}"`,
+        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+      })),
+    );
+  });
+
   describe('on a built site', () => {
     before(() => {
       const result = build('layout');

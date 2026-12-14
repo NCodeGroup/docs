@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml } from '../html.mjs';
 
 /** The text of a link to a decision record, and its number. */
 const LABEL = /^ADR-(\d+)$/;
@@ -90,9 +91,6 @@ export function linkedRecord(pattern, root, href, text, where) {
   }
   return { number, title: readRecordTitle(root, target[1], number, where) };
 }
-
-const escapeHtml = (text) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** A title as HTML, as `titleNodes` shows it: escaped, with each span between backticks a `<code>` element. */
 export function titleHtml(title) {

@@ -4,6 +4,7 @@
 // The markup of the text fields of the API map and of a site's own drawings, and site-absolute paths under the base
 // path. A site's own drawings import them from '@ncodegroup/docs/components', so each site holds no copy.
 import { site } from 'virtual:ncode-docs/site';
+import { escapeHtml } from '../html.mjs';
 import { siteAbsolute, TEXT_LINK } from '../links/base-links.mjs';
 import { recordLink, textLinkHtml } from '../links/decision-titles.mjs';
 
@@ -15,9 +16,6 @@ const records = recordLink(site.repository.url);
 export function sitePath(path: string): string {
   return base + path.replace(/^\//, '');
 }
-
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * The text fields' markup: `code`, and [text](href), where a site-absolute href gets the base path. A link to one of

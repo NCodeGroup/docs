@@ -1,6 +1,6 @@
 # 1033. A link to a decision record shows the record's title, read from the library's repository
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1036)
 - **Date:** 2026-12-13
 - **Deciders:** NCode Group
 

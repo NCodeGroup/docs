@@ -454,9 +454,13 @@ library that needs one asks for it in this repository. `@astrojs/starlight/compo
 | `<Badges />` | The package's badges in one row, from `package` and `repository` in `site.config.json`, under the landing page's `## In the package` (section 3) |
 | `<Situations>` … `</Situations>` | "Find your situation" on the landing page: a Markdown list inside it, one item per sentence stem in bold, each with a nested list of links (section 3) |
 
-`inline(text)` escapes the text and marks up `` `code` `` and `[label](/x/)`, a site-absolute link that gets the base path.
-`sitePath(path)` gives a site-absolute path under the base path. A library's own component imports both from
-`@ncodegroup/docs/components`.
+`inline(text, where)` escapes the text and marks up `` `code` `` and `[label](/x/)`, a site-absolute link that gets the
+base path. A link to one of the library's decision records, `[ADR-<number>](<record>)`, shows the record's title as a
+page's does (section 5): it reads `ADR-<number>: <title>` when it is all the text holds, as in a matrix's cell that
+names a record, and a link in a sentence keeps its words and gets that title as its `title` attribute. `where`, which
+is optional, names the text in the message of such a link the build cannot place, such as the data file and the entry
+the text comes from; without it, the message quotes the text. `sitePath(path)` gives a site-absolute path under the
+base path. A library's own component imports both from `@ncodegroup/docs/components`.
 
 A file under `_components/`, at any depth, whose name before its first `.` is a component in the table above or starts
 with `Landing` or `Hero` stops the build, naming the file and the import that takes its place (`src/shipped.mjs`,
@@ -545,7 +549,7 @@ draws one group of it as cards. `schema/api-map.schema.json` describes the file;
 | `type` | Yes | The type's name, such as `Vault` |
 | `member` | Yes | The member's name, such as `Rent`; `null` for the type's own entry |
 | `signatures` | Yes | The declarations, one line of code each |
-| `summary` | Yes | What it does, in a sentence that may hold `` `code` `` and `[links](/x/)` from the site's root |
+| `summary` | Yes | What it does, in a sentence that may hold `` `code` ``, `[links](/x/)` from the site's root and `[ADR-<number>](<record>)` links to the library's decision records, which show the record's title (`inline`, above) |
 | `page` | Yes | The page that explains it, by its path from the site's root with its trailing slash, such as `/guides/derive-a-key/`; its card links it under the page's title |
 | `constraint` | No | The constraint on the type parameter `T`; `null` draws `Any` |
 | `throws` | No | What it throws, in the same text as `summary`; `null` draws `Nothing` |

@@ -48,6 +48,6 @@ that page.**
 
 - `src/components/ApiMap.astro`, `test/api-map.test.mjs`
 - `CONTRACT.md` section 7, `schema/api-map.schema.json`
-- [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md)
-- [ADR-1033](1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md)
+- [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md): A site's navigation has one shape, and a site cannot replace a part the toolchain ships
+- [ADR-1033](1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md): A link to a decision record shows the record's title, read from the library's repository
 - [#149](https://github.com/NCodeGroup/docs/issues/149)

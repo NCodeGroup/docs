@@ -82,9 +82,9 @@ toolchain ships, and the build refuses a `sidebar` that breaks the navigation's 
 - `src/api-map.mjs`, `schema/api-map.schema.json`, `src/components/ApiMap.astro`, `src/components/text.ts`,
   `src/shipped.mjs`, `src/sidebar.mjs`, `src/styles/theme.css` section 6, `test/api-map.test.mjs`,
   `test/shipped.test.mjs`, `test/sidebar.test.mjs`; `CONTRACT.md` sections 1, 2, 3, 7 and 8.
-- [ADR-1002](1002-a-page-includes-a-compiled-sample-by-its-key-when-the-site-is-built.md)
-- [ADR-1003](1003-links-are-written-from-the-site-root-and-the-build-proves-none-leaves-the-base-path.md)
-- [ADR-1019](1019-the-toolchain-ships-the-pitfalls-layout-and-contract-md-gives-the-calm-reading-guidance.md)
-- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md)
-- [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)
+- [ADR-1002](1002-a-page-includes-a-compiled-sample-by-its-key-when-the-site-is-built.md): A page includes a compiled sample by its key when the site is built
+- [ADR-1003](1003-links-are-written-from-the-site-root-and-the-build-proves-none-leaves-the-base-path.md): Links are written from the site root, and the build proves none leaves the base path
+- [ADR-1019](1019-the-toolchain-ships-the-pitfalls-layout-and-contract-md-gives-the-calm-reading-guidance.md): The toolchain ships the Pitfalls layout, and CONTRACT.md gives the calm-reading guidance
+- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md): A site is laid out on one of two master pages
+- [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md): The landing page is the toolchain's, and a site supplies its words
 - [#105](https://github.com/NCodeGroup/docs/issues/105)

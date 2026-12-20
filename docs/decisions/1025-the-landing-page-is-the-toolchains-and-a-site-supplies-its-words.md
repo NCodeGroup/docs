@@ -71,6 +71,6 @@ its line, its keys and its sections' text, and the build stops on a landing page
   `CONTRACT.md` sections 2, 3, 7 and 8.
 - `node_modules/@astrojs/starlight/dist/components/Page.astro` and `Hero.astro`, Starlight 0.43.2's components the
   override and the landing tests rest on.
-- [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)
-- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md)
+- [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md): The sheet holds the page and its index, and the navigation stands on the page
+- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md): A site is laid out on one of two master pages
 - [#104](https://github.com/NCodeGroup/docs/issues/104)

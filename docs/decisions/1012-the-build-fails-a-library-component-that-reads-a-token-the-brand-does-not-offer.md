@@ -61,7 +61,7 @@ control which tokens are read.
 
 ## References
 
-- [ADR-1008](1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)
+- [ADR-1008](1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md): The brand is vendored from an attested release, and the theme restyles only Starlight's markup
 - [CONTRACT.md](../../CONTRACT.md) section 7: the rule for a library's components.
 - `src/brand/tokens.mjs`, `astro.config.mjs`, `scripts/site.mjs`
 - `test/tokens.test.mjs`, `test/vendor.test.mjs`

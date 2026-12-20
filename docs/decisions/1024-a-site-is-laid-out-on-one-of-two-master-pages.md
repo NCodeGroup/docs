@@ -59,6 +59,6 @@ product by two overrides and a stylesheet that only a product loads.**
 - `src/sections.ts`, `src/product.mjs`, `src/components/overrides/Header.astro`,
   `src/components/overrides/Sidebar.astro`, `src/styles/product.css`, `test/product.test.mjs`; `CONTRACT.md`
   sections 2 and 8.
-- [ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md)
-- [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md)
+- [ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md): Library sites are built with Astro Starlight, core only
+- [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md): The sheet holds the page and its index, and the navigation stands on the page
 - [#103](https://github.com/NCodeGroup/docs/issues/103)

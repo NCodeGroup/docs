@@ -77,9 +77,9 @@ version tag reachable from the toolchain checkout's `HEAD`.**
 ## References
 
 - [#106](https://github.com/NCodeGroup/docs/issues/106)
-- [ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md)
-- [ADR-1016](1016-a-library-runs-the-toolchain-through-a-launcher-it-copies-which-finds-the-toolchain-beside-its-main-checkout.md)
-- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md)
-- [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md)
-- [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md)
+- [ADR-1001](1001-the-toolchain-lives-in-this-repository-and-a-library-calls-it-by-one-pinned-commit.md): The toolchain lives in this repository, and a library calls it by one pinned commit
+- [ADR-1016](1016-a-library-runs-the-toolchain-through-a-launcher-it-copies-which-finds-the-toolchain-beside-its-main-checkout.md): A library runs the toolchain through a launcher it copies, which finds the toolchain beside its main checkout
+- [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md): A site is laid out on one of two master pages
+- [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md): The landing page is the toolchain's, and a site supplies its words
+- [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md): A site's navigation has one shape, and a site cannot replace a part the toolchain ships
 - [README.md](../../README.md) and [CONTRACT.md](../../CONTRACT.md)

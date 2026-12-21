@@ -67,8 +67,15 @@ deviation.
 ## The Template's Decisions
 
 The project template's own decisions are in [project-template/](project-template/README.md). Template updates replace
-that folder. To decide otherwise, write a record here that says "Supersedes: project-template ADR-NNNN" and list the
-override in `AGENTS.md`.
+that folder, so a template record is never edited here and keeps its status line whatever a record here decides. To
+decide otherwise, write a record here and list the override in `AGENTS.md`. A record that sets a template decision
+aside whole says "Supersedes: project-template ADR-NNNN". A record that changes part of one, while the rest of the
+template's rule stands, says "Amends: project-template ADR-NNNN", followed by the part it changes when its decision
+does not make that plain:
+[ADR-1008](1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md),
+which takes a brand release without the template's three-day wait, says "Amends: 1000, and project-template ADR-0009
+for releases of NCodeGroup/brand". The index row of either names no template record: its "(supersedes NNNN)" and
+"(amends NNNN)" notes name this folder's records alone.
 
 ## Index
 

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <!-- A test's name says what it shows, in words that underscores separate. -->
+        <NoWarn>$(NoWarn);CA1707</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="10.1.1" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+        <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../NCode.Docs.Extractor/NCode.Docs.Extractor.csproj" />
+        <Using Include="Xunit" />
+    </ItemGroup>
+</Project>

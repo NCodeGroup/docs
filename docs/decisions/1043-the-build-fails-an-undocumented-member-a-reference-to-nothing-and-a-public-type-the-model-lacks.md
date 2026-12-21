@@ -20,7 +20,7 @@ each extension member only in its lowered form, as ADR-1037's measurement of Doc
 
 **The extractor stops the build, naming the file and the line as their author knows them, on each of these:**
 
-1. A type or member visible outside its assembly, public or protected, an extension block's members included, with no
+1. A public type or member, an extension block's members included, with no
    `<summary>`. An `<inheritdoc>` that resolves counts as its summary.
 2. A `cref`, `<seealso>` or `<inheritdoc>` that resolves to nothing: to no entry of the model and to no .NET type or
    member.

@@ -103,7 +103,7 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1023](1023-the-sheet-holds-the-page-and-its-index-and-the-navigation-stands-on-the-page.md) | The sheet holds the page and its index, and the navigation stands on the page (supersedes 1020, amends 1008) | Superseded by 1031 |
 | [ADR-1024](1024-a-site-is-laid-out-on-one-of-two-master-pages.md) | A site is laid out on one of two master pages | Accepted |
 | [ADR-1025](1025-the-landing-page-is-the-toolchains-and-a-site-supplies-its-words.md) | The landing page is the toolchain's, and a site supplies its words (amends 1023) | Accepted (amended by 1031) |
-| [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted (amended by 1027, 1035) |
+| [ADR-1026](1026-a-sites-navigation-has-one-shape-and-a-site-cannot-replace-a-part-the-toolchain-ships.md) | A site's navigation has one shape, and a site cannot replace a part the toolchain ships | Accepted (amended by 1027, 1035, 1042) |
 | [ADR-1027](1027-a-new-site-starts-from-the-starter-that-site-new-writes.md) | A new site starts from the starter that site new writes (amends 1026) | Accepted |
 | [ADR-1028](1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md) | CI builds every listed site with a pull request's toolchain | Accepted |
 | [ADR-1029](1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md) | A browser check answers each request to another origin with a blank badge (amends 1013) | Accepted |
@@ -118,3 +118,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1039](1039-the-extractors-code-lives-in-this-repository-beside-the-renderer.md) | The extractor's code lives in this repository, beside the renderer | Accepted |
 | [ADR-1040](1040-the-extractor-runs-wherever-the-site-is-built-with-the-dotnet-sdk-the-librarys-global-json-pins.md) | The extractor runs wherever the site is built, with the .NET SDK the library's global.json pins | Accepted |
 | [ADR-1041](1041-the-reference-model-is-a-versioned-json-format-and-the-renderer-refuses-a-version-it-does-not-know.md) | The reference model is a versioned JSON format, and the renderer refuses a version it does not know | Accepted |
+| [ADR-1042](1042-a-site-turns-its-api-reference-on-in-its-configuration-and-the-references-pages-stand-under-reference-api.md) | A site turns its API reference on in its configuration, and the reference's pages stand under /reference/api/ (amends 1026) | Accepted |

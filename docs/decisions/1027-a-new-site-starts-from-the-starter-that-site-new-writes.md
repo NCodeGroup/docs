@@ -1,6 +1,6 @@
 # 1027. A new site starts from the starter that site new writes
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1044)
 - **Date:** 2026-12-07
 - **Deciders:** NCode Group
 - **Amends:** 1026

@@ -117,3 +117,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1038](1038-the-references-extractor-is-a-dotnet-tool-written-in-csharp-on-roslyn.md) | The reference's extractor is a .NET tool written in C# on Roslyn | Accepted |
 | [ADR-1039](1039-the-extractors-code-lives-in-this-repository-beside-the-renderer.md) | The extractor's code lives in this repository, beside the renderer | Accepted |
 | [ADR-1040](1040-the-extractor-runs-wherever-the-site-is-built-with-the-dotnet-sdk-the-librarys-global-json-pins.md) | The extractor runs wherever the site is built, with the .NET SDK the library's global.json pins | Accepted |
+| [ADR-1041](1041-the-reference-model-is-a-versioned-json-format-and-the-renderer-refuses-a-version-it-does-not-know.md) | The reference model is a versioned JSON format, and the renderer refuses a version it does not know | Accepted |

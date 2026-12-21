@@ -1,0 +1,5 @@
+#nullable enable
+NCode.Fixture.Streams.VaultStreams
+NCode.Fixture.Streams.VaultStreams.extension(NCode.Fixture.Vault!)
+NCode.Fixture.Streams.VaultStreams.extension(NCode.Fixture.Vault!).WriteTo(System.IO.Stream! destination) -> void
+static NCode.Fixture.Streams.VaultStreams.WriteTo(this NCode.Fixture.Vault! vault, System.IO.Stream! destination) -> void

@@ -1,11 +1,18 @@
 # NCode.Fixture
 
-A stand-in for a library repository, for the documentation toolchain's own build and tests. It has what a library
-keeps: pages and a site configuration in `docs/site/`, a component and images of its own beside them, sample regions
-in `tests/`, and the workflow that calls the toolchain. It has no `package.json` and no lockfile, as no library does.
+A stand-in for a library repository, for the documentation toolchain's own build and tests. It has what a library keeps:
+pages and a site configuration in `docs/site/`, a component and images of its own beside them, sample regions in
+`tests/`, the projects of its packages in `src/`, and the workflow that calls the toolchain. It has no `package.json`
+and no lockfile, as no library does.
 
 The fixture has `build/site.mjs`, the launcher a library copies into its `build/` folder to build and serve its site
 from its main checkout or any worktree (README.md, Local preview).
+
+The fixture has two packages in `src/`, whose public API the tests extract into the API reference's model
+(`test/extractor.test.mjs`): `NCode.Fixture`, with a class, a generic class, an interface, a record, an enum and the
+extension blocks of `VaultMembers`, which hold a member of each kind, and `NCode.Fixture.Streams`, whose extension block
+extends a type of `NCode.Fixture`. Each lists its public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`,
+as the public API analyzer writes it, and neither needs a package.
 
 The fixture also has build files at its root, `Directory.Build.props` and `BannedSymbols.txt`, that
 `guides/ban-apis.mdx` includes, and its configuration requires a Checklist section on its guides `derive-a-key` and

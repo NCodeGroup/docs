@@ -1,0 +1,5 @@
+# The rules of the C# code, on top of the repository's. No formatter runs on it here, so the build checks the format,
+# which is CSharpier's at 120 columns.
+[*.cs]
+max_line_length = 120
+dotnet_diagnostic.IDE0055.severity = warning

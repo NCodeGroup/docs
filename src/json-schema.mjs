@@ -1,8 +1,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// A JSON Schema validator for the keywords schema/site.config.schema.json uses, so that file is the
-// one definition of a site configuration: editors read it, and the build checks against it. It is
+// A JSON Schema validator for the keywords the schemas in schema/ use, so that schema/site.config.schema.json,
+// for one, is the one definition of a site configuration: editors read it, and the build checks against it. It is
 // not a general validator: an unknown keyword is an error here, so a schema edit that needs more
 // than this fails loudly instead of validating nothing.
 
@@ -38,10 +38,8 @@ function check(value, schema, root, path, problems) {
         check(value, resolveRef(rule, root), root, path, problems);
         break;
       case 'type':
-        if (typeOf(value) !== rule)
-          problems.push(
-            `${at} must be ${rule === 'object' || rule === 'array' ? `an ${rule}` : `a ${rule}`}, not ${typeOf(value)}`,
-          );
+        if (rule === 'integer' ? !Number.isInteger(value) : typeOf(value) !== rule)
+          problems.push(`${at} must be ${/^[aio]/.test(rule) ? 'an' : 'a'} ${rule}, not ${typeOf(value)}`);
         break;
       case 'enum':
         if (!rule.includes(value))
@@ -59,6 +57,9 @@ function check(value, schema, root, path, problems) {
             `${at} (${JSON.stringify(value)}) does not have the form its description gives${schema.description ? `: ${schema.description}` : ''}`,
           );
         }
+        break;
+      case 'minimum':
+        if (typeof value === 'number' && value < rule) problems.push(`${at} must be at least ${rule}`);
         break;
       case 'minItems':
         if (Array.isArray(value) && value.length < rule)

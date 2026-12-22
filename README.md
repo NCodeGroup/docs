@@ -385,14 +385,18 @@ Run from the repository root in PowerShell 7.6 or later:
 `pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `pnpm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the
 vendored brand files against their lock, and loads the built site in a browser. It also builds
-[`fixture-product/`](fixture-product/), a stand-in product site, checks it in a browser and breaks a copy of it in each way
-a section can be wrong.
+[`fixture-product/`](fixture-product/), a stand-in product site, checks it in a browser and breaks a copy of it in each
+way a section can be wrong. It builds the extractor, the .NET tool in [`extractor/`](extractor/) that writes a library's
+public API as the model [`schema/api-reference.schema.json`](schema/api-reference.schema.json) describes, runs the
+tool's own tests, compares the model of the fixture's packages with the expected one, and breaks a copy of them in each
+way the extractor refuses.
 
 `pnpm run lint` checks the code with Biome, as CI does before it builds, and `pnpm run format` applies Biome's
 formatting and safe fixes; `biome.json` holds the rules.
 
-`pnpm run test` also writes the coverage of the toolchain's code to `lcov.info`, and `./.template/Test-Coverage.ps1`
-fails below 90% of its statements or 80% of its branches. CI runs it after the tests, and a release waits for it.
+`pnpm run test` also writes the coverage of the toolchain's code to `lcov.info`, and of the extractor's to
+`artifacts/test-results/`, and `./.template/Test-Coverage.ps1` fails below 90% of its statements or 80% of its branches.
+CI runs it after the tests, and a release waits for it.
 
 `./.template/Test-FileHeaders.ps1` checks that each JavaScript, TypeScript and Astro file and each stylesheet starts
 with the copyright line and the `SPDX-License-Identifier: Apache-2.0` line, as CI does, and `-Fix` adds them;
@@ -404,7 +408,8 @@ it needs. Where the browser is not installed the browser check is skipped and sa
 that a failure, and CI sets it.
 
 Node.js is the version `.node-version` names, and pnpm the version `package.json`'s `packageManager` field names:
-install pnpm once with `npm install --global pnpm`, and it runs that version here.
+install pnpm once with `npm install --global pnpm`, and it runs that version here. The tests also need the .NET SDK
+`global.json` names, or a later patch or feature band of the same major and minor version.
 
 ### What is in this repository
 
@@ -432,7 +437,9 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
 | `schema/site.config.schema.json` | The site configuration's schema |
-| `fixture/` | A stand-in library: what `pnpm run build` builds and the tests check |
+| `extractor/`, `global.json` | The .NET tool that writes a library's public API as a reference model, with its tests, and the .NET SDK that builds it |
+| `schema/api-reference.schema.json` | The reference model's schema |
+| `fixture/` | A stand-in library: what `pnpm run build` builds and the tests check, with the packages whose public API the extractor's tests read |
 | `fixture/build/site.mjs` | The launcher a library copies into its `build/` folder |
 | `fixture-product/` | A stand-in product site, which the tests build and check |
 | `starter/` | The pages and configuration `pnpm run site new` writes, shared and for each kind |

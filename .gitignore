@@ -36,6 +36,11 @@ dist/
 coverage/
 lcov.info
 
+# .NET: the extractor's build and its tests' reports
+bin/
+obj/
+/artifacts/
+
 # A folder for each build, dev server or preview, holding the library's mounted content (src/runs.mjs). Nothing of a
 # library is committed.
 /.runs/

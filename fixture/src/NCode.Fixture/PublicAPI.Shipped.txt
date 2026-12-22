@@ -1,0 +1,40 @@
+#nullable enable
+NCode.Fixture.IVaultLedger
+NCode.Fixture.IVaultLedger.Find(string? label = null) -> NCode.Fixture.SealReceipt?
+NCode.Fixture.IVaultLedger.Keep(NCode.Fixture.SealReceipt! receipt) -> void
+NCode.Fixture.IVaultLedger.Kept -> System.EventHandler<NCode.Fixture.SealReceipt!>?
+NCode.Fixture.SealReceipt
+NCode.Fixture.SealReceipt.<Clone>$() -> NCode.Fixture.SealReceipt!
+NCode.Fixture.SealReceipt.Deconstruct(out string! Label, out int Length) -> void
+NCode.Fixture.SealReceipt.Equals(NCode.Fixture.SealReceipt? other) -> bool
+NCode.Fixture.SealReceipt.Label.get -> string!
+NCode.Fixture.SealReceipt.Label.init -> void
+NCode.Fixture.SealReceipt.Length.get -> int
+NCode.Fixture.SealReceipt.Length.init -> void
+NCode.Fixture.SealReceipt.SealReceipt(string! Label, int Length) -> void
+NCode.Fixture.SealReceipt.States.get -> NCode.Fixture.VaultStates
+NCode.Fixture.SealReceipt.States.init -> void
+NCode.Fixture.TypedVault<T>
+NCode.Fixture.TypedVault<T>.Count.get -> int
+NCode.Fixture.TypedVault<T>.Dispose() -> void
+NCode.Fixture.TypedVault<T>.TryFind(T? value, out T? found, int start = 0) -> bool
+NCode.Fixture.TypedVault<T>.TypedVault(NCode.Fixture.Vault! vault) -> void
+NCode.Fixture.TypedVault<T>.this[int index].get -> T
+NCode.Fixture.Vault
+NCode.Fixture.Vault.Dispose() -> void
+NCode.Fixture.Vault.IsSealed.get -> bool
+NCode.Fixture.Vault.Length.get -> int
+NCode.Fixture.Vault.Span.get -> System.Span<byte>
+NCode.Fixture.VaultStates
+NCode.Fixture.VaultStates.None = 0 -> NCode.Fixture.VaultStates
+NCode.Fixture.VaultStates.Reading = 2 -> NCode.Fixture.VaultStates
+NCode.Fixture.VaultStates.Sealed = 1 -> NCode.Fixture.VaultStates
+NCode.Fixture.VaultStates.SealedAndReading = NCode.Fixture.VaultStates.Sealed | NCode.Fixture.VaultStates.Reading -> NCode.Fixture.VaultStates
+const NCode.Fixture.Vault.MaxLength = 1048576 -> int
+override NCode.Fixture.SealReceipt.Equals(object? obj) -> bool
+override NCode.Fixture.SealReceipt.GetHashCode() -> int
+override NCode.Fixture.SealReceipt.ToString() -> string!
+static NCode.Fixture.SealReceipt.operator !=(NCode.Fixture.SealReceipt? left, NCode.Fixture.SealReceipt? right) -> bool
+static NCode.Fixture.SealReceipt.operator ==(NCode.Fixture.SealReceipt? left, NCode.Fixture.SealReceipt? right) -> bool
+static NCode.Fixture.Vault.Rent(int length, out System.Span<byte> span) -> NCode.Fixture.Vault!
+static NCode.Fixture.Vault.Wrap(System.Span<byte> span) -> NCode.Fixture.Vault!

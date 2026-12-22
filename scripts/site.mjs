@@ -12,8 +12,8 @@
 //   --site-url <url>    the URL the site is served at, base path included; replaces site.url of the
 //                       library's site.config.json (the workflow passes the Pages URL this way)
 //   --out <folder>      where the built site goes (default dist/ in this toolchain)
-//   --reference <file>  the reference model of the library's packages (schema/api-reference.schema.json), which the
-//                       extractor writes; the site gets its API reference's pages from it
+//   --reference <file>  a reference model of the library's packages (schema/api-reference.schema.json), which the
+//                       site's API reference is drawn from in place of the one the extractor writes for the build
 //   --port <number>     the port for dev and preview (default 4321)
 //   --browser <path>    a Chromium-based browser for check, which loads the site that build wrote into
 //                       --out and fails on content wider than its column
@@ -25,8 +25,11 @@
 // What it does: checks the library's site.config.json, makes a folder of its own for the command under
 // .runs/ (src/runs.mjs; it is removed when the command ends), mounts the content folder into that
 // folder (a copy at src/content/docs/, see mount() below), and runs Astro there with the library named
-// in the environment. build, dev, preview and check write nothing to the library, and nothing of the
-// library stays in this repository.
+// in the environment. For a site whose configuration names projects in apiReference, build, dev and preview
+// first have the extractor write the reference model into the run's folder (src/reference/extract.mjs), which
+// needs the .NET SDK the library's global.json names. build, dev, preview and check write nothing to the
+// library but the obj/ folders dotnet restore keeps beside those projects, and nothing of the library stays in
+// this repository.
 //
 // new writes a new site's starter into the library (src/starter.mjs): docs/site/, build/site.mjs and
 // .github/workflows/docs.yml. It is the one command that writes to the library.
@@ -49,6 +52,7 @@ import { lockOutput, startRun } from '../src/runs.mjs';
 import { checkComponentTokens } from '../src/brand/tokens.mjs';
 import { resolveHeadingRules } from '../src/headings/required-headings.mjs';
 import { checkLayout, findBrowser, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
+import { checkSdks, writeReference } from '../src/reference/extract.mjs';
 import { checkComponentNames } from '../src/shipped.mjs';
 import { readSnippets } from '../src/snippets/catalog.mjs';
 import { writeStarter } from '../src/starter.mjs';
@@ -94,6 +98,11 @@ function newSite(values, folder) {
       ? `.github/workflows/docs.yml calls the toolchain at ${written.release.version} (${written.release.commit}).`
       : `Git names no version tag reachable from the toolchain checkout's HEAD, so .github/workflows/docs.yml keeps its placeholder pin: set it to a release's commit, as README.md's "The caller workflow" says.`,
   );
+  if (written.projects.length > 0) {
+    console.log(
+      `The site's API reference is read from ${written.projects.join(', ')}: the site builds once that project documents its public API and lists it in its PublicAPI files, and a global.json names its .NET SDK (CONTRACT.md, section 2).`,
+    );
+  }
   console.log(
     `Write the site's own words in place of each placeholder sentence, and build it from the library's folder with "node build/site.mjs build".`,
   );
@@ -244,7 +253,7 @@ async function main() {
   // runs a script from the package's folder.
   const from = process.env.INIT_CWD || process.cwd();
   const environment = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
-  // A path is relative to where the command was typed; "fixture" and its model, which the package scripts name, are
+  // A path is relative to where the command was typed; "fixture", which the package scripts name, and its model are
   // found in the toolchain from anywhere.
   const find = (path) => {
     const typed = resolve(from, path);
@@ -270,6 +279,8 @@ async function main() {
   const port = parsed.values.port ? ['--port', parsed.values.port] : [];
 
   let library;
+  // Whether this command has the extractor write the site's reference model: a named one takes its place.
+  let extracts = false;
   try {
     library = resolveLibrary(environment);
     // The same check astro.config.mjs makes, made here first so its message stands alone: a
@@ -287,6 +298,10 @@ async function main() {
     checkComponentNames(library);
     // Fails on a content folder with both 404.mdx and 404.md, as mount() would, before the lock.
     ownNotFoundPage(library);
+    // The reference's projects are read with dotnet, so a missing SDK stops the command here, before the lock and the
+    // mount.
+    extracts = command !== 'check' && !reference && library.config.apiReference !== undefined;
+    if (extracts) checkSdks(library, environment);
   } catch (error) {
     console.error(error.message);
     process.exit(1);
@@ -305,6 +320,15 @@ async function main() {
   environment.DOCS_RUN = run;
   mount(library, run);
   console.log(`Mounted ${library.contentPath}/ of ${library.root}`);
+  if (extracts) {
+    console.log(`Reading the public API of ${library.config.apiReference.projects.join(', ')}`);
+    try {
+      environment.DOCS_REFERENCE = writeReference(library, run, environment);
+    } catch (error) {
+      console.error(error.message);
+      return 1;
+    }
+  }
 
   if (command === 'dev') {
     // The dev server follows the mount; this keeps the mount following the library. Astro itself

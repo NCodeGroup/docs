@@ -75,7 +75,8 @@ export function pinWorkflow(text, release) {
  * the starter a file this checkout does not have.
  * @param {string} library The library's folder, absolute; its name is the product's name.
  * @param {{ kind?: string, package?: string, repository?: string, siteUrl?: string, toolchain?: string }} [options]
- * @returns {{ kind: string, files: string[], release: { commit: string, version: string } | undefined }}
+ * @returns {{ kind: string, files: string[], projects: string[], release: { commit: string, version: string } |
+ *   undefined }} `projects` are the ones the site's API reference is read from.
  */
 export function writeStarter(
   library,
@@ -146,5 +147,5 @@ export function writeStarter(
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, content);
   }
-  return { kind, files: [...outputs.keys()].sort(), release };
+  return { kind, files: [...outputs.keys()].sort(), projects: config.apiReference?.projects ?? [], release };
 }

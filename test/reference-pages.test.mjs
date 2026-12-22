@@ -428,6 +428,38 @@ describe('a site with an API reference', () => {
     );
   });
 
+  it('keeps the label of a previous or next page whose frontmatter marks data-wraps and gives no title', () => {
+    const library = copyOfFixture('reference-page-wraps');
+    for (const [path, attrs] of [
+      ['concepts/how-sealing-works', 'data-wraps: true'],
+      ['reference/at-a-glance', "data-wraps: true\n    title: ''"],
+    ]) {
+      const file = join(library, `docs/site/${path}.mdx`);
+      const marked = `---\nsidebar:\n  attrs:\n    ${attrs}\n`;
+      writeFileSync(file, readFileSync(file, 'utf8').replace('---\n', marked));
+    }
+    const result = build('reference-page-wraps', { library });
+    assert.equal(result.code, 0, result.output);
+    const label = (path, rel) => {
+      const html = flat(read(result.out, path));
+      return /<span class="link-title">([^<]*)<\/span>/.exec(html.slice(html.indexOf(`rel="${rel}"`)))?.[1];
+    };
+    assert.deepEqual(
+      {
+        previousWithoutTitle: label('reference/at-a-glance/', 'prev'),
+        nextWithoutTitle: label('guides/ban-apis/', 'next'),
+        previousWithEmptyTitle: label('reference/behaviour/', 'prev'),
+        nextWithEmptyTitle: label('concepts/how-sealing-works/', 'next'),
+      },
+      {
+        previousWithoutTitle: 'How sealing works',
+        nextWithoutTitle: 'How sealing works',
+        previousWithEmptyTitle: 'API at a glance',
+        nextWithEmptyTitle: 'API at a glance',
+      },
+    );
+  });
+
   it('stops the build on a link to a page or a member the reference does not have', () => {
     const result = withPage(
       'reference-dead',

@@ -60,8 +60,10 @@ export const onRequest = defineRouteMiddleware((context) => {
     }
     const link = pagination[side];
     if (link) link.href = withBase(base, link.href);
-    // The API reference's navigation shortens a namespace's label under its parent's; alone, the link needs all of it.
-    if (link?.attrs?.['data-wraps']) pagination[side] = { ...link, label: String(link.attrs.title) };
+    // The API reference's navigation shortens a namespace's label under its parent's; alone, the link needs all of it,
+    // which the entry's title holds. A page's frontmatter can set `data-wraps` with no title: its link keeps its label.
+    const title = link?.attrs?.['data-wraps'] ? link.attrs.title : undefined;
+    if (link && typeof title === 'string' && title !== '') pagination[side] = { ...link, label: title };
   }
   route.editUrl = undefined;
   route.lastUpdated = undefined;

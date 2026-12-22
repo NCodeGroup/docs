@@ -18,7 +18,7 @@ and how a workflow knows which SDKs to install.
 Facts that shape the answers:
 
 - A checkout of the toolchain holds the extractor's source and no built tool. Building it takes 4 to 8 seconds, and
-  running it on the fixture's two packages 8 more (measured 2026-12-22, .NET SDK 10.0.405).
+  running it on the fixture's two packages 8 more (measured 2026-12-22).
 - One checkout runs several site commands at once
   ([ADR-1017](1017-each-site-command-runs-astro-in-a-folder-of-its-own-so-one-toolchain-checkout-builds-several-sites-at-once.md)),
   and `dotnet build` writes `bin/` and `obj/` beside a project unless it is told otherwise.

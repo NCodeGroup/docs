@@ -4,7 +4,10 @@
 declare namespace App {
   interface Locals {
     /** Set by src/pages/reference.astro for a page of the API reference: the component of its head, and the page. */
-    ncodeReference?: { Head: unknown; page: { kind: 'index' | 'namespace' | 'type'; path: string; name: string } };
+    ncodeReference?: {
+      Head: typeof import('./components/reference/Head.astro').default;
+      page: { kind: 'index' | 'namespace' | 'type'; path: string; name: string };
+    };
   }
 }
 

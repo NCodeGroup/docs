@@ -68,6 +68,7 @@ internal sealed class Inheritance(Compilation compilation)
     /// <summary>What tells one tag of a comment from the others of its name.</summary>
     public static string KeyOf(string tag, string? name = null) => name is null ? tag : $"{tag} {name}";
 
+    /// <summary>The key of a tag as the compiler writes it, named by what the tag documents or links to.</summary>
     private static string KeyOf(XElement tag) =>
         KeyOf(
             tag.Name.LocalName,
@@ -128,6 +129,10 @@ internal sealed class Inheritance(Compilation compilation)
         && item.OriginalDefinition.GetDocumentationCommentId() == "T:System.IEquatable`1"
         && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type);
 
+    /// <summary>
+    /// Whether two constructors take the same types in the same order, passed in the same way. The names of their
+    /// parameters don't count, because a class and its base class can each choose their own.
+    /// </summary>
     private static bool TakesTheSame(IMethodSymbol first, IMethodSymbol second) =>
         first.Parameters.Length == second.Parameters.Length
         && first
@@ -311,6 +316,13 @@ internal sealed class Inheritance(Compilation compilation)
         RewriteTags(content, new TagNames("typeparam", "typeparamref", kept, filled));
     }
 
+    /// <summary>
+    /// Writes each tag that documents or names a parameter with the parameter's name in the declaration. When the
+    /// declaration doesn't have the parameter, a tag that documents it goes, and one that names it in a text becomes
+    /// code, so the text still reads.
+    /// </summary>
+    /// <param name="content">The documentation, which this changes.</param>
+    /// <param name="names">The tags to write, and the names to write them with.</param>
     private static void RewriteTags(XElement content, TagNames names)
     {
         foreach (

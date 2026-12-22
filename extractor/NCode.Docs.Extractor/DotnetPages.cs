@@ -12,13 +12,16 @@ namespace NCode.Docs.Extractor;
 /// </summary>
 internal static class DotnetPages
 {
+    /// <summary>What the address of each page starts with, which the copy leaves out.</summary>
     private const string Site = "https://learn.microsoft.com/dotnet/api/";
 
+    /// <summary>The rest of each page's address by documentation ID, read when the first page is asked for.</summary>
     private static readonly Lazy<FrozenDictionary<string, string>> Pages = new(Read);
 
     /// <summary>The address of the page that documents an ID, or null when the map has none.</summary>
     public static string? Of(string id) => Pages.Value.TryGetValue(id, out var page) ? Site + page : null;
 
+    /// <summary>Reads the copy built into the extractor, each line of which is an ID, a tab and its page.</summary>
     private static FrozenDictionary<string, string> Read()
     {
         using var copy = typeof(DotnetPages).Assembly.GetManifestResourceStream("pages.tsv.br")

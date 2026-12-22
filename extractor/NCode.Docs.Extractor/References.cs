@@ -13,6 +13,9 @@ namespace NCode.Docs.Extractor;
 /// </summary>
 internal sealed class References
 {
+    /// <summary>
+    /// How a text writes a symbol: with the types and the modifiers of its parameters, which tell its overloads apart.
+    /// </summary>
     public static readonly SymbolDisplayFormat NameFormat =
         SymbolDisplayFormat.CSharpShortErrorMessageFormat.WithParameterOptions(
             SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeModifiers
@@ -115,6 +118,10 @@ internal sealed class References
         return new ReferenceModel(ReferenceModel.CurrentVersion, packages, OrNull(links));
     }
 
+    /// <summary>
+    /// The ID of each entry a type adds to the model: its own, its members' and its extension blocks'. A target with
+    /// one of them needs no page on learn.microsoft.com.
+    /// </summary>
     private static IEnumerable<string> EntriesOf(TypeEntry type) =>
         [
             type.Id,
@@ -122,6 +129,10 @@ internal sealed class References
             .. (type.Extensions ?? []).SelectMany(block => block.Members.Select(member => member.Id).Prepend(block.Id)),
         ];
 
+    /// <summary>
+    /// The parts of every declaration in a type's entry, which name each type the entry does: one it names outside its
+    /// declaration, such as a parameter's, is in the declaration too.
+    /// </summary>
     private static IEnumerable<Part> PartsOf(TypeEntry type)
     {
         var members = (type.Members ?? []).Concat((type.Extensions ?? []).SelectMany(block => block.Members));
@@ -129,7 +140,6 @@ internal sealed class References
             .Select(block => block.Declaration)
             .Concat(members.Select(member => member.Declaration))
             .Prepend(type.Declaration);
-        // Each type an entry names outside its declaration, such as a parameter's, is in the declaration too.
         return declarations.SelectMany(lines => lines).SelectMany(line => line);
     }
 }

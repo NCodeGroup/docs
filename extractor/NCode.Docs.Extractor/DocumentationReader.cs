@@ -109,6 +109,10 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         return true;
     }
 
+    /// <summary>
+    /// Adds a problem where the library's author can correct it: at its own place, or, in documentation the comment
+    /// inherits, at the <c>inheritdoc</c> tag that takes it.
+    /// </summary>
     private void Report(Location location, string message)
     {
         if (Inherited is var (at, from))
@@ -175,6 +179,9 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         return target;
     }
 
+    /// <summary>
+    /// Reads the tags of a comment, without what its <c>inheritdoc</c> tag takes, which depends on the tags it has.
+    /// </summary>
     private DocumentationComment ReadTags(IReadOnlyList<XmlNodeSyntax> nodes)
     {
         List<IReadOnlyList<Block>> examples = [];
@@ -308,6 +315,7 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         }
     }
 
+    /// <summary>Reads a block of code, without the empty lines around it and the indentation its lines share.</summary>
     private CodeBlock ReadCode(Tag tag)
     {
         var lines = TextOf(tag.Content, Unknown).Split('\n').Select(line => line.TrimEnd()).ToList();
@@ -337,6 +345,7 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         );
     }
 
+    /// <summary>Reads a list, or a table, which is a list of that type.</summary>
     private DocumentationList ReadList(Tag tag)
     {
         var style = tag["type"] ?? "bullet";
@@ -414,6 +423,10 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
 
     private List<Inline> ReadInlines(Tag tag) => Trimmed([.. tag.Content.SelectMany(ReadInline)]);
 
+    /// <summary>
+    /// Reads a text or a tag in a paragraph, or gives nothing for one that is empty or that has a problem, which it
+    /// reports.
+    /// </summary>
     private IEnumerable<Inline> ReadInline(XmlNodeSyntax node)
     {
         if (Tag.From(node) is not { } tag)
@@ -450,6 +463,7 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         }
     }
 
+    /// <summary>The value of an attribute a tag needs; when the tag lacks it, it says so and gives null.</summary>
     private string? Required(Tag tag, string attribute)
     {
         if (tag[attribute] is { } value)
@@ -461,6 +475,7 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         return null;
     }
 
+    /// <summary>Reports a tag the model has no place for, so nothing an author wrote is lost unseen.</summary>
     private void Unknown(Tag tag) =>
         Report(tag.Location, $"the reference has no place for <{tag.Name}> here: it reads {KnownTags}");
 

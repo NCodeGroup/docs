@@ -154,6 +154,20 @@ describe('the extractor', () => {
   });
 });
 
+describe("the extractor's packages", () => {
+  it('are pinned exactly, in brackets, since NuGet reads a version without them as the lowest it may take', () => {
+    const folder = join(root, 'extractor');
+    const references = readdirSync(folder, { recursive: true })
+      .filter((file) => file.endsWith('.csproj'))
+      .flatMap((file) => readFileSync(join(folder, file), 'utf8').match(/<PackageReference\b[^>]*>/g) ?? []);
+    assert.notEqual(references.length, 0);
+    assert.deepEqual(
+      references.filter((reference) => !/ Version="\[\d+(\.\d+)+\]"/.test(reference)),
+      [],
+    );
+  });
+});
+
 describe("the reference model's schema", () => {
   const changed = (change) => {
     const copy = read(EXPECTED);

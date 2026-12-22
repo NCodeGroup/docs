@@ -72,10 +72,32 @@ describe("the API reference's pages", () => {
       label: 'API',
       items: [
         { label: 'Overview', link: '/reference/api/' },
-        { label: 'Global namespace', link: '/reference/api/global/' },
-        { label: 'Made.Up', link: '/reference/api/made-up/' },
+        {
+          label: 'Global namespace',
+          link: '/reference/api/global/',
+          attrs: { title: 'Global namespace', 'data-wraps': true },
+        },
+        { label: 'Made.\u200bUp', link: '/reference/api/made-up/', attrs: { title: 'Made.Up', 'data-wraps': true } },
       ],
     });
+  });
+
+  it('are named under the outermost namespace above them, one that only starts with the same letters aside', () => {
+    const model = madeUpModel();
+    const names = ['Made.Up', 'Made.Up.In', 'Made.Up.In.Boxes', 'Made.Upper', 'Other.Boxes', ''];
+    model.packages = [{ ...model.packages[0], namespaces: names.map((name) => ({ name, types: [] })) }];
+    assert.deepEqual(
+      referencePages(model).navigation.items.map(({ label, attrs }) => [label.replaceAll('\u200b', ''), attrs?.title]),
+      [
+        ['Overview', undefined],
+        ['Global namespace', 'Global namespace'],
+        ['Made.Up', 'Made.Up'],
+        ['In', 'Made.Up.In'],
+        ['In.Boxes', 'Made.Up.In.Boxes'],
+        ['Made.Upper', 'Made.Upper'],
+        ['Other.Boxes', 'Other.Boxes'],
+      ],
+    );
   });
 
   it('list the packages on the index and the kinds of type on a namespace, which packages may share', () => {

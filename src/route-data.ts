@@ -60,6 +60,8 @@ export const onRequest = defineRouteMiddleware((context) => {
     }
     const link = pagination[side];
     if (link) link.href = withBase(base, link.href);
+    // The API reference's navigation shortens a namespace's label under its parent's; alone, the link needs all of it.
+    if (link?.attrs?.['data-wraps']) pagination[side] = { ...link, label: String(link.attrs.title) };
   }
   route.editUrl = undefined;
   route.lastUpdated = undefined;

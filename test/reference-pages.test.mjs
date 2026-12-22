@@ -364,6 +364,20 @@ describe('an API reference of long names', () => {
     assert.match(protector, /<code>ArgumentOutOfRangeException<\/code>/);
     assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
   });
+
+  it('labels a namespace under another with the rest of its name, and the link to the next page with all of it', () => {
+    const html = at('made-up/containerregistrationbuilder');
+    const path = '/Fixture/reference/api/made-up-remoteproviders-configuration/';
+    assert.ok(
+      html.includes(`<a href="${path}" title="Made.Up.RemoteProviders.Configuration" data-wraps`),
+      'the entry has no title',
+    );
+    assert.match(html, /> ?<span>RemoteProviders\.\u200bConfiguration<\/span>/);
+    assert.match(html, /> ?<span>Another\.\u200bLibrary\.\u200bRemoteProviders\.\u200bFacades<\/span>/);
+    const next = at('made-up');
+    const link = next.slice(next.indexOf('rel="next"'));
+    assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
+  });
 });
 
 describe('a site with an API reference', () => {

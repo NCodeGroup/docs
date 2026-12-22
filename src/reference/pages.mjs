@@ -193,11 +193,23 @@ export function referencePages(model) {
   for (const page of pages) page.anchors = anchorsOf(page);
   const members = memberAddresses(types);
 
-  const navigation = {
-    label: 'API',
-    items: [{ label: 'Overview', link: index.path }, ...ordered.map(({ name, path }) => ({ label: name, link: path }))],
-  };
+  const navigation = { label: 'API', items: [{ label: 'Overview', link: index.path }, ...namespaceEntries(ordered)] };
   return { pages, types, members, navigation };
+}
+
+/**
+ * The navigation's entry for each namespace. A library can't give one a shorter label, so a namespace under another of
+ * the reference's is labelled with the rest of its name after the outermost one's, whose entry stands above it, and a
+ * label still too long for the rail wraps after a dot: `data-wraps` hands both to src/styles/reference.css and the
+ * layout check, and `title` holds the whole name (ADR-1052).
+ */
+function namespaceEntries(namespaces) {
+  return namespaces.map(({ name, path }) => {
+    const outermost = namespaces.find((other) => name.startsWith(`${other.name}.`));
+    const label = outermost ? name.slice(outermost.name.length + 1) : name;
+    // Starlight writes a label as text, so a line may break at a zero-width space, not at a <wbr>.
+    return { label: label.replaceAll('.', '.\u200b'), link: path, attrs: { title: name, 'data-wraps': true } };
+  });
 }
 
 /** The address of each member by its documentation ID, an extension block's members and an enum's values among them. */

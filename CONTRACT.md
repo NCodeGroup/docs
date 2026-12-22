@@ -37,6 +37,10 @@ build/site.mjs                            optional: runs the toolchain from any 
   toolchain's page: "Page not found", the header's search box and a link to the site's start.
 - `site.config.json`, dotfiles and `node_modules` in the content folder are not part of the site.
 - The library holds no `package.json`, no lockfile and no Astro or Starlight configuration.
+- A library whose site stands in a folder of its repository, as this toolchain's `fixture/` does, gives that folder to
+  the workflow's `library-path` input, relative to the repository's root, `.` by default. The paths the build reads,
+  the content folder (`content-path`) and the sample files among them, are then relative to that folder, and a
+  `global.json` is looked for from it upward.
 - `pnpm run site new <library folder>`, run in this toolchain's folder, writes these files for a new site, filled with the library's names (section 9).
 - Avoid a folder name the repository's `.gitignore` ignores (`release/`, `debug/`, `packages/`, `publish/`, `log/` in
   the .NET template's): `git check-ignore -v <path>` says whether a new page will be committed.

@@ -16,6 +16,8 @@ import { checkSidebar } from './sidebar.mjs';
 
 export const CONFIG_FILE = 'site.config.json';
 export const DEFAULT_CONTENT = 'docs/site';
+/** A site's API map, under its content folder (src/api-map.mjs). */
+export const API_MAP_PATH = '_components/data/api-map.json';
 const DEFAULT_SAMPLES = 'tests/**/*.cs';
 
 const posix = (path) => path.split(sep).join('/');
@@ -114,7 +116,13 @@ export function resolveLibrary(environment = process.env) {
   const problems = validate(config, schema);
   if (problems.length > 0)
     throw new Error(`${configName} is not a valid site configuration:\n  ${problems.join('\n  ')}`);
-  checkSidebar({ configName, config: { sidebar: config.sidebar, kind: config.kind ?? 'library' } });
+  const { apiReference } = config;
+  checkSidebar({ configName, config: { sidebar: config.sidebar, kind: config.kind ?? 'library', apiReference } });
+  if (apiReference && existsSync(join(contentDirectory, ...API_MAP_PATH.split('/')))) {
+    throw new Error(
+      `${configName} turns the API reference on with "apiReference", and the site has an API map, ${contentPath}/${API_MAP_PATH}: a site has one or the other, so delete the map and the page that draws it (ADR-1044).`,
+    );
+  }
 
   const repository = { url: config.repository.url, branch: config.repository.branch ?? 'main' };
   const globs = config.samples ?? [DEFAULT_SAMPLES];
@@ -203,6 +211,7 @@ export function resolveLibrary(environment = process.env) {
       editLinks: config.editLinks ?? true,
       lastUpdated: config.lastUpdated ?? true,
       requiredHeadings: config.requiredHeadings ?? [],
+      apiReference,
     },
     sampleFiles: [...new Set(sampleFiles)].sort(),
   };

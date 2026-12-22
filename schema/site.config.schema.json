@@ -66,6 +66,24 @@
         }
       }
     },
+    "apiReference": {
+      "description": "Turns the site's API reference on: the build reads the public API and the XML documentation of these projects and adds a page for each namespace and type under /reference/api/, and a group API at the end of the navigation. Its site has no API map. Left out, the site has no reference.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projects"],
+      "properties": {
+        "projects": {
+          "description": "The C# projects whose public API the reference shows, one for each package, in the order it lists them.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A project file from the repository root, with forward slashes, such as src/NCode.Buffers/NCode.Buffers.csproj.",
+            "type": "string",
+            "pattern": "^[^/\\\\.\\s][^\\\\\\s]*\\.csproj$"
+          }
+        }
+      }
+    },
     "version": {
       "description": "The version label on the header's readout, such as v5. Left out, the header shows none.",
       "type": "string",
@@ -206,7 +224,11 @@
       "required": ["label", "items"],
       "properties": {
         "label": { "description": "The group's engraved label.", "type": "string", "minLength": 1 },
-        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } },
+        "items": {
+          "description": "The group's entries, one or more. The last group of a site with apiReference may have none, since the toolchain adds the API reference to it.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/item" }
+        },
         "collapsed": { "description": "Whether the group starts closed. Default: false.", "type": "boolean" },
         "badge": { "$ref": "#/$defs/badge" }
       }

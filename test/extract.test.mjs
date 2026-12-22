@@ -119,7 +119,8 @@ describe('apiReference', () => {
   it('names one or more project files, from the repository root with forward slashes', () => {
     assert.throws(problem('no-projects', {}), /apiReference needs "projects"/);
     assert.throws(problem('empty', { projects: [] }), /apiReference\.projects must have at least 1 entry/);
-    for (const [index, path] of ['src\\A\\A.csproj', '/src/A.csproj', '../A/A.csproj', 'src/A'].entries())
+    const refused = ['src\\A\\A.csproj', '/src/A.csproj', '../A/A.csproj', 'src/A', '-x.csproj', '--x.csproj'];
+    for (const [index, path] of refused.entries())
       assert.throws(
         problem(`form-${index}`, { projects: [path] }),
         /apiReference\.projects\[0\] .*does not have the form/,

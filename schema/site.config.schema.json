@@ -77,9 +77,9 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "description": "A project file from the repository root, with forward slashes, such as src/NCode.Buffers/NCode.Buffers.csproj.",
+            "description": "A project file from the repository root, with forward slashes and no hyphen at its start, such as src/NCode.Buffers/NCode.Buffers.csproj.",
             "type": "string",
-            "pattern": "^[^/\\\\.\\s][^\\\\\\s]*\\.csproj$"
+            "pattern": "^[^/\\\\.\\s-][^\\\\\\s]*\\.csproj$"
           }
         }
       }

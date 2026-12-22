@@ -1,0 +1,1555 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "name": "NCode.Fixture",
+      "project": "src/NCode.Fixture/NCode.Fixture.csproj",
+      "namespaces": [
+        {
+          "name": "NCode.Fixture",
+          "types": [
+            {
+              "id": "T:NCode.Fixture.IVaultLedger",
+              "name": "IVaultLedger",
+              "kind": "interface",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"interface"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"IVaultLedger"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"Keeps a receipt for each vault an application seals."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/IVaultLedger.cs","firstLine":7,"lastLine":20},
+              "members": [
+                {
+                  "id": "E:NCode.Fixture.IVaultLedger.Kept",
+                  "name": "Kept",
+                  "kind": "event",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"event"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"EventHandler","id":"T:System.EventHandler`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":">? "},
+                      {"kind":"name","text":"Kept"},
+                      {"kind":"text","text":";"}
+                    ]
+                  ],
+                  "value": {
+                    "type": [
+                      {"kind":"name","text":"EventHandler","id":"T:System.EventHandler`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":">?"}
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Raised after a receipt is kept."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/IVaultLedger.cs","firstLine":10,"lastLine":10}
+                },
+                {
+                  "id": "M:NCode.Fixture.IVaultLedger.Keep(NCode.Fixture.SealReceipt)",
+                  "name": "Keep",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"void"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Keep"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":" receipt);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "receipt",
+                      "type": [{"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"}],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The receipt to keep."}]}]
+                    }
+                  ],
+                  "documentation": {"summary":[{"kind":"paragraph","content":[{"kind":"text","text":"Keeps a receipt."}]}]},
+                  "source": {"file":"src/NCode.Fixture/IVaultLedger.cs","firstLine":14,"lastLine":14}
+                },
+                {
+                  "id": "M:NCode.Fixture.IVaultLedger.Find(System.String)",
+                  "name": "Find",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"? "},
+                      {"kind":"name","text":"Find"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"string"},
+                      {"kind":"text","text":"? label = "},
+                      {"kind":"keyword","text":"null"},
+                      {"kind":"text","text":");"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "label",
+                      "type": [{"kind":"keyword","text":"string"},{"kind":"text","text":"?"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {"kind":"text","text":"The label, or "},
+                            {"kind":"keyword","text":"null"},
+                            {"kind":"text","text":" for any."}
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "returns": {
+                    "type": [
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"?"}
+                    ],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"text","text":"The receipt, or "},
+                          {"kind":"keyword","text":"null"},
+                          {"kind":"text","text":" when the ledger holds none."}
+                        ]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Finds the newest receipt with a label."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/IVaultLedger.cs","firstLine":19,"lastLine":19}
+                }
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.SealReceipt",
+              "name": "SealReceipt",
+              "kind": "record",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"sealed record"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"SealReceipt"},
+                  {"kind":"text","text":"("},
+                  {"kind":"keyword","text":"string"},
+                  {"kind":"text","text":" Label, "},
+                  {"kind":"keyword","text":"int"},
+                  {"kind":"text","text":" Length)"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"Says that a vault was sealed, and never what it holds."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/SealReceipt.cs","firstLine":9,"lastLine":13},
+              "members": [
+                {
+                  "id": "M:NCode.Fixture.SealReceipt.#ctor(System.String,System.Int32)",
+                  "name": "SealReceipt",
+                  "kind": "constructor",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"SealReceipt"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"string"},
+                      {"kind":"text","text":" Label, "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" Length);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "Label",
+                      "type": [{"kind":"keyword","text":"string"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [{"kind":"text","text":"The name the application gave the vault."}]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Length",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [{"kind":"text","text":"The number of bytes the vault holds."}]
+                        }
+                      ]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Says that a vault was sealed, and never what it holds."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/SealReceipt.cs","firstLine":9,"lastLine":9}
+                },
+                {
+                  "id": "P:NCode.Fixture.SealReceipt.Label",
+                  "name": "Label",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"string"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Label"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; "},
+                      {"kind":"keyword","text":"init"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"keyword","text":"string"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The name the application gave the vault."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/SealReceipt.cs","firstLine":9,"lastLine":9}
+                },
+                {
+                  "id": "P:NCode.Fixture.SealReceipt.Length",
+                  "name": "Length",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Length"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; "},
+                      {"kind":"keyword","text":"init"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"keyword","text":"int"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of bytes the vault holds."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/SealReceipt.cs","firstLine":9,"lastLine":9}
+                },
+                {
+                  "id": "P:NCode.Fixture.SealReceipt.States",
+                  "name": "States",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"VaultStates","id":"T:NCode.Fixture.VaultStates"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"States"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; "},
+                      {"kind":"keyword","text":"init"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"name","text":"VaultStates","id":"T:NCode.Fixture.VaultStates"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"What the vault was doing when the receipt was written."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/SealReceipt.cs","firstLine":12,"lastLine":12}
+                }
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.TypedVault`1",
+              "name": "TypedVault",
+              "kind": "class",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"sealed class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"TypedVault"},
+                  {"kind":"text","text":"<"},
+                  {"kind":"name","text":"T"},
+                  {"kind":"text","text":">("},
+                  {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                  {"kind":"text","text":" vault) : "},
+                  {"kind":"name","text":"IDisposable","id":"T:System.IDisposable"}
+                ],
+                [
+                  {"kind":"text","text":"    "},
+                  {"kind":"keyword","text":"where"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"T"},
+                  {"kind":"text","text":" : "},
+                  {"kind":"keyword","text":"unmanaged"},
+                  {"kind":"text","text":", "},
+                  {"kind":"name","text":"IEquatable","id":"T:System.IEquatable`1"},
+                  {"kind":"text","text":"<"},
+                  {"kind":"name","text":"T"},
+                  {"kind":"text","text":">"}
+                ]
+              ],
+              "typeParameters": [
+                {
+                  "name": "T",
+                  "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The type of the values."}]}]
+                }
+              ],
+              "interfaces": [[{"kind":"name","text":"IDisposable","id":"T:System.IDisposable"}]],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [
+                      {"kind":"text","text":"Holds values of "},
+                      {"kind":"typeparamref","name":"T"},
+                      {"kind":"text","text":" in a vault."}
+                    ]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":12,"lastLine":44},
+              "members": [
+                {
+                  "id": "M:NCode.Fixture.TypedVault`1.#ctor(NCode.Fixture.Vault)",
+                  "name": "TypedVault",
+                  "kind": "constructor",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"TypedVault"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":" vault);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "vault",
+                      "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {
+                              "kind": "text",
+                              "text": "The vault that holds the values, which the typed vault owns."
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"text","text":"Holds values of "},
+                          {"kind":"typeparamref","name":"T"},
+                          {"kind":"text","text":" in a vault."}
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":12,"lastLine":12}
+                },
+                {
+                  "id": "P:NCode.Fixture.TypedVault`1.Count",
+                  "name": "Count",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Count"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"keyword","text":"int"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of values the vault holds."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":16,"lastLine":16}
+                },
+                {
+                  "id": "P:NCode.Fixture.TypedVault`1.Item(System.Int32)",
+                  "name": "this",
+                  "kind": "indexer",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"ref"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"this"},
+                      {"kind":"text","text":"["},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" index] { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "index",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The zero-based index."}]}]
+                    }
+                  ],
+                  "value": {
+                    "type": [{"kind":"keyword","text":"ref"},{"kind":"text","text":" "},{"kind":"name","text":"T"}]
+                  },
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The value at an index."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":20,"lastLine":20}
+                },
+                {
+                  "id": "M:NCode.Fixture.TypedVault`1.TryFind(System.Nullable{`0},System.Nullable{`0}@,System.Int32)",
+                  "name": "TryFind",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"bool"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"TryFind"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":"? value, ["},
+                      {
+                        "kind": "name",
+                        "text": "NotNullWhen",
+                        "id": "T:System.Diagnostics.CodeAnalysis.NotNullWhenAttribute"
+                      },
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"true"},
+                      {"kind":"text","text":")] "},
+                      {"kind":"keyword","text":"out"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":"? found, "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" start = "},
+                      {"kind":"literal","text":"0"},
+                      {"kind":"text","text":");"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "value",
+                      "type": [{"kind":"name","text":"T"},{"kind":"text","text":"?"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {"kind":"text","text":"The value to look for, or "},
+                            {"kind":"keyword","text":"null"},
+                            {"kind":"text","text":" for the first one."}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "found",
+                      "modifier": "out",
+                      "type": [{"kind":"name","text":"T"},{"kind":"text","text":"?"}],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The value found."}]}]
+                    },
+                    {
+                      "name": "start",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [{"kind":"text","text":"The index the search starts at."}]
+                        }
+                      ]
+                    }
+                  ],
+                  "returns": {
+                    "type": [{"kind":"keyword","text":"bool"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"keyword","text":"true"},
+                          {"kind":"text","text":" when the vault holds the value."}
+                        ]
+                      }
+                    ]
+                  },
+                  "documentation": {"summary":[{"kind":"paragraph","content":[{"kind":"text","text":"Looks for a value."}]}]},
+                  "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":27,"lastLine":40}
+                },
+                {
+                  "id": "M:NCode.Fixture.TypedVault`1.Dispose",
+                  "name": "Dispose",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"void"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Dispose"},
+                      {"kind":"text","text":"();"}
+                    ]
+                  ],
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Disposes the vault that holds the values."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/TypedVault.cs","firstLine":43,"lastLine":43}
+                }
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.Vault",
+              "name": "Vault",
+              "kind": "class",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"sealed class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"Vault"},
+                  {"kind":"text","text":" : "},
+                  {"kind":"name","text":"IDisposable","id":"T:System.IDisposable"}
+                ]
+              ],
+              "interfaces": [[{"kind":"name","text":"IDisposable","id":"T:System.IDisposable"}]],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [
+                      {
+                        "kind": "text",
+                        "text": "Holds a secret in a pinned buffer and zeroes it when it is disposed."
+                      }
+                    ]
+                  }
+                ],
+                "remarks": [
+                  {
+                    "kind": "paragraph",
+                    "content": [
+                      {"kind":"text","text":"A vault is sealed from "},
+                      {"kind":"see","cref":"Rent(int, out Span{byte})"},
+                      {"kind":"text","text":" until "},
+                      {"kind":"see","cref":"Dispose"},
+                      {"kind":"text","text":":"}
+                    ]
+                  },
+                  {
+                    "kind": "list",
+                    "style": "bullet",
+                    "items": [
+                      {
+                        "description": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {
+                                "kind": "text",
+                                "text": "the buffer never moves, so no stale copy of the secret is left behind;"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "description": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"code","text":"Dispose"},{"kind":"text","text":" zeroes every byte."}]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {"kind":"paragraph","content":[{"kind":"text","text":"It is not safe for concurrent use."}]}
+                ],
+                "examples": [
+                  [
+                    {"kind":"paragraph","content":[{"kind":"text","text":"Rent a vault for a key:"}]},
+                    {
+                      "kind": "codeBlock",
+                      "language": "csharp",
+                      "text": "using var vault = Vault.Rent(32, out var key);\nif (vault.Length < 32)\n{\n    return;\n}"
+                    }
+                  ]
+                ],
+                "seealso": [
+                  {"href":"/concepts/how-sealing-works/"},
+                  {"cref":"TypedVault{T}","content":[{"kind":"text","text":"A vault of values"}]}
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":29,"lastLine":94},
+              "members": [
+                {
+                  "id": "F:NCode.Fixture.Vault.MaxLength",
+                  "name": "MaxLength",
+                  "kind": "field",
+                  "static": true,
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"const"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"MaxLength"},
+                      {"kind":"text","text":" = "},
+                      {"kind":"literal","text":"1048576"},
+                      {"kind":"text","text":";"}
+                    ]
+                  ],
+                  "constant": "1048576",
+                  "value": {"type":[{"kind":"keyword","text":"int"}]},
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The largest vault, in bytes."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":32,"lastLine":32}
+                },
+                {
+                  "id": "P:NCode.Fixture.Vault.IsSealed",
+                  "name": "IsSealed",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"bool"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"IsSealed"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {
+                    "type": [{"kind":"keyword","text":"bool"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"keyword","text":"true"},
+                          {"kind":"text","text":" until "},
+                          {"kind":"see","cref":"Dispose"},
+                          {"kind":"text","text":"."}
+                        ]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"text","text":"Whether the vault holds its secret: "},
+                          {"kind":"keyword","text":"false"},
+                          {"kind":"text","text":" once it is disposed."}
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":44,"lastLine":44}
+                },
+                {
+                  "id": "P:NCode.Fixture.Vault.Length",
+                  "name": "Length",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Length"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"keyword","text":"int"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of bytes the vault holds."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":47,"lastLine":47}
+                },
+                {
+                  "id": "P:NCode.Fixture.Vault.Span",
+                  "name": "Span",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"keyword","text":"byte"},
+                      {"kind":"text","text":"> "},
+                      {"kind":"name","text":"Span"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {
+                    "type": [
+                      {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"keyword","text":"byte"},
+                      {"kind":"text","text":">"}
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The secret's bytes."}]}],
+                    "exceptions": [
+                      {
+                        "cref": "ObjectDisposedException",
+                        "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault is disposed."}]}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":51,"lastLine":58}
+                },
+                {
+                  "id": "M:NCode.Fixture.Vault.Rent(System.Int32,System.Span{System.Byte}@)",
+                  "name": "Rent",
+                  "kind": "method",
+                  "static": true,
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"static"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Rent"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" length, "},
+                      {"kind":"keyword","text":"out"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"keyword","text":"byte"},
+                      {"kind":"text","text":"> span);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "length",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {"kind":"text","text":"The number of bytes, at most "},
+                            {"kind":"see","cref":"MaxLength"},
+                            {"kind":"text","text":"."}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "span",
+                      "modifier": "out",
+                      "type": [
+                        {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                        {"kind":"text","text":"<"},
+                        {"kind":"keyword","text":"byte"},
+                        {"kind":"text","text":">"}
+                      ],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The buffer, all zeros."}]}]
+                    }
+                  ],
+                  "returns": {
+                    "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The vault that zeroes the buffer."}]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Rents a pinned buffer and hands it out as a span."}]
+                      }
+                    ],
+                    "exceptions": [
+                      {
+                        "cref": "ArgumentOutOfRangeException",
+                        "documentation": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {"kind":"paramref","name":"length"},
+                              {"kind":"text","text":" is negative, or more than "},
+                              {"kind":"see","cref":"MaxLength"},
+                              {"kind":"text","text":"."}
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":67,"lastLine":75}
+                },
+                {
+                  "id": "M:NCode.Fixture.Vault.Wrap(System.Span{System.Byte})",
+                  "name": "Wrap",
+                  "kind": "method",
+                  "static": true,
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"static"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Wrap"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"keyword","text":"byte"},
+                      {"kind":"text","text":"> span);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "span",
+                      "type": [
+                        {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                        {"kind":"text","text":"<"},
+                        {"kind":"keyword","text":"byte"},
+                        {"kind":"text","text":">"}
+                      ],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The bytes to seal."}]}]
+                    }
+                  ],
+                  "returns": {
+                    "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The vault that holds the bytes."}]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {
+                            "kind": "text",
+                            "text": "Moves memory the caller owns into a vault, and zeroes the caller's."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":80,"lastLine":86}
+                },
+                {
+                  "id": "M:NCode.Fixture.Vault.Dispose",
+                  "name": "Dispose",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"void"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Dispose"},
+                      {"kind":"text","text":"();"}
+                    ]
+                  ],
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Zeroes the buffer. Disposing a vault again does nothing."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":89,"lastLine":93}
+                }
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.VaultMembers",
+              "name": "VaultMembers",
+              "kind": "class",
+              "static": true,
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"static class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultMembers"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"Members that vaults and spans take from extension blocks."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":9,"lastLine":72},
+              "extensions": [
+                {
+                  "id": "T:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$239115EA29624CF23294111D9298F0F4",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"extension"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":" vault)"}
+                    ]
+                  ],
+                  "receiver": {
+                    "name": "vault",
+                    "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                    "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault the member reads."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":12,"lastLine":21},
+                  "members": [
+                    {
+                      "id": "P:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.IsEmpty",
+                      "name": "IsEmpty",
+                      "kind": "property",
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"bool"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"IsEmpty"},
+                          {"kind":"text","text":" { "},
+                          {"kind":"keyword","text":"get"},
+                          {"kind":"text","text":"; }"}
+                        ]
+                      ],
+                      "value": {"type":[{"kind":"keyword","text":"bool"}]},
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"Whether the vault holds no bytes."}]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":15,"lastLine":15}
+                    },
+                    {
+                      "id": "M:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.CopyTo(System.Span{System.Byte})",
+                      "name": "CopyTo",
+                      "kind": "method",
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"void"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"CopyTo"},
+                          {"kind":"text","text":"("},
+                          {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                          {"kind":"text","text":"<"},
+                          {"kind":"keyword","text":"byte"},
+                          {"kind":"text","text":"> destination);"}
+                        ]
+                      ],
+                      "parameters": [
+                        {
+                          "name": "destination",
+                          "type": [
+                            {"kind":"name","text":"Span","id":"T:System.Span`1"},
+                            {"kind":"text","text":"<"},
+                            {"kind":"keyword","text":"byte"},
+                            {"kind":"text","text":">"}
+                          ],
+                          "documentation": [
+                            {
+                              "kind": "paragraph",
+                              "content": [
+                                {
+                                  "kind": "text",
+                                  "text": "Where the bytes go. It is at least as long as the vault."
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {
+                                "kind": "text",
+                                "text": "Copies the secret into a span, which the caller then owns and zeroes."
+                              }
+                            ]
+                          }
+                        ],
+                        "exceptions": [
+                          {
+                            "cref": "ArgumentException",
+                            "documentation": [
+                              {
+                                "kind": "paragraph",
+                                "content": [
+                                  {"kind":"paramref","name":"destination"},
+                                  {"kind":"text","text":" is shorter than the vault."}
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":20,"lastLine":20}
+                    }
+                  ]
+                },
+                {
+                  "id": "T:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$6DB1D4E046265C3AFF4278E6B2BBC25E",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"extension"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":")"}
+                    ]
+                  ],
+                  "receiver": {"type":[{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}]},
+                  "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":23,"lastLine":48},
+                  "members": [
+                    {
+                      "id": "P:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.KeyLength",
+                      "name": "KeyLength",
+                      "kind": "property",
+                      "static": true,
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"static"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"int"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"KeyLength"},
+                          {"kind":"text","text":" { "},
+                          {"kind":"keyword","text":"get"},
+                          {"kind":"text","text":"; }"}
+                        ]
+                      ],
+                      "value": {"type":[{"kind":"keyword","text":"int"}]},
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"The length of a key, in bytes."}]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":26,"lastLine":26}
+                    },
+                    {
+                      "id": "M:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.RentKey",
+                      "name": "RentKey",
+                      "kind": "method",
+                      "static": true,
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"static"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"RentKey"},
+                          {"kind":"text","text":"();"}
+                        ]
+                      ],
+                      "returns": {
+                        "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                        "documentation": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"The vault that holds the key."}]
+                          }
+                        ]
+                      },
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {
+                                "kind": "text",
+                                "text": "Rents a vault as long as a key, filled with random bytes."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":30,"lastLine":35}
+                    },
+                    {
+                      "id": "M:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.op_Addition(NCode.Fixture.Vault,NCode.Fixture.Vault)",
+                      "name": "operator +",
+                      "kind": "operator",
+                      "static": true,
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"static"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"operator"},
+                          {"kind":"text","text":" +("},
+                          {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                          {"kind":"text","text":" left, "},
+                          {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                          {"kind":"text","text":" right);"}
+                        ]
+                      ],
+                      "parameters": [
+                        {
+                          "name": "left",
+                          "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                          "documentation": [
+                            {
+                              "kind": "paragraph",
+                              "content": [{"kind":"text","text":"The vault whose bytes come first."}]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "right",
+                          "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                          "documentation": [
+                            {
+                              "kind": "paragraph",
+                              "content": [{"kind":"text","text":"The vault whose bytes come last."}]
+                            }
+                          ]
+                        }
+                      ],
+                      "returns": {
+                        "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                        "documentation": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"A vault as long as both together."}]
+                          }
+                        ]
+                      },
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {
+                                "kind": "text",
+                                "text": "Seals the bytes of one vault, then the other, in a new one."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":41,"lastLine":47}
+                    }
+                  ]
+                },
+                {
+                  "id": "T:NCode.Fixture.VaultMembers.<G>$CF35668A98EDA01EBA1D4F9164AA0D4B`1.<M>$1E9D6AEBAF21A026B8009E8CD181F1B0",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"extension"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":">("},
+                      {"kind":"name","text":"ReadOnlySpan","id":"T:System.ReadOnlySpan`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":"> values) "},
+                      {"kind":"keyword","text":"where"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":" : "},
+                      {"kind":"keyword","text":"unmanaged"},
+                      {"kind":"text","text":", "},
+                      {"kind":"name","text":"IEquatable","id":"T:System.IEquatable`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":">"}
+                    ]
+                  ],
+                  "typeParameters": [
+                    {
+                      "name": "T",
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The type of the values."}]}]
+                    }
+                  ],
+                  "receiver": {
+                    "name": "values",
+                    "type": [
+                      {"kind":"name","text":"ReadOnlySpan","id":"T:System.ReadOnlySpan`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"T"},
+                      {"kind":"text","text":">"}
+                    ],
+                    "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The values to count."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":52,"lastLine":71},
+                  "members": [
+                    {
+                      "id": "M:NCode.Fixture.VaultMembers.<G>$CF35668A98EDA01EBA1D4F9164AA0D4B`1.CountOf(`0)",
+                      "name": "CountOf",
+                      "kind": "method",
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"int"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"CountOf"},
+                          {"kind":"text","text":"("},
+                          {"kind":"name","text":"T"},
+                          {"kind":"text","text":" value);"}
+                        ]
+                      ],
+                      "parameters": [
+                        {
+                          "name": "value",
+                          "type": [{"kind":"name","text":"T"}],
+                          "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The value to count."}]}]
+                        }
+                      ],
+                      "returns": {
+                        "type": [{"kind":"keyword","text":"int"}],
+                        "documentation": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"The number of equal values."}]
+                          }
+                        ]
+                      },
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [{"kind":"text","text":"Counts the values that equal one value."}]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture/VaultMembers.cs","firstLine":58,"lastLine":70}
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.VaultStates",
+              "name": "VaultStates",
+              "kind": "enum",
+              "declaration": [
+                [
+                  {"kind":"text","text":"["},
+                  {"kind":"name","text":"Flags","id":"T:System.FlagsAttribute"},
+                  {"kind":"text","text":"]"}
+                ],
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"enum"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultStates"}
+                ]
+              ],
+              "documentation": {"summary":[{"kind":"paragraph","content":[{"kind":"text","text":"The states of a vault."}]}]},
+              "source": {"file":"src/NCode.Fixture/VaultStates.cs","firstLine":7,"lastLine":22},
+              "members": [
+                {
+                  "id": "F:NCode.Fixture.VaultStates.None",
+                  "name": "None",
+                  "kind": "enumMember",
+                  "declaration": [[{"kind":"name","text":"None"},{"kind":"text","text":" = "},{"kind":"literal","text":"0"}]],
+                  "constant": "0",
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault holds nothing."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStates.cs","firstLine":11,"lastLine":11}
+                },
+                {
+                  "id": "F:NCode.Fixture.VaultStates.Sealed",
+                  "name": "Sealed",
+                  "kind": "enumMember",
+                  "declaration": [
+                    [
+                      {"kind":"name","text":"Sealed"},
+                      {"kind":"text","text":" = "},
+                      {"kind":"literal","text":"1"}
+                    ]
+                  ],
+                  "constant": "1",
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault holds its secret."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStates.cs","firstLine":14,"lastLine":14}
+                },
+                {
+                  "id": "F:NCode.Fixture.VaultStates.Reading",
+                  "name": "Reading",
+                  "kind": "enumMember",
+                  "declaration": [
+                    [
+                      {"kind":"name","text":"Reading"},
+                      {"kind":"text","text":" = "},
+                      {"kind":"literal","text":"2"}
+                    ]
+                  ],
+                  "constant": "2",
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault is being read."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStates.cs","firstLine":17,"lastLine":17}
+                },
+                {
+                  "id": "F:NCode.Fixture.VaultStates.SealedAndReading",
+                  "name": "SealedAndReading",
+                  "kind": "enumMember",
+                  "declaration": [
+                    [
+                      {"kind":"text","text":"["},
+                      {"kind":"name","text":"Obsolete","id":"T:System.ObsoleteAttribute"},
+                      {"kind":"text","text":"("},
+                      {"kind":"literal","text":"\"Combine Sealed and Reading.\""},
+                      {"kind":"text","text":")]"}
+                    ],
+                    [
+                      {"kind":"name","text":"SealedAndReading"},
+                      {"kind":"text","text":" = "},
+                      {"kind":"name","text":"Sealed"},
+                      {"kind":"text","text":" | "},
+                      {"kind":"name","text":"Reading"}
+                    ]
+                  ],
+                  "constant": "3",
+                  "obsolete": {"message":"Combine Sealed and Reading."},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The vault holds its secret and is being read."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStates.cs","firstLine":20,"lastLine":21}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NCode.Fixture.Streams",
+      "project": "src/NCode.Fixture.Streams/NCode.Fixture.Streams.csproj",
+      "namespaces": [
+        {
+          "name": "NCode.Fixture.Streams",
+          "types": [
+            {
+              "id": "T:NCode.Fixture.Streams.VaultStreams",
+              "name": "VaultStreams",
+              "kind": "class",
+              "static": true,
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"static class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultStreams"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"Members that a vault takes to write its secret to a stream."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture.Streams/VaultStreams.cs","firstLine":7,"lastLine":21},
+              "extensions": [
+                {
+                  "id": "T:NCode.Fixture.Streams.VaultStreams.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$239115EA29624CF23294111D9298F0F4",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"extension"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"},
+                      {"kind":"text","text":" vault)"}
+                    ]
+                  ],
+                  "receiver": {
+                    "name": "vault",
+                    "type": [{"kind":"name","text":"Vault","id":"T:NCode.Fixture.Vault"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The vault that holds the secret."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture.Streams/VaultStreams.cs","firstLine":10,"lastLine":20},
+                  "members": [
+                    {
+                      "id": "M:NCode.Fixture.Streams.VaultStreams.<G>$3836EA06F9757EE97F98F9D5A9FE9587.WriteTo(System.IO.Stream)",
+                      "name": "WriteTo",
+                      "kind": "method",
+                      "declaration": [
+                        [
+                          {"kind":"keyword","text":"public"},
+                          {"kind":"text","text":" "},
+                          {"kind":"keyword","text":"void"},
+                          {"kind":"text","text":" "},
+                          {"kind":"name","text":"WriteTo"},
+                          {"kind":"text","text":"("},
+                          {"kind":"name","text":"Stream","id":"T:System.IO.Stream"},
+                          {"kind":"text","text":" destination);"}
+                        ]
+                      ],
+                      "parameters": [
+                        {
+                          "name": "destination",
+                          "type": [{"kind":"name","text":"Stream","id":"T:System.IO.Stream"}],
+                          "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The stream to write to."}]}]
+                        }
+                      ],
+                      "documentation": {
+                        "summary": [
+                          {
+                            "kind": "paragraph",
+                            "content": [
+                              {
+                                "kind": "text",
+                                "text": "Writes the secret to a stream, and leaves the vault sealed."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "source": {"file":"src/NCode.Fixture.Streams/VaultStreams.cs","firstLine":14,"lastLine":19}
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -211,3 +211,107 @@ export function madeUpModel() {
     links: [{ id: 'T:System.Lazy`1', href: 'https://learn.microsoft.com/dotnet/api/system.lazy-1' }],
   };
 }
+
+/**
+ * A model of names longer than a narrow column, each at least as long as one a library's site has met (#186): a
+ * namespace under another one and a namespace under none, an extension block's member that the type it extends lists,
+ * and a table of parameters and one of exceptions whose documentation names members in code.
+ */
+export function longNamesModel() {
+  const BUILDER = 'T:Made.Up.ContainerRegistrationBuilder';
+  const PROTECTOR = 'T:Another.Library.RemoteProviders.Facades.IContainerMaterialProtector';
+  const builder = [named('ContainerRegistrationBuilder', BUILDER)];
+  const protector = [named('IContainerMaterialProtector', PROTECTOR)];
+  const see = (id, name) => ({ kind: 'see', target: { id, name } });
+  const lengthOf = see(
+    `M:${PROTECTOR.slice(2)}.GetProtectedContainerLength(System.Int32)`,
+    'IContainerMaterialProtector.GetProtectedContainerLength(int)',
+  );
+  const protect = entry('method', `M:${PROTECTOR.slice(2)}.Protect`, 'Protect', {
+    parameters: [
+      {
+        name: 'protectedContainerDestination',
+        type: [named('ReadOnlySpan', 'T:System.ReadOnlySpan`1'), text('<'), keyword('byte'), text('>')],
+        documentation: [paragraph('The destination. It must have room for at least ', lengthOf, ' bytes.')],
+      },
+      {
+        name: 'protectorsByContainerName',
+        type: [
+          named('IReadOnlyDictionary', 'T:System.Collections.Generic.IReadOnlyDictionary`2'),
+          text('<'),
+          ...builder,
+          text(', '),
+          ...protector,
+          text('>'),
+        ],
+        documentation: [paragraph('The protectors.')],
+      },
+    ],
+    documentation: {
+      summary: [paragraph('Protects a container.')],
+      exceptions: [
+        {
+          target: { id: 'T:System.ArgumentOutOfRangeException', name: 'ArgumentOutOfRangeException' },
+          documentation: [paragraph('The length is negative.')],
+        },
+        {
+          target: { id: 'T:Another.Library.X', name: 'RemoteContainerProviderUnavailableException' },
+          documentation: [
+            paragraph(
+              see(
+                `M:${PROTECTOR.slice(2)}.ValidateContainerRegistration(${BUILDER.slice(2)})`,
+                'IContainerMaterialProtector.ValidateContainerRegistration(ContainerRegistrationBuilder)',
+              ),
+              ' refuses the container, as https://example.test/containers/registration/refused-containers says.',
+            ),
+          ],
+        },
+      ],
+    },
+  });
+  const project = (name, namespaces) => ({ name, project: `src/${name}/${name}.csproj`, namespaces });
+  return {
+    version: 2,
+    packages: [
+      project('Made.Up', [
+        { name: 'Made.Up', types: [entry('class', BUILDER, 'ContainerRegistrationBuilder')] },
+        {
+          name: 'Made.Up.RemoteProviders.Configuration',
+          types: [
+            entry('class', 'T:Made.Up.RemoteProviders.Configuration.DefaultRegistration', 'DefaultRegistration', {
+              static: true,
+              extensions: [
+                {
+                  id: 'T:Made.Up.RemoteProviders.Configuration.DefaultRegistration.<G>$1',
+                  declaration: [[keyword('extension'), text('('), ...builder, text(' builder)')]],
+                  receiver: { name: 'builder', type: builder },
+                  documentation: {},
+                  source,
+                  members: [
+                    entry(
+                      'method',
+                      'M:Made.Up.RemoteProviders.Configuration.DefaultRegistration.<G>$1.Add',
+                      'AddRemoteContainerProviderIfItIsConfiguredAndReachable',
+                      {
+                        parameters: [
+                          { name: 'configuration', type: [named('IConfiguration', 'T:Other.IConfiguration')] },
+                        ],
+                        documentation: { summary: [paragraph('Adds the provider.')] },
+                      },
+                    ),
+                  ],
+                },
+              ],
+            }),
+          ],
+        },
+      ]),
+      project('Another.Library.RemoteProviders', [
+        {
+          name: 'Another.Library.RemoteProviders.Facades',
+          types: [entry('interface', PROTECTOR, 'IContainerMaterialProtector', { members: [protect] })],
+        },
+      ]),
+    ],
+  };
+}

@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
-import { madeUpModel, paragraph } from './made-up-reference.mjs';
+import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
 const BASE = '/Fixture/';
 const VAULT = 'reference/api/ncode-fixture/vault/';
@@ -31,9 +31,8 @@ try {
   missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
 
-/** Writes the made-up model, once `change` has edited it, and gives its file. */
-function modelFile(name, change = () => {}) {
-  const model = madeUpModel();
+/** Writes a model, the made-up one by default, once `change` has edited it, and gives its file. */
+function modelFile(name, change = () => {}, model = madeUpModel()) {
   change(model);
   const file = join(copyOfFixture(`${name}-model`), 'model.json');
   writeFileSync(file, JSON.stringify(model));
@@ -331,6 +330,23 @@ describe('an API reference of what the fixture has none of', () => {
   it('has every page in its column at every width', { skip: missing ?? false }, async () => {
     const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).filter(({ name }) => name.startsWith('/'));
     assert.equal(pages.length, 11);
+    assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
+  });
+});
+
+describe('an API reference of long names', () => {
+  let out;
+  before(() => {
+    const model = modelFile('reference-long-names', undefined, longNamesModel());
+    const result = build('reference-long-names', { args: ['--reference', model] });
+    assert.equal(result.code, 0, result.output);
+    out = result.out;
+  });
+  const at = (path) => flat(read(out, `reference/api/${path}/`));
+
+  it('fits its column at every width, or wraps inside it', { skip: missing ?? false }, async () => {
+    const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).filter(({ name }) => name.startsWith('/'));
+    assert.equal(pages.length, 7);
     assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
   });
 });

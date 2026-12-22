@@ -17,6 +17,8 @@ export { serve } from '../src/layout/serve.mjs';
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const fixture = join(root, 'fixture');
 export const productFixture = join(root, 'fixture-product');
+/** The reference model of the fixture's packages, which the extractor's test holds the extractor to. */
+export const fixtureModel = join(root, 'test', 'expected', 'fixture-api.json');
 /** Everything the tests write, ignored by git. */
 export const work = join(root, '.work');
 
@@ -67,7 +69,8 @@ export function build(name, { library = fixture, args = [], env = {} } = {}) {
   rmSync(out, { recursive: true, force: true });
   const environment = { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' };
   // A site URL or a library in the environment of whoever runs the tests is not the tests' input.
-  for (const key of ['SITE_URL', 'DOCS_LIBRARY', 'DOCS_CONTENT', 'DOCS_OUT', 'INIT_CWD']) delete environment[key];
+  for (const key of ['SITE_URL', 'DOCS_LIBRARY', 'DOCS_CONTENT', 'DOCS_OUT', 'DOCS_REFERENCE', 'INIT_CWD'])
+    delete environment[key];
   const result = spawnSync(
     process.execPath,
     [join(root, 'scripts', 'site.mjs'), 'build', library, '--out', out, ...args],

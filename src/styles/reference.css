@@ -1,0 +1,39 @@
+/* Copyright © NCode Group */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/*
+ * Where the parts of an API reference stand on a page of the site, loaded for a site with a reference only. The parts
+ * themselves are the brand's, vendor/brand/css/reference.css, which gives them no place: a page's frame, headings,
+ * text and listings are the surface's own (NCodeGroup/brand ADR-1033), so this file says how far each part starts
+ * before the text and how much room stands around it, as css/base.css does for the brand's own pages (ADR-1049).
+ */
+
+/* A list, a table, a declaration and a listing start one bleed before the text, so what they hold lines up with it. */
+.sl-markdown-content > .wide:is(.refdecl, .reflist, .tableframe, .reflisting) {
+  max-width: none;
+  margin-inline-start: calc(var(--nc-bleed) * -1);
+}
+.tableframe { overflow-x: auto; }
+/* The brand's part has no room before it, so it takes the gap between parts, and less after a heading, which says so
+   in a stronger rule. */
+.sl-markdown-content > :where(* + :is(.refdecl, .reflist)) { margin-top: var(--nc-space-5); }
+/* The first section stands under the head's hairline, which leaves the room already. */
+main:has(.refmeta) .sl-markdown-content > .sl-heading-wrapper.level-h2:first-child { margin-top: 0; }
+
+/* A member's heading and what follows it, as far apart as a page's own headings of the level. */
+.sl-markdown-content > .refmember { margin-top: var(--nc-space-7); }
+.sl-markdown-content > .refmember + * { margin-top: var(--nc-space-4); }
+.sl-markdown-content > .refpart { margin-top: var(--nc-space-6); }
+.sl-markdown-content > .refpart + * { margin-top: var(--nc-space-3); }
+
+/* What a cell holds besides words. */
+:is(.reftable, .reflist) p + p { margin-top: var(--nc-space-3); }
+.reflisting .expressive-code { margin: 0; }
+
+/* On a phone the page's own padding is the bleed, so what starts one bleed before the text starts at the window's
+   edge, and a listing runs from edge to edge, as the brand's declaration does. */
+@media (max-width: 40rem) {
+  main:has(.refmeta) { --sl-content-pad-x: var(--nc-bleed); }
+  .sl-markdown-content > .reflisting.wide { margin-inline-end: calc(var(--nc-bleed) * -1); }
+  .sl-markdown-content > .reflisting.wide .expressive-code .frame :is(.header, pre) { border-inline: 0; border-radius: 0; }
+}

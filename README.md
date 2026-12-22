@@ -335,6 +335,11 @@ files and the files its pages include. `pnpm run preview ../Buffers` builds the 
 result, with the search working. Both take `--content <path>` for a content folder other than `docs/site`, and
 `--port <number>`. Nothing is written to the library.
 
+`--reference <file>`, which `dev`, `preview` and `site build` take, names a reference model the extractor in
+[`extractor/`](extractor/) wrote from the library's packages, and gives the site its API reference: a page for each
+namespace and each type under `/reference/api/`
+([ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)).
+
 `pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
 `--out` folder.
@@ -382,14 +387,16 @@ Run from the repository root in PowerShell 7.6 or later:
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
 | Check the Markdown links | `node .template/check-markdown.mjs` |
 
-`pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`. `pnpm run test` builds the fixture
+`pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`, with its API reference from
+[`test/expected/fixture-api.json`](test/expected/fixture-api.json). `pnpm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the
 vendored brand files against their lock, and loads the built site in a browser. It also builds
 [`fixture-product/`](fixture-product/), a stand-in product site, checks it in a browser and breaks a copy of it in each
-way a section can be wrong. It builds the extractor, the .NET tool in [`extractor/`](extractor/) that writes a library's
-public API as the model [`schema/api-reference.schema.json`](schema/api-reference.schema.json) describes, runs the
-tool's own tests, compares the model of the fixture's packages with the expected one, and breaks a copy of them in each
-way the extractor refuses.
+way a section can be wrong. It builds the API reference of the fixture and of a made-up library, checks both in a
+browser, and gives the build a model it refuses in each way. It builds the extractor, the .NET tool in
+[`extractor/`](extractor/) that writes a library's public API as the model
+[`schema/api-reference.schema.json`](schema/api-reference.schema.json) describes, runs the tool's own tests, compares
+the model of the fixture's packages with the expected one, and breaks a copy of them in each way the extractor refuses.
 
 `pnpm run lint` checks the code with Biome, as CI does before it builds, and `pnpm run format` applies Biome's
 formatting and safe fixes; `biome.json` holds the rules.
@@ -426,8 +433,9 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
 | `src/brand/` | Checks the brand tokens a library's components read |
-| `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, and checks the built pages |
-| `src/highlighting/` | C# 14 extension blocks for the C# grammar |
+| `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, forms a link to a source file, and checks the built pages |
+| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: checks its model, works out its pages and draws them |
+| `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
@@ -436,6 +444,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, and the site bar and navigation of a product |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
+| `src/styles/reference.css` | Where the brand's parts of an API reference stand on a page, loaded for a site with one only |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
 | `vendor/dotnet/` | The page of each .NET type and member on learn.microsoft.com, which the extractor links references to, and the lock that pins it |
 | `schema/site.config.schema.json` | The site configuration's schema |
@@ -453,13 +462,14 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 
 The look is NCode's design system, Instrument, from [NCodeGroup/brand](https://github.com/NCodeGroup/brand).
 `vendor/brand/` holds the files `vendor/brand/brand.lock.json` names from one of its releases, in the release's own
-folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens, the syntax
-theme of a quiet listing, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are
-never edited here: `pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock
-pins. `src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the
-brand's public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its
-colour roles and its measures, and the Starlight properties `css/starlight.css` sets. Neither states a colour of its own
-or reads a step of a colour ramp or of the type scale, which a brand release may change, and the tests fail when either
+folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens,
+`css/reference.css`, which draws the parts of an API reference, the syntax theme of a quiet listing, the marks, the
+favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are never edited here:
+`pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock pins.
+`src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the brand's
+public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its colour
+roles and its measures, and the Starlight properties `css/starlight.css` sets. Neither states a colour of its own or
+reads a step of a colour ramp or of the type scale, which a brand release may change, and the tests fail when either
 reads such a step or a custom property no vendored stylesheet defines
 ([ADR-1008](docs/decisions/1008-the-brand-is-vendored-from-an-attested-release-and-the-theme-restyles-only-starlights-markup.md)).
 The theme draws a page in the brand's calm style: the site bar and the navigation are words on the page, and listings
@@ -473,6 +483,10 @@ index; the head is a page's head, and the site bar names the product
 A product's site bar names its sections and its navigation shows the one being read, from `src/styles/product.css`, which
 only a product loads, so a library's pages are as Starlight lays them out
 ([ADR-1024](docs/decisions/1024-a-site-is-laid-out-on-one-of-two-master-pages.md)).
+An API reference is markup for the classes of the brand's `css/reference.css`, and `src/styles/reference.css` says only
+where its parts stand
+([ADR-1045](docs/decisions/1045-the-reference-pages-are-drawn-by-the-brands-stylesheet.md),
+[ADR-1049](docs/decisions/1049-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)).
 
 ### Updating and releasing
 

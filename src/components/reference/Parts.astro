@@ -1,0 +1,61 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The parts under a declaration, each named by a small heading, for a member and for a delegate alike: what the entry
+// doesn't have is left out. The order is the brand's (its guidelines, "An API Reference Page"), with the type
+// parameters before the parameters, as C# writes them, and the remarks before the example, as on a type's page.
+import { escapeHtml } from '../../html.mjs';
+import { seeAlso } from '../../reference/pages.mjs';
+import Blocks from './Blocks.astro';
+import NameTable from './NameTable.astro';
+import { markup } from './reference';
+
+// `own` is false for a type, whose type parameters, remarks and examples are sections of its page.
+const { entry, own = true } = Astro.props;
+const { documentation = {} } = entry;
+const parameterRows = (parameters) =>
+  parameters.map(({ name, modifier, type, documentation: blocks }) => ({
+    name: `<code>${escapeHtml(name)}</code>`,
+    middle: `${modifier ? `${escapeHtml(modifier)} ` : ''}${markup.type(type)}`,
+    blocks,
+  }));
+const valueTitle = ['property', 'indexer'].includes(entry.kind) ? 'Property value' : 'Value';
+const results = [
+  { title: valueTitle, result: entry.value },
+  { title: 'Returns', result: entry.returns },
+].filter(({ result }) => result?.documentation);
+// The first paragraph is in the sentence that names the type.
+const rest = ({ documentation: blocks }) => (blocks[0].kind === 'paragraph' ? blocks.slice(1) : blocks);
+const links = own ? seeAlso(documentation) : [];
+---
+
+{own && entry.typeParameters && (<>
+  <h4 class="refpart">Type parameters</h4>
+  <NameTable columns={['Name', 'Description']} rows={entry.typeParameters.map(({ name, documentation: blocks }) => ({ name: `<code>${escapeHtml(name)}</code>`, blocks }))} />
+</>)}
+{entry.parameters && (<>
+  <h4 class="refpart">Parameters</h4>
+  <NameTable columns={['Name', 'Type', 'Description']} rows={parameterRows(entry.parameters)} />
+</>)}
+{results.map(({ title, result }) => (<>
+  <h4 class="refpart">{title}</h4>
+  <p set:html={markup.result(result)} />
+  <Blocks blocks={rest(result)} />
+</>))}
+{documentation.exceptions && (<>
+  <h4 class="refpart">Exceptions</h4>
+  <NameTable columns={['Exception', 'Thrown when']} rows={documentation.exceptions.map(({ target, documentation: blocks }) => ({ name: markup.symbol(target), blocks }))} />
+</>)}
+{own && documentation.remarks && (<>
+  <h4 class="refpart">Remarks</h4>
+  <Blocks blocks={documentation.remarks} />
+</>)}
+{own && documentation.examples && (<>
+  <h4 class="refpart">{documentation.examples.length > 1 ? 'Examples' : 'Example'}</h4>
+  {documentation.examples.map((blocks) => <Blocks blocks={blocks} />)}
+</>)}
+{links.length > 0 && (<>
+  <h4 class="refpart">See also</h4>
+  <ul>{links.map((link) => <li set:html={markup.seeAlso(link)} />)}</ul>
+</>)}

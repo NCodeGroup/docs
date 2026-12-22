@@ -1,0 +1,13 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// A declaration as C# writes it: a quiet listing that wraps, a line of it for each line of the model's. The markup is
+// one string, because white space counts in a pre element.
+import { markup } from './reference';
+
+const { declaration } = Astro.props;
+const lines = declaration.map((line) => `<span class="line">${markup.declarationLine(line)}</span>`).join('\n');
+---
+
+<pre class="refdecl wide not-content" set:html={`<code>${lines}</code>`} />

@@ -35,6 +35,7 @@ const readers = () => {
   for (const path of [
     'src/styles/theme.css',
     'src/styles/product.css',
+    'src/styles/reference.css',
     'src/components/overrides/SiteTitle.astro',
     'src/components/overrides/Header.astro',
     'src/components/overrides/TwoColumnContent.astro',
@@ -100,6 +101,12 @@ describe('the vendored brand', () => {
     );
   });
 
+  it("defines every custom property the brand's stylesheet of an API reference reads", () => {
+    const known = new Set(definedProperties(read('vendor/brand/tokens/tokens.css')));
+    const path = 'vendor/brand/css/reference.css';
+    assert.deepEqual(undefinedReads(path, read(path), known), []);
+  });
+
   it("frames a listing on the line height of the brand's code role", () => {
     // tokens.css states a role as a font shorthand: its weight, its size, a slash, its line height, its family.
     const role = /--nc-type-code:[^;]*\/([\d.]+) /.exec(read('vendor/brand/tokens/tokens.css'))?.[1];
@@ -119,7 +126,9 @@ describe('the vendored brand', () => {
     // The calm style is flat: no lip, glint, shade or travel, no screen, and no elevation but the overlay's.
     const raised = /^--nc-(travel$|color-(lip|glint|shade)$|color-screen|elevation-(?!overlay$))/;
     assert.deepEqual(
-      readProperties(read('src/styles/theme.css') + read('src/styles/product.css')).filter((name) => raised.test(name)),
+      ['theme', 'product', 'reference']
+        .flatMap((name) => readProperties(read(`src/styles/${name}.css`)))
+        .filter((name) => raised.test(name)),
       [],
     );
   });

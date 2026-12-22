@@ -5,9 +5,10 @@
 // an element that leaves its content column or hides content sideways, an inline component marked data-inline that
 // stands apart from its sentence (ADR-1018), and a label of the navigation that takes more than one line (ADR-1034).
 // This file finds the browser, lists the pages to load, measures each page at each width and words the message.
-import { existsSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
 import { listPages } from '../library.mjs';
+import { REFERENCE_FOLDER } from '../reference/pages.mjs';
 import { launchBrowser } from './browser.mjs';
 import { serve } from './serve.mjs';
 
@@ -41,11 +42,13 @@ export async function findBrowser(environment = process.env) {
 }
 
 /**
- * The built pages of a library, as the folder `out` holds them. A page that was not built is left out.
+ * The built pages of a library, as the folder `out` holds them: its own, then those of its API reference, which has
+ * no file in the library. A page that was not built is left out.
  * @param {{ contentPath: string, contentDirectory: string }} library
  * @param {string} out The folder of the built site.
- * @returns {{ name: string, path: string }[]} `name` is the page as its author knows it, and `path` is its URL
- *   path under the site's base, `''` for the landing page, else with a final `/`.
+ * @returns {{ name: string, path: string }[]} `name` is the page as its author knows it, which for a page of
+ *   the reference is its address, and `path` is its URL path under the site's base, `''` for the landing page, else
+ *   with a final `/`.
  */
 export function sitePages(library, out) {
   const pages = [];
@@ -53,6 +56,13 @@ export function sitePages(library, out) {
     const path = page.slug === 'index' ? '' : `${page.slug.replace(/\/index$/, '')}/`;
     if (!existsSync(join(out, ...path.split('/').filter(Boolean), 'index.html'))) continue;
     pages.push({ name: `${library.contentPath}/${page.path}`, path });
+  }
+  const own = new Set(pages.map((page) => page.path));
+  const built = globSync(`${REFERENCE_FOLDER}/**/index.html`, { cwd: out }).map((file) =>
+    file.replaceAll('\\', '/').slice(0, -'index.html'.length),
+  );
+  for (const path of built.sort()) {
+    if (!own.has(path)) pages.push({ name: `/${path}`, path });
   }
   return pages;
 }
@@ -86,8 +96,20 @@ function measure(inline) {
       .filter((heading) => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
       .at(-1)
       ?.textContent.trim();
-  const visit = (parent, column) => {
+  // A part of the API reference starts one bleed before the text, and on a phone it runs on to the window's edge
+  // (src/styles/reference.css): its room, and that of all it holds, is that much wider than the column.
+  const roomOf = (element, column) => {
+    if (!element.matches('.sl-markdown-content > .wide:is(.refdecl, .reflist, .tableframe, .reflisting)'))
+      return column;
+    const probe = document.body.appendChild(document.createElement('div'));
+    probe.style.cssText = 'position: absolute; width: var(--nc-bleed)';
+    const bleed = probe.getBoundingClientRect().width;
+    probe.remove();
+    return { left: column.left - bleed, right: column.right + (matchMedia('(max-width: 40rem)').matches ? bleed : 0) };
+  };
+  const visit = (parent, outer) => {
     for (const element of parent.children) {
+      const column = roomOf(element, outer);
       if (getComputedStyle(element).display === 'contents') {
         visit(element, column);
         continue;

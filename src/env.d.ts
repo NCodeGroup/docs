@@ -1,6 +1,24 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+declare namespace App {
+  interface Locals {
+    /** Set by src/pages/reference.astro for a page of the API reference: the component of its head, and the page. */
+    ncodeReference?: {
+      Head: typeof import('./components/reference/Head.astro').default;
+      page: { kind: 'index' | 'namespace' | 'type'; path: string; name: string };
+    };
+  }
+}
+
+/** Only a site with an API reference has this module (src/integration.mjs), and only the reference's pages read it. */
+declare module 'virtual:ncode-docs/reference' {
+  /** The reference model, as schema/api-reference.schema.json describes it and src/reference/model.mjs checks it. */
+  export const model: { version: number; packages: object[] };
+  /** The commit the site is built from, which source links name; without one they name the branch. */
+  export const commit: string | undefined;
+}
+
 declare module 'virtual:ncode-docs/site' {
   /** One entry of the site's API map, as src/api-map.mjs checks it: the optional keys are all there or all absent. */
   interface ApiMapEntry {

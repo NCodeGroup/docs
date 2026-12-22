@@ -1,17 +1,21 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "files": {
     "tokens/tokens.css": {
       "source": "tokens/tokens.css",
-      "sha256": "7bf3ff037d6f142d075cebd889a0971b8b3062a52823337814dc062c746a3087"
+      "sha256": "a33d9ee606c7eb26c05aa7e7a4d75d2808ce250045d0908bf873f5f1d13974f1"
     },
     "css/fonts.css": {
       "source": "css/fonts.css",
-      "sha256": "1c74c5ac0a420f5f1d5bc9608f5fc905e01382ac6e3bf7aefcd7d346c9ff36d8"
+      "sha256": "8c12402f07031e0b5fa50ae31676840c0e6915e4c8099a418d1f4036c5a638a8"
     },
     "css/starlight.css": {
       "source": "css/starlight.css",
-      "sha256": "3e1cea7188a1612b3a836bc473dbcd1e9a59e424ada07342e5441a9f8c2e83df"
+      "sha256": "ee3b9d2f68feaf9f89a99becf0e48d09a756fbde453577f315b6c8c53891b378"
+    },
+    "css/reference.css": {
+      "source": "css/reference.css",
+      "sha256": "38e5b1b72d513b986793a9339c22c49a4140db0d09b62073632854b7d845ba40"
     },
     "fonts/instrument-sans-latin-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-wdth-normal.woff2",
@@ -47,11 +51,11 @@
     },
     "syntax/instrument-screen.json": {
       "source": "syntax/instrument-screen.json",
-      "sha256": "81e437aa8ad813ed226896b74b58f0f4ee486ae169867d3a51727e465cb1a557"
+      "sha256": "f1cb274b63adeee33b0ef2ad894ed8d1ac2837b4484761040bcc44290b5a13e1"
     },
     "syntax/instrument-code.json": {
       "source": "syntax/instrument-code.json",
-      "sha256": "91ad34503e1d4b69a5b4bdd04d3e3d23a0edd4b40641560cd8024e173273cca6"
+      "sha256": "1fe9317e4909a09b661dfcf84f4499f1b9ccfbc1b30ebf1f4a0aeb4f752aa000"
     },
     "logo/ncode/mark/ncode-mark-blue.svg": {
       "source": "logo/ncode/mark/ncode-mark-blue.svg",

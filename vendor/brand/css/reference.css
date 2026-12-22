@@ -1,0 +1,111 @@
+/* NCode Brand 0.29.0: css/reference.css, copied by build.mjs from src/css/reference.css; edit that file. Apache-2.0. */
+/*
+ * API reference pages: the parts of a page that documents a .NET API (docs/decisions/1033).
+ *
+ * It reads tokens/tokens.css alone and styles only the elements that carry its classes and what they hold. The page
+ * around them, its frame, its headings, its text and its listings, is the surface's own, such as the documentation
+ * scene of css/base.css: load this file after the surface's stylesheet. A renderer writes markup for these classes and
+ * states no style of its own. Its class names are a contract, versioned as the classes of css/base.css are
+ * (docs/decisions/1004).
+ *
+ * Every part stands on the sheet in the text's own inks, in the calm style (docs/decisions/1019): nothing is raised,
+ * lit, moved or set in capitals, a hairline is drawn only where space cannot, and a declaration is a quiet listing in
+ * the code roles (docs/decisions/1012) that wraps instead of scrolling.
+ */
+
+/* The kind of a type or a member, after its name in a title or a list: "SecureBuffer<T> class". */
+.refkind { font-weight: var(--nc-weight-regular); color: var(--nc-color-text-secondary); }
+
+/* A marker for an obsolete or experimental type or member: its word, at weight 600, in the color of a caution or of a
+   note. The word says the state, so the color never works alone (docs/decisions/1023). */
+.refmark {
+  display: inline-block; vertical-align: middle;
+  font-family: var(--nc-font-sans); font-size: var(--nc-text-md); font-weight: var(--nc-weight-semibold);
+  line-height: 1.4; letter-spacing: 0; white-space: nowrap;
+}
+.refmark--obsolete { color: var(--nc-color-warning-text); }
+.refmark--experimental { color: var(--nc-color-info-text); }
+
+/* The facts under a type's title: its namespace, its package, its source, the guide that explains it and the type it
+   derives from, each a term and its value on one line, the lines wrapping as the column allows. */
+.refmeta { display: flex; flex-wrap: wrap; gap: var(--nc-space-2) var(--nc-space-6); margin: var(--nc-space-5) 0 0; font-size: var(--nc-text-md); line-height: 1.5; }
+.refmeta__item { display: flex; gap: var(--nc-space-3); min-width: 0; }
+.refmeta dt { color: var(--nc-color-text-secondary); }
+.refmeta dd { min-width: 0; margin: 0; overflow-wrap: break-word; }
+
+/* A declaration: a quiet listing, code on code-surface edged by code-border, that wraps instead of scrolling. A line
+   that wraps goes on eight characters in, deeper than a line indented one step, so each line of the declaration
+   still starts at its own place. */
+.refdecl {
+  margin: 0; padding: var(--nc-space-5) var(--nc-bleed);
+  border: var(--nc-border-hair) solid var(--nc-color-code-border); border-radius: var(--nc-radius-panel);
+  background: var(--nc-color-code-surface); color: var(--nc-color-code-text);
+  font: var(--nc-type-code); font-stretch: var(--nc-type-code-stretch); letter-spacing: var(--nc-type-code-tracking);
+  font-variant-ligatures: none; font-feature-settings: "zero" 1;
+  overflow-wrap: anywhere; tab-size: 4;
+}
+.refdecl code { display: block; padding: 0; border-radius: 0; background: none; color: inherit; font: inherit; white-space: normal; }
+.refdecl .line { display: block; padding-inline-start: 8ch; text-indent: -8ch; white-space: pre-wrap; }
+.refdecl .tk-k { color: var(--nc-color-code-keyword); }
+.refdecl .tk-t { color: var(--nc-color-code-name); }
+.refdecl .tk-c { color: var(--nc-color-code-comment); }
+.refdecl .tk-n { color: var(--nc-color-code-literal); }
+.refdecl .tk-p { color: var(--nc-color-code-text); }
+/* A type the declaration names links to its page, in the code's own ink, underlined. */
+.refdecl a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.refdecl a:hover { text-decoration-thickness: 2px; }
+
+/*
+ * A list of names, each with its summary: the types of a namespace by kind, and the extensions that other types
+ * declare for a type. A hairline stands between two entries, and on a phone the summary goes under its name. Like a
+ * listing, it starts one bleed before the text, so its names line up with the text.
+ */
+.reflist { margin: 0; font-size: var(--nc-text-md); line-height: 1.5; }
+.reflist__entry { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: var(--nc-space-1) var(--nc-space-6); padding: 0.625rem var(--nc-bleed); border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
+.reflist__entry:last-child { border-bottom: 0; }
+.reflist__name { min-width: 0; }
+/* The type that declares an extension, under the extension's name. */
+.reflist__from { display: block; margin-top: var(--nc-space-1); font-size: var(--nc-text-sm); color: var(--nc-color-text-secondary); }
+.reflist__summary { min-width: 0; margin: 0; text-wrap: pretty; }
+
+/* A table of names: the type parameters, the parameters, the receiver of an extension block and the exceptions. It has
+   no frame: a hairline under its head and between its rows, its cells start one bleed before the text, and on a phone
+   each row is a short list. */
+.reftable { width: 100%; border-collapse: collapse; border-spacing: 0; font-size: var(--nc-text-md); line-height: 1.5; }
+.reftable th, .reftable td { padding: 0.625rem var(--nc-bleed); border-bottom: var(--nc-border-hair) solid var(--nc-color-border); text-align: start; vertical-align: top; }
+.reftable thead th { padding-block: 0.5rem; font-weight: var(--nc-weight-semibold); white-space: nowrap; }
+.reftable tbody th { font-weight: var(--nc-weight-regular); }
+.reftable tbody tr:last-child > * { border-bottom: 0; }
+
+/* A link in a list, a table or the facts: the brand as text, underlined. */
+.refmeta a, .reflist a, .reftable a { color: var(--nc-color-primary-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.refmeta a:hover, .reflist a:hover, .reftable a:hover { text-decoration-thickness: 2px; }
+/* A name in a list, a table or the facts may break, so a long one never pushes the page sideways. */
+.refmeta code, .reflist code, .reftable code { white-space: normal; overflow-wrap: break-word; }
+
+/* The heading of a member: its name, any marker, and the link to its source lines at the end of the line. */
+.refmember { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--nc-space-2) var(--nc-space-5); }
+.refmember__source {
+  flex: none;
+  font-size: var(--nc-text-md); font-weight: var(--nc-weight-regular); letter-spacing: 0;
+  color: var(--nc-color-text-secondary);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+}
+.refmember__source:hover { color: var(--nc-color-text); }
+
+/* The name of a part of a member, such as its parameters, its return value, its exceptions or its examples: a small
+   heading in sentence case, nearer the part it names than the part before it. */
+.refpart { margin-top: var(--nc-space-6); font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); color: var(--nc-color-text); }
+.refpart + * { margin-top: var(--nc-space-3); }
+
+@media (max-width: 40rem) {
+  .reflist__entry { grid-template-columns: minmax(0, 1fr); }
+  /* A declaration that starts one bleed before the text runs on to the window's edge, as a listing does. */
+  .refdecl:is(.wide) { margin-inline-end: calc(var(--nc-bleed) * -1); border-inline: 0; border-radius: 0; }
+  .reftable, .reftable tbody, .reftable tr, .reftable th, .reftable td { display: block; }
+  .reftable thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .reftable tr { padding: 0.75rem var(--nc-bleed); border-bottom: var(--nc-border-hair) solid var(--nc-color-border); }
+  .reftable tbody tr:last-child { border-bottom: 0; }
+  .reftable th, .reftable td { padding: 0; border: 0; }
+  .reftable td { margin-top: var(--nc-space-1); }
+}

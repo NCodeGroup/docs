@@ -5,17 +5,10 @@
 // `file=<path>` is filled with that file of the library's repository, or the lines of it that
 // `from=` and `to=` select, and gets a caption that links those lines on GitHub at the commit the
 // site was built from.
-import { bundledLanguagesInfo } from 'shiki';
+import { KNOWN_LANGUAGES } from '../highlighting/languages.mjs';
+import { sourceUrl } from '../links/source-links.mjs';
 import { parseFileReference, readIncludedFile, selectLines } from './files.mjs';
 
-// The languages a block can name: every one Shiki highlights, by id or alias, and plain text.
-const KNOWN_LANGUAGES = new Set([
-  ...bundledLanguagesInfo.flatMap((language) => [language.id, ...(language.aliases ?? [])]),
-  'txt',
-  'text',
-  'plaintext',
-  'plain',
-]);
 // A first word that is one of this module's attributes: the fence had no language.
 const NO_LANGUAGE = /^(?:file|from|to|lines)=/;
 
@@ -58,9 +51,7 @@ export function fillFileBlock(node, page, includes) {
   const meta = [...(hasTitle ? [] : [`title="${path}"`]), ...(reference.rest === '' ? [] : [reference.rest])].join(' ');
 
   const { repository, commit } = includes;
-  const encoded = path.split('/').map(encodeURIComponent).join('/');
-  const fragment = whole ? '' : first === last ? `#L${first}` : `#L${first}-L${last}`;
-  const url = `${repository.url}/blob/${commit ?? repository.branch}/${encoded}${fragment}`;
+  const url = sourceUrl(includes, path, whole ? undefined : { first, last });
   const shown = whole ? '' : first === last ? `, line ${first}` : `, lines ${first}–${last}`;
   const label = `${path}${shown} ${commit ? `at ${commit.slice(0, 7)}` : `on ${repository.branch}`}`;
   const caption = {

@@ -1,0 +1,44 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The head of a page of the reference, which PageTitle.astro (src/components/overrides/) shows in the place of a
+// page's title and description: the name with its kind, the summary's first paragraph as the lead, and the facts.
+import { escapeHtml } from '../../html.mjs';
+import { kindOf, marks } from '../../reference/markup.mjs';
+import { guides } from '../../reference/pages.mjs';
+import { sitePath } from '../text';
+import { markup, packagePage, sourceOf } from './reference';
+
+const { page } = Astro.props;
+const { description } = Astro.locals.starlightRoute.entry.data;
+const link = (href, text) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+const type = page.kind === 'type' ? page.type : undefined;
+const kinds = {
+  index: '',
+  namespace: 'namespace',
+  type: type && kindOf(type),
+};
+const [first] = type?.documentation.summary ?? [];
+const facts =
+  page.kind === 'index'
+    ? []
+    : page.kind === 'namespace'
+      ? page.packages.map(({ name }) => ['Package', link(packagePage(name), name)])
+      : [
+          ['Namespace', link(sitePath(page.namespace.path), page.namespace.name)],
+          ['Package', link(packagePage(page.packageName), page.packageName)],
+          ...(type.baseType ? [['Inherits', markup.type(type.baseType)]] : []),
+          ['Source', link(sourceOf(type.source), type.source.file.split('/').at(-1))],
+          ...guides(type.documentation).map((guide) => ['Guide', markup.seeAlso(guide)]),
+        ];
+---
+
+<h1 id="_top">{page.name}{kinds[page.kind] && <>{' '}<span class="refkind">{kinds[page.kind]}</span></>}{type && <Fragment set:html={marks(type)} />}</h1>
+{page.kind === 'index' && <p class="ncode-lead">{description}</p>}
+{first?.kind === 'paragraph' && <p class="ncode-lead" set:html={markup.inlines(first.content)} />}
+{facts.length > 0 && (
+  <dl class="refmeta">
+    {facts.map(([term, value]) => <div class="refmeta__item"><dt>{term}</dt><dd set:html={value} /></div>)}
+  </dl>
+)}

@@ -470,7 +470,7 @@ describe('a landing page that breaks a rule', () => {
     const output = broken(
       'landing-actions',
       '      variant: secondary\n',
-      '      variant: secondary\n    - text: The API\n      link: /reference/api/\n      variant: minimal\n',
+      '      variant: secondary\n    - text: The API\n      link: /reference/at-a-glance/\n      variant: minimal\n',
     );
     assert.match(output, landing);
     assert.match(output, /it has 3 hero\.actions/);

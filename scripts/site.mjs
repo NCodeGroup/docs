@@ -12,13 +12,15 @@
 //   --site-url <url>    the URL the site is served at, base path included; replaces site.url of the
 //                       library's site.config.json (the workflow passes the Pages URL this way)
 //   --out <folder>      where the built site goes (default dist/ in this toolchain)
+//   --reference <file>  the reference model of the library's packages (schema/api-reference.schema.json), which the
+//                       extractor writes; the site gets its API reference's pages from it
 //   --port <number>     the port for dev and preview (default 4321)
 //   --browser <path>    a Chromium-based browser for check, which loads the site that build wrote into
 //                       --out and fails on content wider than its column
 //
 // The library folder and the content path may also come from DOCS_LIBRARY and DOCS_CONTENT, the site
-// URL from SITE_URL, the output folder from DOCS_OUT and the browser from DOCS_BROWSER; an argument
-// wins over its variable.
+// URL from SITE_URL, the output folder from DOCS_OUT, the reference model from DOCS_REFERENCE and the browser from
+// DOCS_BROWSER; an argument wins over its variable.
 //
 // What it does: checks the library's site.config.json, makes a folder of its own for the command under
 // .runs/ (src/runs.mjs; it is removed when the command ends), mounts the content folder into that
@@ -57,7 +59,7 @@ const DEFAULT_NOT_FOUND = join(toolchainRoot, 'src', 'defaults', '404.mdx');
 
 function usage(problem) {
   console.error(
-    `${problem}\n\nUsage: node scripts/site.mjs <${COMMANDS.filter((name) => name !== 'new').join('|')}> <library folder> [--content <path>] [--site-url <url>] [--out <folder>] [--port <number>] [--browser <path>]\n       node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>] [--site-url <url>]`,
+    `${problem}\n\nUsage: node scripts/site.mjs <${COMMANDS.filter((name) => name !== 'new').join('|')}> <library folder> [--content <path>] [--site-url <url>] [--out <folder>] [--reference <file>] [--port <number>] [--browser <path>]\n       node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>] [--site-url <url>]`,
   );
   process.exit(2);
 }
@@ -69,7 +71,7 @@ function usage(problem) {
  */
 function newSite(values, folder) {
   if (!folder) usage('No library folder given.');
-  for (const option of ['content', 'out', 'port', 'browser']) {
+  for (const option of ['content', 'out', 'reference', 'port', 'browser']) {
     if (values[option] !== undefined) usage(`--${option} is not an option of new.`);
   }
   const library = resolve(process.env.INIT_CWD || process.cwd(), folder);
@@ -219,6 +221,7 @@ async function main() {
         content: { type: 'string' },
         'site-url': { type: 'string' },
         out: { type: 'string' },
+        reference: { type: 'string' },
         port: { type: 'string' },
         browser: { type: 'string' },
         kind: { type: 'string' },
@@ -241,13 +244,14 @@ async function main() {
   // runs a script from the package's folder.
   const from = process.env.INIT_CWD || process.cwd();
   const environment = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
-  if (folder) {
-    // A folder is relative to where the command was typed; "fixture", which the package scripts name,
-    // is found in the toolchain from anywhere.
-    const typed = resolve(from, folder);
-    environment.DOCS_LIBRARY =
-      !existsSync(typed) && existsSync(resolve(toolchainRoot, folder)) ? resolve(toolchainRoot, folder) : typed;
-  } else if (environment.DOCS_LIBRARY) environment.DOCS_LIBRARY = resolve(from, environment.DOCS_LIBRARY);
+  // A path is relative to where the command was typed; "fixture" and its model, which the package scripts name, are
+  // found in the toolchain from anywhere.
+  const find = (path) => {
+    const typed = resolve(from, path);
+    return !existsSync(typed) && existsSync(resolve(toolchainRoot, path)) ? resolve(toolchainRoot, path) : typed;
+  };
+  if (folder) environment.DOCS_LIBRARY = find(folder);
+  else if (environment.DOCS_LIBRARY) environment.DOCS_LIBRARY = resolve(from, environment.DOCS_LIBRARY);
   else usage('No library folder given.');
   if (parsed.values.content) environment.DOCS_CONTENT = parsed.values.content;
   // Read straight from process.env, not from the copy: CodeQL's clear-text-logging check takes a value read from a copy
@@ -257,6 +261,8 @@ async function main() {
   const outFolder = parsed.values.out ?? process.env.DOCS_OUT;
   const out = outFolder ? resolve(from, outFolder) : defaultOutFolder;
   environment.DOCS_OUT = out;
+  const reference = parsed.values.reference ?? environment.DOCS_REFERENCE;
+  if (reference) environment.DOCS_REFERENCE = find(reference);
   // A browser with a separator is a path, relative to where the command was typed; one without is a command on PATH.
   const browser = parsed.values.browser ?? environment.DOCS_BROWSER;
   if (browser) environment.DOCS_BROWSER = /[\\/]/.test(browser) ? resolve(from, browser) : browser;

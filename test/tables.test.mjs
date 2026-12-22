@@ -55,7 +55,7 @@ describe('the tables of a page', () => {
   });
 
   it('labels each cell of a Markdown table with its column name', () => {
-    const html = page('reference/api');
+    const html = page('reference/at-a-glance');
     assert.match(html, /<div class="ncode-table"><table class="ncode-stacked">/);
     const labels = [...html.matchAll(/<td data-label="([^"]*)"/g)].map((match) => match[1]);
     assert.deepEqual(labels, Array(4).fill(['Member', 'Returns', 'Notes']).flat());

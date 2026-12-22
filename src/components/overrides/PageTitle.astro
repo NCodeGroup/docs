@@ -4,10 +4,17 @@
 
 // A page's head is its title and its description as the lead; the navigation says where the page
 // is. An override because Starlight renders the title alone; the description would otherwise only
-// reach search engines. The heading keeps the id Starlight's "back to top" links name.
+// reach search engines. The heading keeps the id Starlight's "back to top" links name. A page of the
+// API reference brings a head of its own, which src/pages/reference.astro hands over, so a site
+// without a reference loads nothing of it.
+const reference = Astro.locals.ncodeReference;
 const { entry } = Astro.locals.starlightRoute;
 const { title, description, numbered } = entry.data;
 ---
 
-<h1 id="_top" data-numbered={numbered ? '' : undefined}>{title}</h1>
-{description && <p class="ncode-lead">{description}</p>}
+{reference ? <reference.Head page={reference.page} /> : (
+  <>
+    <h1 id="_top" data-numbered={numbered ? '' : undefined}>{title}</h1>
+    {description && <p class="ncode-lead">{description}</p>}
+  </>
+)}

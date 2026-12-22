@@ -37,6 +37,7 @@ import { baseLinks } from './src/links/base-links.mjs';
 import { checkBuiltLinks } from './src/links/built-links.mjs';
 import { decisionTitles } from './src/links/decision-titles.mjs';
 import { checkSections } from './src/product.mjs';
+import { readReference } from './src/reference/model.mjs';
 import { checkComponentNames } from './src/shipped.mjs';
 import { readSnippets } from './src/snippets/catalog.mjs';
 import { snippetsPlugin, watchLibraryFiles } from './src/snippets/satteri.mjs';
@@ -71,6 +72,12 @@ const pages = listPages(library);
 const landing = pages.find((page) => page.slug === LANDING_SLUG);
 // The site's API map, which <ApiMap /> draws: a wrong data file stops the build here, before any page renders.
 const apiMap = readApiMap(library, pages);
+// The API reference's model, when DOCS_REFERENCE names one: the site gets a page for each namespace and type it holds,
+// and a group for them at the end of the navigation (ADR-1042). A model the pages can't be drawn from stops the build.
+const reference = process.env.DOCS_REFERENCE ? readReference(process.env.DOCS_REFERENCE, library, pages) : undefined;
+const sidebar = reference
+  ? config.sidebar.with(-1, { ...config.sidebar.at(-1), items: [...config.sidebar.at(-1).items, reference.navigation] })
+  : config.sidebar;
 // A product's sections each need a page, which the site bar links; checked before Astro starts.
 if (product) checkSections(library, pages);
 // The headings the pages a rule names must have. A rule that matches no page stops the build here;
@@ -89,7 +96,7 @@ const slugOf = (file) => slugs.get(libraryPath(library, file));
 const includeRoot = { root: library.root, realRoot: realpathSync(library.root) };
 const included = findIncludedFiles(includeRoot, pages);
 const { commit, reason } = readCommit(library);
-if (!commit && reason && included.length > 0) {
+if (!commit && reason && (included.length > 0 || reference)) {
   const message = `Source links name the branch ${config.repository.branch}: git could not read the commit of ${library.root}: ${reason}`;
   warn(message);
 }
@@ -120,7 +127,12 @@ export default defineConfig({
     }),
   },
   integrations: [
-    watchLibraryFiles([...library.sampleFiles, ...included, ...(apiMap.map ? [apiMap.path] : [])]),
+    watchLibraryFiles([
+      ...library.sampleFiles,
+      ...included,
+      ...(apiMap.map ? [apiMap.path] : []),
+      ...(reference ? [reference.path] : []),
+    ]),
     ncodeSite(
       {
         title: config.title,
@@ -141,12 +153,12 @@ export default defineConfig({
         lastUpdatedByFile: config.lastUpdated ? readLastUpdated(library) : {},
         apiMap: { file: apiMap.file, map: apiMap.map },
       },
-      { mountFolder: runMount(run) },
+      { mountFolder: runMount(run), reference: reference && { model: reference.model, commit } },
     ),
     starlight({
       title: config.title,
       description: config.description,
-      sidebar: config.sidebar,
+      sidebar,
       // Starlight adds the base path to `favicon`, and to nothing in `head`.
       favicon: '/favicon.svg',
       head: [
@@ -161,6 +173,10 @@ export default defineConfig({
         fromToolchain('vendor/brand/css/starlight.css'),
         fromToolchain('src/styles/theme.css'),
         ...(product ? [fromToolchain('src/styles/product.css')] : []),
+        // The brand's parts of an API reference, after the site's own rules, as that file says, and their places.
+        ...(reference
+          ? [fromToolchain('vendor/brand/css/reference.css'), fromToolchain('src/styles/reference.css')]
+          : []),
       ],
       components: {
         SiteTitle: fromToolchain('src/components/overrides/SiteTitle.astro'),
@@ -184,7 +200,13 @@ export default defineConfig({
       disable404Route: true,
       // Fails the build on an internal link that leads nowhere, which is also how a link the
       // base-path plugin could not reach is caught.
-      plugins: [starlightLinksValidator()],
+      // It knows no page but a Markdown page, so a link into the API reference is checked by the reference itself:
+      // one to a page or an anchor the reference has is left out here, and any other is reported.
+      plugins: [
+        starlightLinksValidator({
+          exclude: ({ link }) => reference?.holds(base === '/' ? link : link.slice(base.length)) ?? false,
+        }),
+      ],
     }),
     // After Starlight, so it reads the finished pages: nothing may link outside the base path.
     checkBuiltLinks(base),

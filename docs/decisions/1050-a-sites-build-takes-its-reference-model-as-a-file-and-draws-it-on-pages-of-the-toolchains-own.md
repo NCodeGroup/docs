@@ -1,4 +1,4 @@
-# 1048. A site's build takes its reference model as a file, and draws it on pages of the toolchain's own
+# 1050. A site's build takes its reference model as a file, and draws it on pages of the toolchain's own
 
 - **Status:** Accepted
 - **Date:** 2026-12-22

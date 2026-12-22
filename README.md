@@ -338,7 +338,7 @@ result, with the search working. Both take `--content <path>` for a content fold
 `--reference <file>`, which `dev`, `preview` and `site build` take, names a reference model the extractor in
 [`extractor/`](extractor/) wrote from the library's packages, and gives the site its API reference: a page for each
 namespace and each type under `/reference/api/`
-([ADR-1048](docs/decisions/1048-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)).
+([ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)).
 
 `pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own

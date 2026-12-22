@@ -422,7 +422,7 @@ the build too, naming the text (section 7,
 A site built with a reference model (`--reference`, section 9) has a page for each namespace and each type the model
 holds, drawn from the library's code and its XML documentation, and no file in the content folder
 ([ADR-1042](docs/decisions/1042-a-site-turns-its-api-reference-on-in-its-configuration-and-the-references-pages-stand-under-reference-api.md),
-[ADR-1048](docs/decisions/1048-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)):
+[ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)):
 
 - The index is `/reference/api/`, a namespace's page `/reference/api/<namespace>/` and a type's
   `/reference/api/<namespace>/<type>/`, each name in lowercase with each `.` written as `-`, a generic type's arity

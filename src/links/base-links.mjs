@@ -25,6 +25,15 @@ const prefixOf = (base) => `/${base.replace(/^\/|\/$/g, '')}`;
 /** Whether a link is a path from the site's root, `/x`, and not an external URL or a protocol-relative `//host`. */
 export const siteAbsolute = (link) => typeof link === 'string' && link.startsWith('/') && !link.startsWith('//');
 
+/** A link's path or anchor, percent-decoded as a browser reads it; what is no percent-encoding stays as written. */
+export function decoded(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 /**
  * A link in the API map's text, `[label](href)`: the one pattern that `inline` renders and `src/api-map.mjs` checks.
  * `String.prototype.replace` and `matchAll` each start it from the beginning, so the one global object is safe to share.

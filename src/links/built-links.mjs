@@ -18,6 +18,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REFERENCE_FOLDER } from '../reference/pages.mjs';
+import { decoded } from './base-links.mjs';
 
 /** A comment, or an opening tag with its attributes: a quoted value may hold a ">". */
 const TAG = /<!--[\s\S]*?-->|<([a-zA-Z][^\s/>]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
@@ -135,15 +136,6 @@ export function urlsWithoutTarget(directory, base) {
     }
   }
   return [...missing].map(([url, pages]) => ({ url, pages }));
-}
-
-/** Text as a URL writes it, decoded; what is no percent-encoding stays as written. */
-function decoded(text) {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text;
-  }
 }
 
 /** The HTML the built site answers a path with: the file's own, or a folder's index.html. */

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { KNOWN_LANGUAGES } from '../highlighting/languages.mjs';
 import { validate } from '../json-schema.mjs';
 import { libraryPath, toolchainRoot } from '../library.mjs';
-import { siteAbsolute } from '../links/base-links.mjs';
+import { decoded, siteAbsolute } from '../links/base-links.mjs';
 import { REFERENCE_FOLDER, REFERENCE_PATH, referencePages } from './pages.mjs';
 
 /** The one version of the model these pages are drawn from. The extractor writes it as `version` (ADR-1041). */
@@ -58,7 +58,7 @@ export function readReference(path, library, sitePages) {
   const holds = (link) => {
     const [address, anchor] = link.split('#');
     const page = own.get(address);
-    return page !== undefined && (!anchor || page.anchors.has(decodeAnchor(anchor)));
+    return page !== undefined && (!anchor || page.anchors.has(decoded(anchor)));
   };
   const slugs = new Set(sitePages.map(({ slug }) => slug.replace(/(^|\/)index$/, '')));
   const hasPage = (link) => {
@@ -69,16 +69,6 @@ export function readReference(path, library, sitePages) {
   if (wrong.length > 0)
     throw new Error(`The library's documentation can't be shown in its API reference:\n  ${wrong.join('\n  ')}`);
   return { path, model, navigation, holds };
-}
-
-/** An anchor as the page has it: a link may write a letter outside ASCII percent-encoded. */
-function decodeAnchor(anchor) {
-  try {
-    return decodeURIComponent(anchor);
-  } catch {
-    // Not percent-encoding: looked up as written.
-    return anchor;
-  }
 }
 
 /** What the documentation holds that no page can show: a link to nothing, and code in a language nothing colours. */

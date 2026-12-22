@@ -778,16 +778,16 @@ launcher is in, and the toolchain is `--toolchain <folder>`, else `DOCS_TOOLCHAI
 library's main checkout; every other option goes to `scripts/site.mjs` as it is.
 
 `DOCS_LIBRARY`, `DOCS_CONTENT`, `SITE_URL`, `DOCS_OUT`, `DOCS_REFERENCE` and `DOCS_BROWSER` are the same values as
-environment variables; an argument wins. Each `build`, `dev` and `preview` runs Astro in a folder of its own under `.runs/` in the
-toolchain, ignored by git, with the content folder copied to `src/content/docs/` there. The folder is removed when the
-command ends, and the next command removes one whose process is gone. So one checkout of the toolchain builds and
-serves several libraries, or several worktrees of one, at once, such as a dev server beside two builds. Two commands
-that write one output folder cannot run at once: the second stops with a message that names the first and says to name
-another folder with `--out`. It writes nothing to the library.
+environment variables; an argument wins. Each `build`, `dev` and `preview` runs Astro in a folder of its own under
+`.runs/` in the toolchain, ignored by git, with the content folder copied to `src/content/docs/` there. The folder is
+removed when the command ends, and the next command removes one whose process is gone. So one checkout of the toolchain
+builds and serves several libraries, or several worktrees of one, at once, such as a dev server beside two builds. Two
+commands that write one output folder cannot run at once: the second stops with a message that names the first and says
+to name another folder with `--out`. It writes nothing to the library.
 
 The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, such as
 `../docs-site` beside a toolchain at `../docs`.
 
-The dev server (`pnpm run dev`) follows edits to pages, sample files, the files pages include and the reference model; a
-file a page starts
-including, and a page a `requiredHeadings` rule starts covering, are followed from the server's next start.
+The dev server (`pnpm run dev`) follows edits to pages, sample files, the files pages include and the reference model;
+a file a page starts including, and a page a `requiredHeadings` rule starts covering, are followed from the server's
+next start.

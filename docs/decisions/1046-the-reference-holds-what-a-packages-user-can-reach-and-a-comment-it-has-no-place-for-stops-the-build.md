@@ -30,8 +30,9 @@ documentation the model has no place for.**
 4. The build also stops, naming the file and the line, on a comment that isn't well-formed XML, a tag the model has no
    place for, such as `<include>`, a `<param>`, `<typeparam>`, `<returns>` or `<value>` that describes nothing the
    declaration has, a second tag of a kind that is given once, and text outside a tag.
-5. The build also stops on a project that doesn't restore, load or compile, and on a public type no file of the
-   repository declares, since its entry has no source to name.
+5. The build also stops on a project that doesn't restore, load as a C# project or compile, on a `dotnet` command on
+   a project that takes longer than five minutes, on a PublicAPI file that isn't valid UTF-8, and on a public type no
+   file of the repository declares, since its entry has no source to name.
 
 ## Options considered
 

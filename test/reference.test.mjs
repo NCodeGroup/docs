@@ -187,9 +187,11 @@ describe('a name in the API reference', () => {
 describe('the markup of the API reference', () => {
   const markup = referenceMarkup({
     typePage: (id) => (id === 'T:Key' ? '/Base/key/' : undefined),
+    learnPage: (id) => (id === 'T:System.Lazy`1' ? 'https://learn.microsoft.com/dotnet/api/system.lazy-1' : undefined),
     link: ({ href, text: words, whole }) => `[${href}|${words}|${whole}]`,
   });
   const span = 'https://learn.microsoft.com/dotnet/api/system.span-1';
+  const key = { id: 'T:Key', name: 'Key' };
 
   it("links a type's page in the reference and a .NET type's page, and no other type", () => {
     assert.equal(dotnetPage('T:System.Span`1'), span);
@@ -230,7 +232,10 @@ describe('the markup of the API reference', () => {
 
   it('escapes the text of a comment', () => {
     assert.equal(markup.inlines([text('a < b & "c"')]).includes('<'), false);
-    assert.equal(markup.symbol('Rent(int, out Span{byte})'), '<code>Rent(int, out Span&lt;byte&gt;)</code>');
+    assert.equal(
+      markup.symbol({ id: 'M:Vault.Rent', name: 'Vault.Rent(int, out Span<byte>)' }),
+      '<code>Vault.Rent(int, out Span&lt;byte&gt;)</code>',
+    );
     assert.equal(
       markup.inlines([
         { kind: 'typeparamref', name: 'T' },
@@ -245,8 +250,19 @@ describe('the markup of the API reference', () => {
     assert.equal(markup.inlines([link]), '[/a/|undefined|true]');
     assert.equal(markup.inlines([{ ...link, content: [text('b')] }, text('.')]), '[/a/|b|false].');
     assert.equal(markup.seeAlso({ href: '/a/' }), '[/a/|undefined|true]');
-    assert.equal(markup.seeAlso({ cref: 'T:Key', content: [text('the key')] }), 'the key');
-    assert.equal(markup.seeAlso({ cref: 'T:Key' }), '<code>Key</code>');
+    assert.equal(markup.seeAlso({ target: key, content: [text('the key')] }), 'the key');
+    assert.equal(markup.seeAlso({ target: key }), '<a href="/Base/key/"><code>Key</code></a>');
+  });
+
+  it('shows what a reference names as code, and links it when its page is known', () => {
+    const lazy = { id: 'T:System.Lazy`1', name: 'Lazy<T>' };
+    assert.equal(markup.symbol(key), '<a href="/Base/key/"><code>Key</code></a>');
+    assert.equal(
+      markup.symbol(lazy),
+      '<a href="https://learn.microsoft.com/dotnet/api/system.lazy-1"><code>Lazy&lt;T&gt;</code></a>',
+    );
+    assert.equal(markup.symbol({ id: 'M:Other.Run', name: 'Other.Run()' }), '<code>Other.Run()</code>');
+    assert.equal(markup.inlines([{ kind: 'see', target: key }]), '<a href="/Base/key/"><code>Key</code></a>');
   });
 
   it('refuses a part of a sentence it does not know', () => {
@@ -303,7 +319,7 @@ describe('the markup of the API reference', () => {
         text('a'),
         { kind: 'break' },
         { kind: 'strong', content: [text('b')] },
-        { kind: 'see', cref: 'List{T}' },
+        { kind: 'see', target: { id: 'T:System.Collections.Generic.List`1', name: 'List<T>' } },
         { kind: 'paramref', name: 'c' },
         { kind: 'link', href: '/d/' },
       ]),
@@ -348,10 +364,10 @@ describe('a reference model', () => {
   it('of another version is refused, before anything else in it is read', () => {
     const version = (value) => () => read('version', (model) => ({ ...model, version: value, packages: 'none' }));
     assert.throws(
-      version(2),
-      /^Error: The reference model .*version\.json has version 2, and this toolchain draws version 1: write the model with the extractor of the same checkout \(ADR-1041\)\.$/,
+      version(3),
+      /^Error: The reference model .*version\.json has version 3, and this toolchain draws version 2: write the model with the extractor of the same checkout \(ADR-1041\)\.$/,
     );
-    assert.throws(version(undefined), /has version undefined, and this toolchain draws version 1/);
+    assert.throws(version(undefined), /has version undefined, and this toolchain draws version 2/);
     assert.throws(() => read('null', () => 'null'), /has version undefined/);
   });
 

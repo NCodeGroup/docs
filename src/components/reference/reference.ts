@@ -29,11 +29,17 @@ const titles = new Map<string, string>([
 /** The words of a link its author gave none: the title of the site's page it leads to, or its address. */
 export const titleOf = (href: string): string => titles.get(href.split(/[?#]/)[0]) ?? href;
 
+/** The page on learn.microsoft.com of each .NET type and member the model names, by documentation ID. */
+const learnPages = new Map<string, string>(
+  (model.links ?? []).map(({ id, href }: { id: string; href: string }) => [id, href]),
+);
+
 export const markup = referenceMarkup({
   typePage: (id: string) => {
     const page = types.get(id);
     return page && sitePath(page.path);
   },
+  learnPage: (id: string) => learnPages.get(id),
   link: ({ href, text, whole }) =>
     textLinkHtml({
       pattern: records,

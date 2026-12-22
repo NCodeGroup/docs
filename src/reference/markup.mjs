@@ -34,13 +34,6 @@ const KEYWORD_TYPES = {
 /** The first words of a value's description that start it in lowercase once it follows its type and a colon. */
 const SENTENCE_START = /^(?:A|An|The|Whether|How|What|When|Where|Which)\b/;
 
-/** A symbol as its author wrote it in a comment, read as C#: `Rent(int, out Span{byte})` names `Span<byte>`. */
-const symbolText = (cref) =>
-  cref
-    .replace(/^[A-Z]:/, '')
-    .replaceAll('{', '<')
-    .replaceAll('}', '>');
-
 /**
  * The page of a .NET type on learn.microsoft.com, by its documentation ID, or undefined for a type of another library.
  * @param {string} id
@@ -54,14 +47,19 @@ export const dotnetPage = (id) =>
  * @param {object} site
  * @param {(id: string) => string | undefined} site.typePage The address of a type's page in the reference, with the
  *   base path, by its documentation ID.
+ * @param {(id: string) => string | undefined} site.learnPage The address on learn.microsoft.com of a .NET type or
+ *   member the model names, by its documentation ID: the model's `links`.
  * @param {(link: { href: string, text: string | undefined, whole: boolean }) => string} site.link A link's markup: its
  *   `text` is markup already and undefined when its author gave none, and `whole` says that it is all its paragraph
  *   holds.
  */
-export function referenceMarkup({ typePage, link }) {
-  /** The page of the type a documentation ID names, as an attribute's value, or undefined without one. */
+export function referenceMarkup({ typePage, learnPage, link }) {
+  /**
+   * The page of what a documentation ID names, as an attribute's value, or undefined without one: a type's page in the
+   * reference, a page the model's `links` gives, or, for the type a C# keyword names, the page its name forms.
+   */
   const pageOf = (id) => {
-    const page = id && (typePage(id) ?? dotnetPage(id));
+    const page = id && (typePage(id) ?? learnPage(id) ?? dotnetPage(id));
     return page && escapeHtml(page);
   };
 
@@ -110,22 +108,26 @@ export function referenceMarkup({ typePage, link }) {
         return '<br>';
       case 'link':
         return link({ href: node.href, text: node.content && inlines(node.content), whole });
-      // A symbol is a name and no link: the model holds each as its author wrote it (ADR-1041).
       case 'see':
-        return node.content ? inlines(node.content) : symbol(node.cref);
+        return node.content ? inlines(node.content) : symbol(node.target);
       default:
         throw new Error(`The API reference draws no ${node.kind} in a sentence.`);
     }
   };
   const inlines = (nodes) => nodes.map((node) => inline(node, nodes.length === 1)).join('');
-  const symbol = (cref) => `<code>${escapeHtml(symbolText(cref))}</code>`;
+  /** What a reference names: its name as C# writes it, in code, and a link to its page when it has one. */
+  const symbol = ({ id, name }) => {
+    const page = pageOf(id);
+    const code = `<code>${escapeHtml(name)}</code>`;
+    return page ? `<a href="${page}">${code}</a>` : code;
+  };
 
   /** What a `<seealso>` names: its own words, a symbol, or a page's address. */
-  const seeAlso = ({ cref, href, content }) =>
+  const seeAlso = ({ target, href, content }) =>
     href === undefined
       ? content
         ? inlines(content)
-        : symbol(cref)
+        : symbol(target)
       : link({ href, text: content && inlines(content), whole: true });
 
   /** The sentence of a value: its type, then what its documentation says first. */
@@ -189,9 +191,7 @@ export const plainText = (nodes) =>
     .map((node) => {
       if (node.kind === 'break') return ' ';
       return (
-        node.text ??
-        node.name ??
-        (node.content ? plainText(node.content) : node.cref ? symbolText(node.cref) : node.href)
+        node.text ?? node.name ?? (node.content ? plainText(node.content) : node.target ? node.target.name : node.href)
       );
     })
     .join('');

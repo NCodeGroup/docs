@@ -291,7 +291,10 @@ describe('an API reference of what the fixture has none of', () => {
       /<h4 class="refpart">Property value<\/h4> ?<p><code>T<\/code>: the value there\.<\/p> ?<p>It may be null\.<\/p>/,
     );
     assert.match(html, /<li><a href="https:\/\/example\.test\/boxes">https:\/\/example\.test\/boxes<\/a><\/li>/);
-    assert.match(html, /<li><code>System\.Lazy&lt;T&gt;<\/code><\/li>/);
+    assert.match(
+      html,
+      /<li><a href="https:\/\/learn\.microsoft\.com\/dotnet\/api\/system\.lazy-1"><code>Lazy&lt;T&gt;<\/code><\/a><\/li>/,
+    );
   });
 
   it('draws a delegate, a nested type, a shared namespace and the types of no namespace', () => {
@@ -360,11 +363,11 @@ describe('a site with an API reference', () => {
 
   it('stops the build on a model of another version, which DOCS_REFERENCE may name too', () => {
     const model = modelFile('reference-version', (changed) => {
-      changed.version = 2;
+      changed.version = 3;
     });
     const result = build('reference-version', { env: { DOCS_REFERENCE: model } });
     assert.notEqual(result.code, 0);
-    assert.match(result.output, /has version 2, and this toolchain draws version 1/);
+    assert.match(result.output, /has version 3, and this toolchain draws version 2/);
   });
 
   it('may be a product, whose last section then holds the reference', () => {

@@ -45,7 +45,7 @@ const links = own ? seeAlso(documentation) : [];
 </>))}
 {documentation.exceptions && (<>
   <h4 class="refpart">Exceptions</h4>
-  <NameTable columns={['Exception', 'Thrown when']} rows={documentation.exceptions.map(({ cref, documentation: blocks }) => ({ name: markup.symbol(cref), blocks }))} />
+  <NameTable columns={['Exception', 'Thrown when']} rows={documentation.exceptions.map(({ target, documentation: blocks }) => ({ name: markup.symbol(target), blocks }))} />
 </>)}
 {own && documentation.remarks && (<>
   <h4 class="refpart">Remarks</h4>

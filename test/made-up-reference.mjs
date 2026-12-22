@@ -32,7 +32,7 @@ export const entry = (kind, id, name, more = {}) => ({
 /** The model. Each call makes a new one, so a test can change what it gets. */
 export function madeUpModel() {
   return {
-    version: 1,
+    version: 2,
     packages: [
       {
         name: 'Made.Up',
@@ -60,7 +60,11 @@ export function madeUpModel() {
                       ', ',
                       { kind: 'paramref', name: 'value' },
                       ' and ',
-                      { kind: 'see', cref: 'Lid', content: [text('its lid')] },
+                      {
+                        kind: 'see',
+                        target: { id: 'T:Made.Up.Box`1.Lid', name: 'Box<T>.Lid' },
+                        content: [text('its lid')],
+                      },
                       '.',
                     ),
                     {
@@ -89,7 +93,7 @@ export function madeUpModel() {
                   seealso: [
                     { href: '/reference/api/made-up/box-1/#close' },
                     { href: 'https://example.test/boxes' },
-                    { cref: 'T:System.Lazy{T}' },
+                    { target: { id: 'T:System.Lazy`1', name: 'Lazy<T>' } },
                   ],
                 },
                 members: [
@@ -129,7 +133,7 @@ export function madeUpModel() {
                       summary: [paragraph('Opens the box.')],
                       remarks: [paragraph('It stays open.')],
                       examples: [[{ kind: 'codeBlock', text: 'box.Open<int>();' }]],
-                      seealso: [{ cref: 'Close' }],
+                      seealso: [{ target: { id: 'M:Made.Up.Box`1.Close', name: 'Box<T>.Close()' } }],
                     },
                   }),
                   entry('event', 'E:Made.Up.Box`1.Opened', 'Opened'),
@@ -204,5 +208,6 @@ export function madeUpModel() {
         ],
       },
     ],
+    links: [{ id: 'T:System.Lazy`1', href: 'https://learn.microsoft.com/dotnet/api/system.lazy-1' }],
   };
 }

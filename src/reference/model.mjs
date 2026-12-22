@@ -13,7 +13,7 @@ import { decoded, siteAbsolute } from '../links/base-links.mjs';
 import { REFERENCE_FOLDER, REFERENCE_PATH, referencePages } from './pages.mjs';
 
 /** The one version of the model these pages are drawn from. The extractor writes it as `version` (ADR-1041). */
-export const MODEL_VERSION = 1;
+export const MODEL_VERSION = 2;
 
 const schema = JSON.parse(readFileSync(join(toolchainRoot, 'schema', 'api-reference.schema.json'), 'utf8'));
 

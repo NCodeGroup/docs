@@ -30,8 +30,10 @@ is ever a file.**
 3. A member's anchor is made from its name and its parameters' types, such as `rent-int-out-span-byte`. An operator's
    symbol has no letters, so its anchor is made from the name its documentation ID holds, such as
    `operator-addition-vault-vault`.
-4. A type is linked by its documentation ID: to its page in the model, or, for an ID in the `System` namespace, to the
-   address learn.microsoft.com forms from it. A type with neither is code with no link.
+4. A type is linked by its documentation ID: to its page in the model, to the page the model's `links` gives for it on
+   learn.microsoft.com, or, for the type a C# keyword names, to the address learn.microsoft.com forms from it. A type
+   with none of these is code with no link. A `cref` shows the name its target has in the model, in code, linked in the
+   same way, so a member of the library has no link of its own.
 5. A page of the site links into the reference as it links any page, and one that names a page or an anchor the
    reference does not have stops the build. After the build, each link on a reference page that names a heading is
    checked against the page it leads to.
@@ -55,8 +57,9 @@ is ever a file.**
   extractor, and a test fails until they agree.
 - A renamed member or parameter type changes its anchor, and the build names each page of the site that links the
   old one.
-- The pages show each `cref` as its author wrote it, as code: the model holds it so (ADR-1041), and
-  [#172](https://github.com/NCodeGroup/docs/issues/172) resolves them.
+- The pages show what each `cref` names as its name in code, which the extractor resolves
+  ([ADR-1048](1048-the-model-holds-resolved-references-and-what-an-inheritdoc-takes.md)), so a reader sees a name as C#
+  writes it.
 
 ## References
 
@@ -64,4 +67,5 @@ is ever a file.**
 - [ADR-1006](1006-the-toolchain-renders-the-404-page-and-supplies-one-when-a-library-has-none.md): The toolchain renders the 404 page, and supplies one when a library has none
 - [ADR-1041](1041-the-reference-model-is-a-versioned-json-format-and-the-renderer-refuses-a-version-it-does-not-know.md): The reference model is a versioned JSON format, and the renderer refuses a version it does not know
 - [ADR-1042](1042-a-site-turns-its-api-reference-on-in-its-configuration-and-the-references-pages-stand-under-reference-api.md): A site turns its API reference on in its configuration, and the reference's pages stand under /reference/api/
+- [ADR-1048](1048-the-model-holds-resolved-references-and-what-an-inheritdoc-takes.md): The model holds resolved references and what an inheritdoc takes
 - [#173](https://github.com/NCodeGroup/docs/issues/173)

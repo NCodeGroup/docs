@@ -1,4 +1,4 @@
-# 1047. The toolchain gives the brand's reference parts their place, and the layout check gives them one bleed before the text
+# 1049. The toolchain gives the brand's reference parts their place, and the layout check gives them one bleed before the text
 
 - **Status:** Accepted
 - **Date:** 2026-12-22

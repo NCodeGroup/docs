@@ -484,7 +484,7 @@ only a product loads, so a library's pages are as Starlight lays them out
 An API reference is markup for the classes of the brand's `css/reference.css`, and `src/styles/reference.css` says only
 where its parts stand
 ([ADR-1045](docs/decisions/1045-the-reference-pages-are-drawn-by-the-brands-stylesheet.md),
-[ADR-1047](docs/decisions/1047-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)).
+[ADR-1049](docs/decisions/1049-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)).
 
 ### Updating and releasing
 

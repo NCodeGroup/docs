@@ -1,6 +1,6 @@
 # 1045. The reference pages are drawn by the brand's stylesheet
 
-- **Status:** Accepted (amended by 1047)
+- **Status:** Accepted (amended by 1049)
 - **Date:** 2026-12-21
 - **Deciders:** NCode Group
 - **Amends:** 1008

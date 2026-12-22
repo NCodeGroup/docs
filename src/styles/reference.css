@@ -5,7 +5,7 @@
  * Where the parts of an API reference stand on a page of the site, loaded for a site with a reference only. The parts
  * themselves are the brand's, vendor/brand/css/reference.css, which gives them no place: a page's frame, headings,
  * text and listings are the surface's own (NCodeGroup/brand ADR-1033), so this file says how far each part starts
- * before the text and how much room stands around it, as css/base.css does for the brand's own pages (ADR-1047).
+ * before the text and how much room stands around it, as css/base.css does for the brand's own pages (ADR-1049).
  */
 
 /* A list, a table, a declaration and a listing start one bleed before the text, so what they hold lines up with it. */

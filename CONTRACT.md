@@ -723,7 +723,7 @@ give the entry a shorter `label` in `site.config.json`, or a page that an autoge
 [ADR-1034](docs/decisions/1034-the-layout-check-fails-a-navigation-label-that-takes-more-than-one-line.md)). The pages of
 the API reference are checked with the library's own, each named by its address, such as
 `/reference/api/ncode-buffers/vault-1/`; a declaration, a table and a list of names there start 20 px before the text,
-which is their room ([ADR-1047](docs/decisions/1047-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)). The check
+which is their room ([ADR-1049](docs/decisions/1049-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)). The check
 answers each request a page makes to another origin itself, with a blank image 80 by 20 px, the size of a badge: a page
 loads without waiting on another host, and an image from another origin is measured at that size
 ([ADR-1029](docs/decisions/1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md)).

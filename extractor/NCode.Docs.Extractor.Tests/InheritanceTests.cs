@@ -144,6 +144,11 @@ public class InheritanceTests
     [InlineData("interface C : ISized;", "Has a size.", null)]
     [InlineData("struct C : IFinder<int> { int IFinder<int>.Find(int item) => 1; }", "Finds.", null)]
     [InlineData("record C : IFinder<int> { int IFinder<int>.Find(int item) => 1; }", "Finds.", null)]
+    [InlineData(
+        "record C : Own.IEquatable<C>;\n/// <summary>Own.</summary>\npublic class Own\n{\n/// <summary>Is equal.</summary>\npublic interface IEquatable<T>;\n}",
+        "Is equal.",
+        null
+    )]
     public void Type_TakesWhatItLacks(string declaration, string expected, string? parameter)
     {
         using var sources = new Sources(Library, $"/// <inheritdoc/>\npublic {declaration}");
@@ -208,6 +213,26 @@ public class InheritanceTests
         using var sources = new Sources($"/// <summary>A class.</summary>\npublic class C\n{{\n{members}\n}}", Library);
 
         Assert.StartsWith($"File1.cs:4: {problem}", Assert.Single(sources.Fail()), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(
+        "record C;",
+        "names nothing to inherit from: the declaration overrides and implements nothing"
+    )]
+    [InlineData(
+        "record struct C;",
+        "names nothing to inherit from: the declaration overrides and implements nothing"
+    )]
+    [InlineData(
+        "record C : System.IEquatable<int> { bool System.IEquatable<int>.Equals(int other) => false; }",
+        "takes the documentation of 'IEquatable<int>', which has none"
+    )]
+    public void Record_TakesNothingFromTheInterfaceTheCompilerAdds(string declaration, string problem)
+    {
+        using var sources = new Sources($"/// <inheritdoc/>\npublic {declaration}");
+
+        Assert.Equal([$"File1.cs:1: <inheritdoc> {problem}"], sources.Fail());
     }
 
     [Fact]

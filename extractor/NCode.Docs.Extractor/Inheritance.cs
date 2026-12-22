@@ -97,10 +97,7 @@ internal sealed class Inheritance(Compilation compilation)
         symbol switch
         {
             INamedTypeSymbol { BaseType: { SpecialType: SpecialType.None } type, TypeKind: TypeKind.Class } => type,
-            // The compiler adds this interface to a record.
-            INamedTypeSymbol type => type.Interfaces.FirstOrDefault(item =>
-                !type.IsRecord || item.Name != "IEquatable"
-            ),
+            INamedTypeSymbol type => type.Interfaces.FirstOrDefault(item => !IsAddedToRecord(item, type)),
             IMethodSymbol { MethodKind: MethodKind.Constructor } constructor =>
                 constructor.ContainingType.BaseType?.InstanceConstructors.FirstOrDefault(candidate =>
                     TakesTheSame(candidate, constructor)
@@ -117,6 +114,15 @@ internal sealed class Inheritance(Compilation compilation)
                     )
                 ),
         };
+
+    /// <summary>
+    /// Whether an interface of a type is the <see cref="IEquatable{T}"/> of itself that the compiler adds to a record,
+    /// whose documentation says nothing of the record.
+    /// </summary>
+    private static bool IsAddedToRecord(INamedTypeSymbol item, INamedTypeSymbol type) =>
+        type.IsRecord
+        && item.OriginalDefinition.GetDocumentationCommentId() == "T:System.IEquatable`1"
+        && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], type);
 
     private static bool TakesTheSame(IMethodSymbol first, IMethodSymbol second) =>
         first.Parameters.Length == second.Parameters.Length

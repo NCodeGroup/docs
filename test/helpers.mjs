@@ -6,8 +6,19 @@
 // off the network.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BADGE_STAND_IN } from '../src/layout/browser.mjs';
 
@@ -58,13 +69,27 @@ export const withLinks = {
     : 'needs a symbolic link, which Windows makes only in Developer Mode or for an administrator',
 };
 
+/** The configuration of a library whose content folder is docs/site. */
+const configFile = (library) => join(library, 'docs', 'site', 'site.config.json');
+
+/**
+ * The environment of a build that draws the fixture's checked-in model, for a library that turns its API reference on:
+ * the extractor takes about 15 seconds, and test/extract.test.mjs builds with it. Empty for any other library.
+ */
+export function withFixtureModel(library) {
+  const file = configFile(library);
+  const on = existsSync(file) && readFileSync(file, 'utf8').includes('"apiReference"');
+  return on ? { DOCS_REFERENCE: fixtureModel } : {};
+}
+
 /**
  * Runs `node scripts/site.mjs build` for a library.
  * @param {string} name The output goes to .work/out/<name>.
- * @param {{ library?: string, args?: string[], env?: Record<string, string> }} [options] `env` adds to the environment.
+ * @param {{ library?: string, args?: string[], env?: Record<string, string>, extract?: boolean }} [options] `env` adds
+ *   to the environment. `extract` has the build run the extractor, as it does outside the tests.
  * @returns {{ code: number, output: string, out: string }} The exit code, everything printed, the output folder.
  */
-export function build(name, { library = fixture, args = [], env = {} } = {}) {
+export function build(name, { library = fixture, args = [], env = {}, extract = false } = {}) {
   const out = join(work, 'out', name);
   rmSync(out, { recursive: true, force: true });
   const environment = { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' };
@@ -76,7 +101,7 @@ export function build(name, { library = fixture, args = [], env = {} } = {}) {
     [join(root, 'scripts', 'site.mjs'), 'build', library, '--out', out, ...args],
     {
       cwd: root,
-      env: { ...environment, ...env },
+      env: { ...environment, ...(extract ? {} : withFixtureModel(library)), ...env },
       encoding: 'utf8',
       timeout: 180_000,
     },
@@ -94,7 +119,31 @@ export function copyOfFixture(name, from = fixture) {
   const copy = join(work, 'libraries', name);
   rmSync(copy, { recursive: true, force: true });
   mkdirSync(join(work, 'libraries'), { recursive: true });
-  cpSync(from, copy, { recursive: true });
+  // bin and obj hold what a build of the fixture's projects, such as another test's, is writing.
+  cpSync(from, copy, { recursive: true, filter: (path) => !['bin', 'obj'].includes(basename(path)) });
+  return copy;
+}
+
+/**
+ * A copy of the fixture with the API map of test/api-map/, and the page that draws it, in place of the API reference: a
+ * site has one or the other (ADR-1044).
+ * @param {string} name The copy is .work/libraries/<name>.
+ * @returns {string} Its folder.
+ */
+export function copyWithApiMap(name) {
+  const copy = copyOfFixture(name);
+  const config = JSON.parse(readFileSync(configFile(copy), 'utf8'));
+  delete config.apiReference;
+  config.sidebar.at(-1).items.push('reference/api-map');
+  writeFileSync(configFile(copy), JSON.stringify(config, null, 2));
+  for (const [from, to] of [
+    ['api-map.json', '_components/data/api-map.json'],
+    ['api-map.mdx', 'reference/api-map.mdx'],
+  ]) {
+    const file = join(copy, 'docs', 'site', ...to.split('/'));
+    mkdirSync(dirname(file), { recursive: true });
+    copyFileSync(join(root, 'test', 'api-map', from), file);
+  }
   return copy;
 }
 

@@ -4,11 +4,12 @@
   "description": "One sentence that says what {{product}} does for its reader.",
   "product": "{{product}}",
   "package": { "id": "{{package}}" },
+  "apiReference": { "projects": ["src/{{package}}/{{package}}.csproj"] },
   "repository": { "url": "{{repository}}", "branch": "main" },
   "site": { "url": "{{siteUrl}}" },
   "sidebar": [
     { "label": "Start", "items": [{ "slug": "index", "label": "Overview" }, "start/quick-start"] },
     { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
-    { "label": "Reference", "items": ["reference/api-map"] }
+    { "label": "Reference", "items": [] }
   ]
 }

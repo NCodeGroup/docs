@@ -10,7 +10,7 @@ import { afterEach, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { runsDirectory, toolchainRoot } from '../src/library.mjs';
 import { isRunning, lockOutput, outputLock, removeStaleRuns, startRun } from '../src/runs.mjs';
-import { build, copyOfFixture, fixture, root, work } from './helpers.mjs';
+import { build, copyOfFixture, fixture, root, withFixtureModel, work } from './helpers.mjs';
 
 const GONE = 2 ** 30;
 const cleanup = [];
@@ -122,7 +122,7 @@ function buildAsync(name, library) {
   for (const key of ['SITE_URL', 'DOCS_LIBRARY', 'DOCS_CONTENT', 'DOCS_OUT', 'INIT_CWD']) delete environment[key];
   const child = spawn(process.execPath, [join(root, 'scripts', 'site.mjs'), 'build', library, '--out', out], {
     cwd: root,
-    env: environment,
+    env: { ...environment, ...withFixtureModel(library) },
     timeout: 180_000,
   });
   let output = '';

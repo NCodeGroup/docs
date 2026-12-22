@@ -9,7 +9,7 @@
     "pnpm": ">=12.26.0"
   },
   "scripts": {
-    "build": "node scripts/site.mjs build fixture --reference test/expected/fixture-api.json",
+    "build": "node scripts/site.mjs build fixture",
     "site": "node scripts/site.mjs",
     "dev": "node scripts/site.mjs dev",
     "preview": "node scripts/site.mjs preview",

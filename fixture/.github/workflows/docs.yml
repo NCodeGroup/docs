@@ -4,6 +4,9 @@ name: Documentation site
 # it to GitHub Pages from the default branch. A pull request builds the site and keeps it as an artifact;
 # nothing is deployed for one. The toolchain is pinned by commit: Dependabot moves the pin.
 #
+# With apiReference in docs/site/site.config.json, the same job installs the .NET SDK this repository's global.json
+# names and reads the site's API reference from the projects the key lists.
+#
 # Set up once, as the One-time setup section of NCodeGroup/docs' README.md lists: GitHub Pages, the github-pages
 # environment and the site's address at <name>.ncode.io.
 on:

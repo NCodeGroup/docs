@@ -1,6 +1,6 @@
 {
-  "$schema": "../../../../schema/api-map.schema.json",
-  "$comment": "The fixture's API map, drawn by ApiMap on /reference/api-map/.",
+  "$schema": "../../schema/api-map.schema.json",
+  "$comment": "The API map copyWithApiMap in test/helpers.mjs gives a copy of the fixture, drawn by ApiMap on /reference/api-map/.",
   "groups": [
     { "id": "renting", "title": "Renting a vault" },
     { "id": "lifetime", "title": "A vault's lifetime" }

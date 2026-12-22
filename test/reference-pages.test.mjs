@@ -166,7 +166,12 @@ describe("the fixture's API reference", () => {
         readFileSync(join(folder, href), 'utf8').includes('.refdecl'),
       );
     assert.equal(loaded(out), true);
-    const plain = build('reference-none');
+    const library = copyOfFixture('reference-none');
+    const file = join(library, 'docs/site/site.config.json');
+    const config = JSON.parse(readFileSync(file, 'utf8'));
+    delete config.apiReference;
+    writeFileSync(file, JSON.stringify(config));
+    const plain = build('reference-none', { library });
     assert.equal(plain.code, 0, plain.output);
     assert.equal(loaded(plain.out), false);
     assert.equal(existsSync(join(plain.out, 'reference/api')), false);

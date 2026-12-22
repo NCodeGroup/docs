@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { root } from './helpers.mjs';
 
-// R1 to R3 of docs/assurance-case.md rest on these two files as written. The workflow runs in other repositories,
-// where nothing else would notice a weakened permission, pin or install, so the tests read both as text.
+// R1 to R3 of docs/assurance-case.md rest on site.yml and pnpm-workspace.yaml as written. The workflow runs in other
+// repositories, where nothing else would notice a weakened permission, pin or install, so the tests read both as text.
 const workflow = readFileSync(join(root, '.github/workflows/site.yml'), 'utf8');
+const fixtureSite = readFileSync(join(root, '.github/workflows/fixture-site.yml'), 'utf8');
 const workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
 
 // The workflow is read as text, without a YAML package (ADR-1000), so a job is the lines from its key to the next
@@ -90,6 +93,73 @@ describe('the site workflow and the pnpm settings', () => {
     assert.doesNotMatch(uploads[0], /^ {8}if:|^ {10}name:/m);
     assert.match(uploads[1], /^ {8}if: failure\(\) && steps\.layout\.outcome == 'failure'$/m);
     assert.match(uploads[1], /^ {10}name: site-failing-layout-check-\$\{\{ github\.run_attempt \}\}$/m);
+  });
+
+  it('install the .NET SDKs the API reference needs before the build, and none for a site without one', () => {
+    const steps = job('build').split(/^ {6}- /m);
+    const at = (pattern) => steps.findIndex((step) => pattern.test(step));
+    const find = at(/^ +run: node scripts\/reference-sdks\.mjs >> "\$GITHUB_OUTPUT"$/m);
+    assert.ok(find >= 0, 'the build job does not look for the SDKs');
+    assert.match(steps[find], /^ {8}id: sdks$/m);
+    for (const sdk of ['library', 'extractor']) {
+      const install = at(new RegExp(`^ {10}global-json-file: \\$\\{\\{ steps\\.sdks\\.outputs\\.${sdk} \\}\\}$`, 'm'));
+      assert.ok(install > find && install < at(/^ +run: node scripts\/site\.mjs build$/m), sdk);
+      assert.match(steps[install], new RegExp(`^ {8}if: steps\\.sdks\\.outputs\\.${sdk} != ''$`, 'm'));
+      assert.match(steps[install], /^ {8}uses: actions\/setup-dotnet@/m);
+    }
+  });
+
+  it("take the library and its content folder once, from the job's environment, and no value in a command", () => {
+    const build = job('build');
+    const environment = [
+      '    env:',
+      '      DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}',
+      '      DOCS_CONTENT: ${{ inputs.content-path }}',
+      '    steps:',
+    ];
+    assert.ok(build.includes(`\n${environment.join('\n')}\n`), "the build job's env does not name the site");
+    for (const name of ['DOCS_LIBRARY', 'DOCS_CONTENT'])
+      assert.equal((build.match(new RegExp(`^ +${name}:`, 'gm')) ?? []).length, 1, `${name} is set once`);
+    assert.doesNotMatch(build, /^ +run: .*\$\{\{/m);
+  });
+
+  it('build the fixture as a library does, in a workflow of its own that deploys nothing', () => {
+    assert.match(fixtureSite, /^permissions: \{\}$/m);
+    assert.match(
+      fixtureSite,
+      /^ {4}uses: \.\/\.github\/workflows\/site\.yml\n {4}with:\n {6}library-path: fixture\n$/m,
+    );
+    assert.doesNotMatch(fixtureSite, /deploy: /);
+    // CodeQL reports cache poisoning in site.yml where a workflow of this repository calls it on this event.
+    assert.doesNotMatch(fixtureSite, /^ *workflow_dispatch:/m);
+    assert.match(fixtureSite, /reference\/api\/ncode-fixture\/vault\/index\.html/);
+    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    assert.doesNotMatch(ci, /: write$|workflows\/site\.yml\n/m);
+  });
+
+  it('fail the fixture whose uploaded site lacks a page of the reference, naming the page', (t) => {
+    if (spawnSync('bash', ['--version']).status !== 0) return t.skip('there is no bash on PATH');
+    // The loop of the job's script, run as GitHub runs a step, on a listing of the site's files the test writes.
+    const loop = /^ {10}for page in [^\n]+\n[\s\S]*?^ {10}done$/m.exec(fixtureSite)?.[0];
+    assert.ok(loop, '.github/workflows/fixture-site.yml has no loop over the pages');
+    const folder = mkdtempSync(join(tmpdir(), 'ncode-fixture-site-'));
+    t.after(() => rmSync(folder, { recursive: true, force: true }));
+    const look = (...files) => {
+      writeFileSync(join(folder, 'files.txt'), files.map((file) => `${file}\n`).join(''));
+      const { status, stdout } = spawnSync('bash', ['-e', '-c', loop], { cwd: folder, encoding: 'utf8' });
+      return { status, stdout };
+    };
+    const lacks = (page) => ({
+      status: 1,
+      stdout: `::error::The site site.yml built from fixture/ has no ${page}.\n`,
+    });
+    const index = 'reference/api/index.html';
+    const type = 'reference/api/ncode-fixture/vault/index.html';
+    // tar --list prints each file of the artifact after ./
+    assert.deepEqual(look('./index.html', `./${index}`, `./${type}`), { status: 0, stdout: '' });
+    assert.deepEqual(look('./index.html', `./${type}`), lacks(index));
+    assert.deepEqual(look('./index.html', `./${index}`), lacks(type));
+    assert.deepEqual(look(index, type), lacks(index));
   });
 
   it("check the layout in the runner's Google Chrome, installing no browser through playwright or npx", () => {

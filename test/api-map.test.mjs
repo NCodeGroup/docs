@@ -9,15 +9,19 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { readApiMap } from '../src/api-map.mjs';
 import { listPages, resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, failingBuild, fixture, page, root } from './helpers.mjs';
+import { build, copyOfFixture, copyWithApiMap, failingBuild, page, root } from './helpers.mjs';
 
 const MAP = 'docs/site/_components/data/api-map.json';
 const INVALID = `${MAP} is not a valid API map`;
 const RECORDS = 'https://github.com/NCodeGroup/Fixture/blob/main/docs/decisions/';
+/** The library each test copies: the fixture itself shows its API reference. */
+const mapped = copyWithApiMap('api-map-fixture');
+const copyOfMapped = (name) => copyOfFixture(name, mapped);
+const failingMapped = (name, change) => failingBuild(name, change, mapped);
 
 /** The check of a copy of the fixture whose map `edit` has changed: calling it reads the map. */
 function withMap(name, edit) {
-  const library = copyOfFixture(name);
+  const library = copyOfMapped(name);
   const file = join(library, MAP);
   const map = JSON.parse(readFileSync(file, 'utf8'));
   edit(map, library);
@@ -33,7 +37,7 @@ const entryOf = (map, id) => map.entries.find((entry) => entry.id === id);
 
 describe("a site's API map file", () => {
   it('of the fixture reads, with its groups, entries and columns', () => {
-    const library = resolveLibrary({ DOCS_LIBRARY: fixture });
+    const library = resolveLibrary({ DOCS_LIBRARY: mapped });
     const { file, map } = readApiMap(library, listPages(library));
     assert.equal(file, MAP);
     assert.deepEqual(
@@ -45,7 +49,7 @@ describe("a site's API map file", () => {
   });
 
   it('is optional: a site without it has no map', () => {
-    const library = copyOfFixture('api-map-absent');
+    const library = copyOfMapped('api-map-absent');
     rmSync(join(library, MAP));
     const resolved = resolveLibrary({ DOCS_LIBRARY: library });
     assert.equal(readApiMap(resolved, listPages(resolved)).map, undefined);
@@ -60,14 +64,14 @@ describe("a site's API map file", () => {
   });
 
   it('that is not JSON is refused', () => {
-    const library = copyOfFixture('api-map-not-json');
+    const library = copyOfMapped('api-map-not-json');
     writeFileSync(join(library, MAP), 'not json');
     const resolved = resolveLibrary({ DOCS_LIBRARY: library });
     assert.throws(() => readApiMap(resolved, listPages(resolved)), /is not valid JSON/);
   });
 
   it('may start with a byte order mark', () => {
-    const library = copyOfFixture('api-map-bom');
+    const library = copyOfMapped('api-map-bom');
     const file = join(library, MAP);
     writeFileSync(file, `﻿${readFileSync(file, 'utf8')}`);
     const resolved = resolveLibrary({ DOCS_LIBRARY: library });
@@ -274,7 +278,7 @@ describe("a site's API map file", () => {
   });
 
   it('stops the build before Astro starts', () => {
-    const output = failingBuild('api-map-invalid', (library) => {
+    const output = failingMapped('api-map-invalid', (library) => {
       const file = join(library, MAP);
       const map = JSON.parse(readFileSync(file, 'utf8'));
       map.entries[0].note = 'x';
@@ -312,7 +316,7 @@ const headings = (html) => [...html.matchAll(/<th scope="col"[^>]*>([^<>]*)</g)]
  * card's text, so each field is built here: a wrong name fails its test (ADR-1036).
  */
 const missingRecord = (key) => ({
-  output: failingBuild(`api-map-record-missing-${key}`, (library) => {
+  output: failingMapped(`api-map-record-missing-${key}`, (library) => {
     const file = join(library, MAP);
     const map = JSON.parse(readFileSync(file, 'utf8'));
     entryOf(map, 'vault-dispose')[key] = `Zeroes the buffer, as [ADR-1009](${RECORDS}1009-missing.md) records.`;
@@ -322,7 +326,7 @@ const missingRecord = (key) => ({
 });
 
 describe("the fixture's API map page", () => {
-  const { code, output, out } = build('api-map');
+  const { code, output, out } = build('api-map', { library: mapped });
   const html = code === 0 ? mapPage(out) : '';
 
   it('builds', () => {
@@ -366,7 +370,7 @@ describe("the fixture's API map page", () => {
   });
 
   it("shows the title of the landing page and of a folder's index page", () => {
-    const library = copyOfFixture('api-map-page-titles');
+    const library = copyOfMapped('api-map-page-titles');
     const file = join(library, MAP);
     const map = JSON.parse(readFileSync(file, 'utf8'));
     entryOf(map, 'vault').page = '/';
@@ -381,7 +385,7 @@ describe("the fixture's API map page", () => {
   });
 
   it('stops the build for an entry whose page Astro builds at another path, naming the entry', () => {
-    const output = failingBuild('api-map-page-slug', (library) => {
+    const output = failingMapped('api-map-page-slug', (library) => {
       const file = join(library, MAP);
       const map = JSON.parse(readFileSync(file, 'utf8'));
       entryOf(map, 'vault-wrap').page = '/guides/v1.2/';
@@ -400,7 +404,7 @@ describe("the fixture's API map page", () => {
   });
 
   it("shows the title of a decision record a card's text links, as its text or as the link's title", () => {
-    const library = copyOfFixture('api-map-records');
+    const library = copyOfMapped('api-map-records');
     const file = join(library, MAP);
     const map = JSON.parse(readFileSync(file, 'utf8'));
     entryOf(map, 'vault').summary =
@@ -449,7 +453,7 @@ describe("the fixture's API map page", () => {
   });
 
   it('draws the T column, and not Throws or Source, for entries that carry constraint alone', () => {
-    const library = copyOfFixture('api-map-constraint');
+    const library = copyOfMapped('api-map-constraint');
     const file = join(library, MAP);
     const map = JSON.parse(readFileSync(file, 'utf8'));
     for (const entry of map.entries) {
@@ -468,7 +472,7 @@ describe("the fixture's API map page", () => {
   });
 
   it('stops the build for a group the file lacks, naming the page and the groups', () => {
-    const output = failingBuild('api-map-group', (library) => {
+    const output = failingMapped('api-map-group', (library) => {
       const file = join(library, 'docs/site/reference/api-map.mdx');
       writeFileSync(file, readFileSync(file, 'utf8').replace('<ApiMap group="renting" />', '<ApiMap group="nope" />'));
     });
@@ -479,7 +483,7 @@ describe("the fixture's API map page", () => {
   });
 
   it('stops the build for a page that draws a map the site does not have', () => {
-    const output = failingBuild('api-map-deleted', (library) => {
+    const output = failingMapped('api-map-deleted', (library) => {
       rmSync(join(library, MAP));
     });
     assert.match(output, /draws docs\/site\/_components\/data\/api-map\.json, which the site does not have/);

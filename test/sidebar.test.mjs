@@ -108,6 +108,23 @@ describe("the navigation's shape", () => {
     assert.doesNotThrow(nested);
   });
 
+  it('has an entry in every group, but in the last one of a site with an API reference', () => {
+    const filled = resolveChanged('sidebar-reference-filled', (config) => {
+      config.sidebar.at(-1).items = [];
+    });
+    assert.doesNotThrow(filled);
+    const empty = resolveChanged('sidebar-empty', (config) => {
+      delete config.apiReference;
+      config.sidebar[1].items.push({ label: 'More', items: [] });
+      config.sidebar.at(-1).items = [];
+    });
+    assertMessage(
+      empty,
+      /the group "More" \(sidebar\[1\]\.items\[\d\]\) has no entry: list its pages, or remove it/,
+      /the group "Reference" \(sidebar\[3\]\) has no entry/,
+    );
+  });
+
   it('asks a product only for its first section, which may stand beside collapsed ones', () => {
     const product = resolveChanged(
       'sidebar-product',

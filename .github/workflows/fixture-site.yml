@@ -1,0 +1,61 @@
+name: Fixture site
+
+# Builds the stand-in library's site with .github/workflows/site.yml itself, as a library's own workflow does, so a
+# pull request that breaks that workflow, or the API reference it builds, fails here and not in a library (ADR-1051).
+# It deploys nothing: site.yml publishes only when its caller asks.
+#
+# It is a workflow of its own because site.yml's jobs ask for Pages and OIDC permissions, and GitHub fails a run of a
+# workflow whose caller grants less than its jobs ask for: tag-release.yml calls ci.yml with contents: read alone.
+#
+# It has no workflow_dispatch trigger: site.yml checks out the commit its toolchain-ref input names, and CodeQL reports
+# cache poisoning where a caller runs such a job by hand, whatever the job's cache settings say.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  merge_group:
+    types: [checks_requested]
+
+permissions: {}
+
+# As in ci.yml: a newer push to a pull request cancels the run it supersedes, and a run for a default-branch commit or
+# a merge queue entry is never cancelled.
+concurrency:
+  group: fixture-site-${{ github.ref }}-${{ (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || github.event_name == 'merge_group') && github.sha || 'latest' }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'merge_group' }}
+
+jobs:
+  # The permissions site.yml's jobs ask for, which its caller has to grant even for a run that deploys nothing.
+  site:
+    name: Fixture
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
+    with:
+      library-path: fixture
+
+  # Reads the uploaded site, so a run that built it without its reference fails.
+  reference:
+    name: The fixture's site has its API reference
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Downloads the artifact of this run.
+      actions: read
+    steps:
+      - name: Look for the reference's pages in the uploaded site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir site
+          tar --list --file site/artifact.tar > files.txt
+          for page in reference/api/index.html reference/api/ncode-fixture/vault/index.html; do
+            if ! grep --quiet --line-regexp --fixed-strings "./$page" files.txt; then
+              echo "::error::The site site.yml built from fixture/ has no $page."
+              exit 1
+            fi
+          done

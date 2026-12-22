@@ -17,22 +17,16 @@ namespace NCode.Docs.Extractor;
 /// </summary>
 internal sealed class Inheritance(Compilation compilation)
 {
-    /// <summary>What a comment takes, or why it takes nothing.</summary>
-    /// <param name="From">The symbol the documentation is from.</param>
-    /// <param name="Content">The tags, or null with a <paramref name="Problem"/>.</param>
-    /// <param name="Problem">Why there are none.</param>
-    public sealed record Result(string From, XElement? Content, string? Problem);
-
     /// <summary>Reads what a declaration's <c>inheritdoc</c> tag takes.</summary>
     /// <param name="symbol">The declaration.</param>
     /// <param name="named">The symbol the tag's <c>cref</c> names, or null without one.</param>
     /// <param name="path">The tag's <c>path</c>, or null.</param>
     /// <param name="has">The keys of the tags the declaration's own comment has, as <see cref="KeyOf"/> gives them.</param>
-    public Result Read(ISymbol symbol, ISymbol? named, string? path, IReadOnlySet<string> has)
+    public InheritedDocumentation Read(ISymbol symbol, ISymbol? named, string? path, IReadOnlySet<string> has)
     {
         if ((named ?? CandidateOf(symbol)) is not { } candidate)
         {
-            return new Result(
+            return new InheritedDocumentation(
                 "",
                 null,
                 "names nothing to inherit from: the declaration overrides and implements nothing"
@@ -40,25 +34,35 @@ internal sealed class Inheritance(Compilation compilation)
         }
 
         var from = References.NameOf(candidate);
-        if (Of(symbol, candidate, named is not null, [symbol.OriginalDefinition]) is not { } content)
+        IReadOnlyList<ISymbol> heirs = [symbol.OriginalDefinition];
+        var taken = named is null ? OfCandidate(symbol, candidate, heirs) : OfNamed(symbol, candidate, heirs);
+        if (taken is not { } content)
         {
-            return new Result(from, null, $"takes the documentation of '{from}', which has none");
+            return new InheritedDocumentation(from, null, $"takes the documentation of '{from}', which has none");
         }
 
+        XElement? selected;
         try
         {
-            return Selected(content, path) is { } selected
-                ? new Result(from, Lacking(selected, has), null)
-                : new Result(
-                    from,
-                    null,
-                    $"has the path '{path}', which selects nothing of the documentation of '{from}'"
-                );
+            selected = Selected(content, path);
         }
+        // The first is for a path that is no XPath of nodes, the second for one that selects other nodes than tags.
         catch (Exception exception) when (exception is XPathException or InvalidOperationException)
         {
-            return new Result(from, null, $"has the path '{path}', which is no XPath of tags: {exception.Message}");
+            return new InheritedDocumentation(
+                from,
+                null,
+                $"has the path '{path}', which is no XPath of tags: {exception.Message}"
+            );
         }
+
+        return selected is null
+            ? new InheritedDocumentation(
+                from,
+                null,
+                $"has the path '{path}', which selects nothing of the documentation of '{from}'"
+            )
+            : new InheritedDocumentation(from, Lacking(selected, has), null);
     }
 
     /// <summary>What tells one tag of a comment from the others of its name.</summary>
@@ -134,14 +138,54 @@ internal sealed class Inheritance(Compilation compilation)
             );
 
     /// <summary>
-    /// The whole documentation of a symbol, what its own <c>inheritdoc</c> takes included, in the names of the
-    /// declaration that takes it, or null when it has none.
+    /// The documentation a declaration takes from its <see cref="CandidateOf"/>, in the declaration's names, or null
+    /// when that has none. A member's parameters take the names of those in their places, and a type's keep theirs,
+    /// because a type and its base class each list parameters of their own.
     /// </summary>
     /// <param name="heir">The declaration that takes it.</param>
-    /// <param name="symbol">The symbol.</param>
-    /// <param name="byName">Whether a cref names the symbol, whose parameters then keep their names.</param>
+    /// <param name="candidate">The symbol it is from.</param>
     /// <param name="heirs">Each declaration that takes it, through the others, so a circle ends.</param>
-    private XElement? Of(ISymbol heir, ISymbol symbol, bool byName, IReadOnlyList<ISymbol> heirs)
+    private XElement? OfCandidate(ISymbol heir, ISymbol candidate, IReadOnlyList<ISymbol> heirs)
+    {
+        if (candidate is INamedTypeSymbol)
+        {
+            return OfNamed(heir, candidate, heirs);
+        }
+
+        var content = Of(candidate, heirs);
+        if (content is not null)
+        {
+            Rename(content, heir, ParametersByPlace(heir, candidate), ArgumentsByPlace(heir, candidate));
+        }
+
+        return content;
+    }
+
+    /// <summary>
+    /// The documentation a declaration takes from the symbol a <c>cref</c> names, in the declaration's names, or null
+    /// when that has none. The parameters keep their names, because the two needn't have the same ones.
+    /// </summary>
+    /// <param name="heir">The declaration that takes it.</param>
+    /// <param name="named">The symbol it is from.</param>
+    /// <param name="heirs">Each declaration that takes it, through the others, so a circle ends.</param>
+    private XElement? OfNamed(ISymbol heir, ISymbol named, IReadOnlyList<ISymbol> heirs)
+    {
+        var content = Of(named, heirs);
+        if (content is not null)
+        {
+            Rename(content, heir, ParametersByName(heir, named), ArgumentsOf(named));
+        }
+
+        return content;
+    }
+
+    /// <summary>
+    /// The whole documentation of a symbol, what its own <c>inheritdoc</c> takes included, in the symbol's own names,
+    /// or null when it has none.
+    /// </summary>
+    /// <param name="symbol">The symbol.</param>
+    /// <param name="heirs">Each declaration that takes it, through the others, so a circle ends.</param>
+    private XElement? Of(ISymbol symbol, IReadOnlyList<ISymbol> heirs)
     {
         var original = symbol.OriginalDefinition;
         if (heirs.Contains(original, SymbolEqualityComparer.Default) || ContentOf(original) is not { } content)
@@ -156,7 +200,12 @@ internal sealed class Inheritance(Compilation compilation)
             var next = cref is null
                 ? CandidateOf(original)
                 : DocumentationCommentId.GetFirstSymbolForDeclarationId(cref, compilation);
-            if (next is not null && Of(original, next, cref is not null, [.. heirs, original]) is { } inherited)
+            IReadOnlyList<ISymbol> through = [.. heirs, original];
+            if (
+                next is not null
+                && (cref is null ? OfCandidate(original, next, through) : OfNamed(original, next, through))
+                    is { } inherited
+            )
             {
                 var has = content.Elements().Select(KeyOf).ToHashSet();
                 content.Add(
@@ -165,13 +214,7 @@ internal sealed class Inheritance(Compilation compilation)
             }
         }
 
-        if (!content.HasElements)
-        {
-            return null;
-        }
-
-        Rename(content, heir, symbol, byName || symbol is INamedTypeSymbol);
-        return content;
+        return content.HasElements ? content : null;
     }
 
     /// <summary>The tags of the comment of a symbol in source or in a compiled package, or null without one.</summary>
@@ -207,70 +250,88 @@ internal sealed class Inheritance(Compilation compilation)
     }
 
     /// <summary>
-    /// Writes documentation in the names of the declaration that takes it. A base member's parameters have the names
-    /// the declaration gives those in their places, and a type's, or a symbol's that a cref names, the ones of the same
-    /// name. A type parameter the declaration fills is the type it fills it with. What the declaration lacks is text,
-    /// never a reference to nothing.
+    /// The name a declaration gives the parameter in the place of each one of a member, by that one's name.
     /// </summary>
-    private static void Rename(XElement content, ISymbol heir, ISymbol symbol, bool byName)
+    private static Dictionary<string, string> ParametersByPlace(ISymbol heir, ISymbol symbol) =>
+        ParametersOf(symbol.OriginalDefinition)
+            .Zip(ParametersOf(heir))
+            .ToDictionary(pair => pair.First.Name, pair => pair.Second.Name);
+
+    /// <summary>The name of each parameter of a symbol whose name a parameter of a declaration has too.</summary>
+    private static Dictionary<string, string> ParametersByName(ISymbol heir, ISymbol symbol) =>
+        ParametersOf(symbol.OriginalDefinition)
+            .Select(parameter => parameter.Name)
+            .Intersect(ParametersOf(heir).Select(parameter => parameter.Name))
+            .ToDictionary(name => name);
+
+    /// <summary>
+    /// The <see cref="ArgumentsOf"/> a member, each type parameter of a method filled with the one in its place in the
+    /// declaration that overrides or implements the method.
+    /// </summary>
+    private static IEnumerable<(ITypeParameterSymbol Parameter, ITypeSymbol Argument)> ArgumentsByPlace(
+        ISymbol heir,
+        ISymbol symbol
+    ) =>
+        ArgumentsOf(symbol)
+            .Select(pair =>
+                heir is IMethodSymbol method
+                && pair.Argument is ITypeParameterSymbol { TypeParameterKind: TypeParameterKind.Method } ofMethod
+                    ? (pair.Parameter, method.TypeParameters.ElementAtOrDefault(ofMethod.Ordinal) ?? pair.Argument)
+                    : pair
+            );
+
+    /// <summary>
+    /// Writes documentation in the names of the declaration that takes it. A type parameter the declaration fills is
+    /// the type it fills it with. What the declaration lacks is text, never a reference to nothing.
+    /// </summary>
+    /// <param name="content">The documentation, which this changes.</param>
+    /// <param name="heir">The declaration.</param>
+    /// <param name="parameters">The declaration's name for each parameter, by its name in the documentation.</param>
+    /// <param name="arguments">Each type parameter the documentation can name, with the type that fills it.</param>
+    private static void Rename(
+        XElement content,
+        ISymbol heir,
+        Dictionary<string, string> parameters,
+        IEnumerable<(ITypeParameterSymbol Parameter, ITypeSymbol Argument)> arguments
+    )
     {
-        var own = ParametersOf(heir).Select(parameter => parameter.Name).ToList();
-        var parameters = ParametersOf(symbol.OriginalDefinition)
-            .Select(
-                (parameter, index) => (parameter.Name, Own: byName ? parameter.Name : own.ElementAtOrDefault(index))
-            )
-            .Where(pair => pair.Own is not null && own.Contains(pair.Own))
-            .ToDictionary(pair => pair.Name, pair => pair.Own ?? "");
-        Rename(content, "param", "paramref", parameters, []);
+        RewriteTags(content, new TagNames("param", "paramref", parameters, new Dictionary<string, string>()));
 
         var scope = TypeParametersOf(heir).Select(parameter => parameter.Name).ToHashSet();
         Dictionary<string, string> kept = [];
         Dictionary<string, string> filled = [];
-        foreach (var (parameter, argument) in ArgumentsOf(symbol))
+        foreach (var (parameter, type) in arguments)
         {
-            var type = argument;
-            if (
-                !byName
-                && symbol is IMethodSymbol
-                && argument is ITypeParameterSymbol { TypeParameterKind: TypeParameterKind.Method } ofMethod
-            )
-            {
-                type = (heir as IMethodSymbol)?.TypeParameters.ElementAtOrDefault(ofMethod.Ordinal) ?? argument;
-            }
-
             var name = type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
             kept.Remove(parameter.Name);
             filled.Remove(parameter.Name);
             (type is ITypeParameterSymbol && scope.Contains(name) ? kept : filled).Add(parameter.Name, name);
         }
 
-        Rename(content, "typeparam", "typeparamref", kept, filled);
+        RewriteTags(content, new TagNames("typeparam", "typeparamref", kept, filled));
     }
 
-    private static void Rename(
-        XElement content,
-        string tag,
-        string reference,
-        Dictionary<string, string> kept,
-        Dictionary<string, string> filled
-    )
+    private static void RewriteTags(XElement content, TagNames names)
     {
         foreach (
-            var element in content.Descendants().Where(item => item.Name == tag || item.Name == reference).ToList()
+            var element in content
+                .Descendants()
+                .Where(item => item.Name == names.Tag || item.Name == names.Reference)
+                .ToList()
         )
         {
             var name = (string?)element.Attribute("name") ?? "";
-            if (kept.TryGetValue(name, out var own))
+            if (names.Kept.TryGetValue(name, out var own))
             {
                 element.SetAttributeValue("name", own);
             }
-            else if (element.Name == tag)
+            else if (element.Name == names.Tag)
             {
                 element.Remove();
             }
             else
             {
-                element.ReplaceWith(new XElement("c", filled.GetValueOrDefault(name, name)));
+                element.ReplaceWith(new XElement("c", names.Filled.GetValueOrDefault(name, name)));
             }
         }
     }

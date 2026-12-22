@@ -88,36 +88,45 @@ public partial class ReferenceTests
     }
 
     [Theory]
-    [InlineData("<see cref=\"Gone\"/>", "<see> names 'Gone', which is nothing the project has")]
-    [InlineData("<see cref=\"A.Gone(int)\"/>", "<see> names 'A.Gone(int)', which is nothing the project has")]
-    [InlineData("<see cref=\"gone\"/>", "<see> names 'gone', which is nothing the project has")]
     [InlineData(
-        "<see cref=\"A.Run\"/>",
+        "/// <summary>Uses <see cref=\"Gone\"/>.</summary>",
+        "<see> names 'Gone', which is nothing the project has"
+    )]
+    [InlineData(
+        "/// <summary>Uses <see cref=\"A.Gone(int)\"/>.</summary>",
+        "<see> names 'A.Gone(int)', which is nothing the project has"
+    )]
+    [InlineData(
+        "/// <summary>Uses <see cref=\"gone\"/>.</summary>",
+        "<see> names 'gone', which is nothing the project has"
+    )]
+    [InlineData(
+        "/// <summary>Uses <see cref=\"A.Run\"/>.</summary>",
         "<see> names 'A.Run', which is more than one member: write the parameters of the one it means"
     )]
     [InlineData(
-        "<see cref=\"A.Hide\"/>",
+        "/// <summary>Uses <see cref=\"A.Hide\"/>.</summary>",
         "<see> names 'A.Hide()', which is neither in the reference nor in Microsoft's map of the .NET documentation"
     )]
     [InlineData(
-        "<see cref=\"T:N.Gone\"/>",
+        "/// <summary>Uses <see cref=\"T:N.Gone\"/>.</summary>",
         "<see> names 'N.Gone', which is neither in the reference nor in Microsoft's map of the .NET documentation"
     )]
     [InlineData(
-        "x</summary>\n/// <seealso cref=\"Gone\"/><summary>",
+        "/// <summary>A class.</summary>\n/// <seealso cref=\"Gone\"/>",
         "<seealso> names 'Gone', which is nothing the project has",
         2
     )]
     [InlineData(
-        "x</summary>\n/// <exception cref=\"Gone\">y</exception><summary>",
+        "/// <summary>A class.</summary>\n/// <exception cref=\"Gone\">Always.</exception>",
         "<exception> names 'Gone', which is nothing the project has",
         2
     )]
     public void Cref_ThatNamesNothing_StopsTheExtractor(string comment, string problem, int line = 1)
     {
-        using var sources = new Sources($"/// <summary>{comment}</summary>\npublic class B;", Library);
+        using var sources = new Sources($"{comment}\npublic class B;", Library);
 
-        Assert.Contains($"File1.cs:{line}: {problem}", sources.Fail());
+        Assert.Equal([$"File1.cs:{line}: {problem}"], sources.Fail());
     }
 
     [Fact]

@@ -409,7 +409,7 @@ its record's stops the build, naming the page and the link
 ([ADR-1033](docs/decisions/1033-a-link-to-a-decision-record-shows-the-records-title-read-from-the-librarys-repository.md)).
 
 A page links into the site's API reference (below) as it links any page, `/reference/api/ncode-buffers/vault-1/`, and
-to a member by its anchor, which the browser's address bar shows from the "On this page" index or a list of members:
+to a member by its anchor, which is made from the member's name and the types of its parameters:
 `/reference/api/ncode-buffers/vault-1/#rent-int`. A page or an anchor the reference does not have stops the build.
 
 A component's text that `inline` marks up, such as an API map card's `summary` or a site's own data, shows a record's

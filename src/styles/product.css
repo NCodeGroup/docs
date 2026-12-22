@@ -6,7 +6,7 @@
  *
  * customCss in astro.config.mjs loads this file after theme.css for a product site only, so a library's
  * stylesheet, and with it every asset name of its pages, is untouched. The rules lay out the markup of
- * src/components/overrides/Header.astro and Sidebar.astro, which copy Starlight 0.43.2's header and sidebar,
+ * src/components/overrides/Header.astro and Sidebar.astro, which copy Starlight 0.43.3's header and sidebar,
  * so Starlight's own scoped rules do not reach them. Like theme.css it reads only the brand's public
  * tokens and Starlight's own properties.
  *

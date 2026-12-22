@@ -107,11 +107,17 @@ describe('the site workflow and the pnpm settings', () => {
     }
   });
 
-  it('take the library, its content folder and the output folder through the environment of each step', () => {
+  it("take the library and its content folder once, from the job's environment, and no value in a command", () => {
     const build = job('build');
-    const library = '          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}';
-    assert.equal(build.split('\n').filter((line) => line === library).length, 3);
-    assert.equal((build.match(/DOCS_LIBRARY:/g) ?? []).length, 3);
+    const environment = [
+      '    env:',
+      '      DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}',
+      '      DOCS_CONTENT: ${{ inputs.content-path }}',
+      '    steps:',
+    ];
+    assert.ok(build.includes(`\n${environment.join('\n')}\n`), "the build job's env does not name the site");
+    for (const name of ['DOCS_LIBRARY', 'DOCS_CONTENT'])
+      assert.equal((build.match(new RegExp(`^ +${name}:`, 'gm')) ?? []).length, 1, `${name} is set once`);
     assert.doesNotMatch(build, /^ +run: .*\$\{\{/m);
   });
 

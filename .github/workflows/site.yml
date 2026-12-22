@@ -68,6 +68,10 @@ jobs:
       contents: read
       # Reads the Pages settings, which name the site's URL.
       pages: read
+    # The step that finds the SDKs, the build and the layout check read the same library and content folder.
+    env:
+      DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
+      DOCS_CONTENT: ${{ inputs.content-path }}
     steps:
       # Without a commit the toolchain checkout below would take a default branch, and the site would be built with
       # packages nobody pinned. job.workflow_sha is empty only where the job context has no workflow_* properties.
@@ -122,9 +126,6 @@ jobs:
       - name: Find the .NET SDKs the API reference needs
         id: sdks
         working-directory: toolchain
-        env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
-          DOCS_CONTENT: ${{ inputs.content-path }}
         run: node scripts/reference-sdks.mjs >> "$GITHUB_OUTPUT"
       - name: Install the .NET SDK of the library
         if: steps.sdks.outputs.library != ''
@@ -140,8 +141,6 @@ jobs:
       - name: Build
         working-directory: toolchain
         env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
-          DOCS_CONTENT: ${{ inputs.content-path }}
           DOCS_OUT: ${{ github.workspace }}/site
           # Such as https://buffers.ncode.io; empty unless this run deploys.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
@@ -154,8 +153,6 @@ jobs:
         id: layout
         working-directory: toolchain
         env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
-          DOCS_CONTENT: ${{ inputs.content-path }}
           DOCS_OUT: ${{ github.workspace }}/site
           # Such as https://buffers.ncode.io; empty unless this run deploys.
           SITE_URL: ${{ steps.pages.outputs.base_url }}

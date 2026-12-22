@@ -20,7 +20,7 @@
     {
       "label": "Reference",
       "items": [
-        "reference/api",
+        "reference/at-a-glance",
         "reference/api-map",
         "reference/behaviour",
         { "label": "Changelog", "link": "https://github.com/NCodeGroup/Fixture/blob/main/CHANGELOG.md" }

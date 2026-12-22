@@ -29,7 +29,7 @@ const EXPECTED_PAGES = [
   'guides/extension-members/index.html',
   'index.html',
   'reference/api-map/index.html',
-  'reference/api/index.html',
+  'reference/at-a-glance/index.html',
   'reference/behaviour/index.html',
   'start/quick-start/index.html',
 ];
@@ -155,7 +155,7 @@ describe('the fixture under the base path /Fixture/', () => {
       'a LinkButton',
     );
     assert.match(guide, /href="https:\/\/cheatsheetseries\.owasp\.org\//, 'an external link is left alone');
-    const api = readFileSync(join(result.out, 'reference/api/index.html'), 'utf8');
+    const api = readFileSync(join(result.out, 'reference/at-a-glance/index.html'), 'utf8');
     assert.match(
       api,
       /<a[^>]+href="\/Fixture\/start\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/Fixture\/start\/quick-start\/"/,
@@ -258,7 +258,7 @@ describe('the fixture at the root of a domain', () => {
     const home = readFileSync(join(result.out, 'index.html'), 'utf8');
     assert.match(home, /<a[^>]+href="\/start\/quick-start\/"[^>]*>\s*Get started/);
     assert.match(home, /<link rel="canonical" href="https:\/\/docs\.example\.test\/"/);
-    const api = readFileSync(join(result.out, 'reference/api/index.html'), 'utf8');
+    const api = readFileSync(join(result.out, 'reference/at-a-glance/index.html'), 'utf8');
     assert.match(
       api,
       /<a[^>]+href="\/start\/quick-start\/"[^>]*rel="next"|<a[^>]+rel="next"[^>]*href="\/start\/quick-start\/"/,
@@ -281,7 +281,7 @@ describe('a page written as plain Markdown', () => {
       'and <a href="https://example.test/">an external one</a>.',
       '',
       '<p>',
-      '  <img src="/favicon.svg" alt="The mark" width="32"> <a href=/reference/api/>a bare one</a>',
+      '  <img src="/favicon.svg" alt="The mark" width="32"> <a href=/reference/at-a-glance/>a bare one</a>',
       '</p>',
       '',
       'A link shown as code is text, not a link: `<a href="/nowhere/">`.',
@@ -305,7 +305,7 @@ describe('a page written as plain Markdown', () => {
     assert.match(plain, /<a href="\/Fixture\/start\/quick-start\/">Markdown link<\/a>/);
     assert.match(plain, /<a href="\/Fixture\/start\/quick-start\/#seal-a-secret">an HTML link<\/a>/);
     assert.match(plain, /<a class="key" href='\/Fixture\/guides\/derive-a-key\/'>one in single quotes<\/a>/);
-    assert.match(plain, /<a href=\/Fixture\/reference\/api\/>a bare one<\/a>/);
+    assert.match(plain, /<a href=\/Fixture\/reference\/at-a-glance\/>a bare one<\/a>/);
     assert.match(plain, /<a href="https:\/\/example\.test\/">an external one<\/a>/);
     assert.match(plain, /<img src="\/Fixture\/favicon\.svg" alt="The mark" width="32">/);
     assert.match(plain, /&lt;a href="\/nowhere\/"&gt;/);

@@ -126,7 +126,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
       'guides/extension-members/',
       'guides/ban-apis/',
       'concepts/how-sealing-works/',
-      'reference/api/',
+      'reference/at-a-glance/',
       'reference/api-map/',
       'reference/behaviour/',
     ]) {
@@ -144,7 +144,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
   });
 
   it('stacks a Markdown table on a phone, each cell under its column name', async () => {
-    await visit(phone, `${site.origin}${BASE}reference/api/`);
+    await visit(phone, `${site.origin}${BASE}reference/at-a-glance/`);
     await phone.evaluate(() => document.fonts.ready);
     const stacked = await phone.evaluate(() => {
       const table = document.querySelector('.sl-markdown-content table');
@@ -158,7 +158,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     });
     assert.deepEqual(stacked, { fits: true, labels: ['"Member"', '"Returns"', '"Notes"'], head: 1 });
 
-    await visit(page, `${site.origin}${BASE}reference/api/`);
+    await visit(page, `${site.origin}${BASE}reference/at-a-glance/`);
     await page.evaluate(() => document.fonts.ready);
     const wide = await page.evaluate(() => {
       const cell = document.querySelector('.sl-markdown-content tbody td');

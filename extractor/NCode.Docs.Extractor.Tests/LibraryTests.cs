@@ -54,7 +54,7 @@ public sealed class LibraryTests : IDisposable
             await File.ReadAllTextAsync(Output, Encoding.UTF8, TestContext.Current.CancellationToken)
         );
         var package = model.GetProperty("packages")[0];
-        Assert.Equal(1, model.GetProperty("version").GetInt32());
+        Assert.Equal(2, model.GetProperty("version").GetInt32());
         Assert.Equal("N.Package", package.GetProperty("name").GetString());
         Assert.Equal("src/L/L.csproj", package.GetProperty("project").GetString());
         Assert.Equal(

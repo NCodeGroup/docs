@@ -8,11 +8,14 @@ namespace NCode.Docs.Extractor;
 // The reference model, as schema/api-reference.schema.json describes it (ADR-1041). A part an entry doesn't have is
 // null, which the JSON leaves out, and never an empty list.
 
-internal sealed record ReferenceModel(int Version, IReadOnlyList<Package> Packages)
+internal sealed record ReferenceModel(int Version, IReadOnlyList<Package> Packages, IReadOnlyList<PageLink>? Links)
 {
     /// <summary>The version of the format this extractor writes.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 }
+
+/// <summary>The page on learn.microsoft.com of a .NET type or member the model names.</summary>
+internal sealed record PageLink(string Id, string Href);
 
 internal sealed record Package(string Name, string Project, IReadOnlyList<Namespace> Namespaces);
 
@@ -37,6 +40,9 @@ internal sealed record TypeEntry
     public required Source Source { get; init; }
     public IReadOnlyList<Member>? Members { get; init; }
     public IReadOnlyList<ExtensionBlock>? Extensions { get; init; }
+
+    /// <summary>The IDs of the library's extension blocks whose receiver the type is.</summary>
+    public IReadOnlyList<string>? ExtendedBy { get; init; }
 }
 
 internal sealed record ExtensionBlock
@@ -102,11 +108,16 @@ internal sealed record Documentation
     public IReadOnlyList<SeeAlso>? SeeAlso { get; init; }
 }
 
+/// <summary>
+/// What a <c>cref</c> names: its documentation ID, and its name as C# writes it, for text that has no other.
+/// </summary>
+internal sealed record Target(string Id, string Name);
+
 internal sealed record InheritDoc(string? Cref, string? Path);
 
-internal sealed record ExceptionEntry(string Cref, IReadOnlyList<Block>? Documentation);
+internal sealed record ExceptionEntry(Target Target, IReadOnlyList<Block>? Documentation);
 
-internal sealed record SeeAlso(string? Cref, string? Href, IReadOnlyList<Inline>? Content);
+internal sealed record SeeAlso(Target? Target, string? Href, IReadOnlyList<Inline>? Content);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(Paragraph), "paragraph")]
@@ -148,8 +159,7 @@ internal sealed record LineBreak : Inline;
 /// <summary>A word of C#, such as <c>null</c>, that <c>see langword</c> names.</summary>
 internal sealed record Keyword(string Text) : Inline;
 
-/// <summary>A <c>cref</c>, as its author wrote it.</summary>
-internal sealed record Reference(string Cref, IReadOnlyList<Inline>? Content) : Inline;
+internal sealed record Reference(Target Target, IReadOnlyList<Inline>? Content) : Inline;
 
 internal sealed record Link(string Href, IReadOnlyList<Inline>? Content) : Inline;
 

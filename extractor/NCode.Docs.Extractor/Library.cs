@@ -22,6 +22,7 @@ internal sealed partial class Library(string root, Problems problems)
     /// <summary>Reads the model of the projects, given from the repository's root with forward slashes.</summary>
     public async Task<ReferenceModel> ReadAsync(IReadOnlyList<string> projects, CancellationToken cancellationToken)
     {
+        var references = new References();
         List<Package> packages = [];
         foreach (var project in projects)
         {
@@ -33,11 +34,13 @@ internal sealed partial class Library(string root, Problems problems)
             else if (await LoadAsync(path, cancellationToken) is var (name, compilation))
             {
                 PublicApiFiles.Check(path, compilation, problems);
-                packages.Add(new Package(name, problems.PathOf(path), new ApiReader(compilation, problems).Read()));
+                packages.Add(
+                    new Package(name, problems.PathOf(path), new ApiReader(compilation, problems, references).Read())
+                );
             }
         }
 
-        return new ReferenceModel(ReferenceModel.CurrentVersion, packages);
+        return references.Resolve(packages);
     }
 
     /// <summary>A project's package name and its compilation, or null when it doesn't load or compile.</summary>

@@ -12,11 +12,11 @@ using static NCode.Docs.Extractor.Lists;
 namespace NCode.Docs.Extractor;
 
 /// <summary>
-/// Reads the documentation comments of a declaration as structured content (ADR-1041). It reads their syntax, not the
-/// XML the compiler makes from them, because the compiler replaces each <c>cref</c> with a documentation ID, and
-/// because the syntax knows the line of each tag.
+/// Reads the documentation comments of a declaration as structured content (ADR-1041), each reference resolved
+/// (ADR-1048). It reads their syntax, not the XML the compiler makes from them, because the syntax knows the line of
+/// each tag.
 /// </summary>
-internal sealed partial class DocumentationReader(Problems problems)
+internal sealed partial class DocumentationReader(Problems problems, Compilation compilation, References references)
 {
     private const string KnownTags =
         "summary, remarks, example, param, typeparam, returns, value, exception, seealso and inheritdoc, "
@@ -50,6 +50,60 @@ internal sealed partial class DocumentationReader(Problems problems)
         }
 
         return ReadTags(malformed.Count > 0 ? [] : [.. comments.SelectMany(comment => comment.Content)]);
+    }
+
+    /// <summary>The symbol a tag's cref names; when that is none, or several, it says so and gives null.</summary>
+    private ISymbol? SymbolOf(Tag tag)
+    {
+        if (tag.Cref is not { } cref)
+        {
+            return DocumentationCommentId.GetFirstSymbolForDeclarationId(tag["cref"] ?? "", compilation)
+                ?? NamesNothing();
+        }
+
+        var info = compilation.GetSemanticModel(cref.SyntaxTree).GetSymbolInfo(cref);
+        if (info.Symbol is null && info.CandidateSymbols.Length > 1)
+        {
+            problems.Add(
+                tag.Location,
+                $"<{tag.Name}> names '{tag["cref"]}', which is more than one member: write the parameters of the one it means"
+            );
+            return null;
+        }
+
+        return info.Symbol ?? info.CandidateSymbols.FirstOrDefault() ?? NamesNothing();
+
+        ISymbol? NamesNothing()
+        {
+            problems.Add(tag.Location, $"<{tag.Name}> names '{tag["cref"]}', which is nothing the project has");
+            return null;
+        }
+    }
+
+    /// <summary>What a tag's cref names, or null when that is nothing.</summary>
+    private Target? TargetOf(Tag tag)
+    {
+        Target target;
+        if (
+            tag.Cref is null
+            && tag["cref"] is [_, ':', _, ..] id
+            && DocumentationCommentId.GetFirstSymbolForDeclarationId(id, compilation) is null
+        )
+        {
+            // An ID can name an entry of a package this one doesn't reference.
+            target = new Target(id, id[2..]);
+        }
+        else if (SymbolOf(tag) is { } symbol)
+        {
+            target = References.TargetOf(symbol);
+        }
+        else
+        {
+            return null;
+        }
+
+        references.Add(target, problem => problems.Add(tag.Location, $"<{tag.Name}> names {problem}"));
+        return target;
     }
 
     private DocumentationComment ReadTags(IReadOnlyList<XmlNodeSyntax> nodes)
@@ -86,11 +140,22 @@ internal sealed partial class DocumentationReader(Problems problems)
                     }
 
                     break;
-                case "exception" when Required(tag, "cref") is { } cref:
-                    exceptions.Add(new ExceptionEntry(cref, OrNull(ReadBlocks(tag.Content))));
+                case "exception" when Required(tag, "cref") is not null:
+                    if (TargetOf(tag) is { } thrown)
+                    {
+                        exceptions.Add(new ExceptionEntry(thrown, OrNull(ReadBlocks(tag.Content))));
+                    }
+
                     break;
-                case "seealso" when tag["cref"] is not null || tag["href"] is not null:
-                    seeAlso.Add(new SeeAlso(tag["cref"], tag["href"], OrNull(ReadInlines(tag))));
+                case "seealso" when tag["cref"] is not null:
+                    if (TargetOf(tag) is { } related)
+                    {
+                        seeAlso.Add(new SeeAlso(related, null, OrNull(ReadInlines(tag))));
+                    }
+
+                    break;
+                case "seealso" when tag["href"] is { } href:
+                    seeAlso.Add(new SeeAlso(null, href, OrNull(ReadInlines(tag))));
                     break;
                 case "seealso":
                     problems.Add(tag.Location, "<seealso> has neither a cref nor an href");
@@ -299,8 +364,8 @@ internal sealed partial class DocumentationReader(Problems problems)
                 return ReadInlines(tag) is { Count: > 0 } emphasis ? [new Emphasis(emphasis)] : [];
             case "br":
                 return [new LineBreak()];
-            case "see" or "seealso" when tag["cref"] is { } cref:
-                return [new Reference(cref, OrNull(ReadInlines(tag)))];
+            case "see" or "seealso" when tag["cref"] is not null:
+                return TargetOf(tag) is { } target ? [new Reference(target, OrNull(ReadInlines(tag)))] : [];
             case "see" or "seealso" or "a" when tag["href"] is { } href:
                 return [new Link(href, OrNull(ReadInlines(tag)))];
             case "see" when tag["langword"] is { } word:
@@ -419,6 +484,9 @@ internal sealed partial class DocumentationReader(Problems problems)
                 ),
                 _ => null,
             };
+
+        /// <summary>A cref written as C#, which a documentation ID isn't.</summary>
+        public CrefSyntax? Cref => Attributes.OfType<XmlCrefAttributeSyntax>().FirstOrDefault()?.Cref;
 
         /// <summary>An attribute's value as its author wrote it, with its entities decoded.</summary>
         public string? this[string name] =>

@@ -13,15 +13,10 @@ namespace NCode.Docs.Extractor;
 /// reader's own class can use. What the compiler adds, such as a record's equality, is left out, because nobody
 /// wrote it or documented it.
 /// </summary>
-internal sealed class ApiReader(Compilation compilation, Problems problems)
+internal sealed class ApiReader(Compilation compilation, Problems problems, References references)
 {
-    private static readonly SymbolDisplayFormat TitleFormat =
-        SymbolDisplayFormat.CSharpShortErrorMessageFormat.WithParameterOptions(
-            SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeModifiers
-        );
-
     private readonly Declarations declarations = new(compilation);
-    private readonly DocumentationReader reader = new(problems);
+    private readonly DocumentationReader reader = new(problems, compilation, references);
 
     /// <summary>Whether a reader of the package can use a symbol.</summary>
     public static bool IsVisible(ISymbol symbol) =>
@@ -112,9 +107,11 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
 
         var nodes = NodesOf(block);
         var comment = reader.Read(nodes);
+        var id = IdOf(block);
+        references.AddReceiver(receiver.Type, id);
         var entry = new ExtensionBlock
         {
-            Id = IdOf(block),
+            Id = id,
             Declaration = declarations.OfExtension(block, receiver),
             TypeParameters = TypeParametersOf(block.TypeParameters, comment),
             Receiver = ParameterOf(receiver, comment),
@@ -213,7 +210,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
             var missing = nodes[0] is ParameterSyntax ? $"<param name=\"{symbol.Name}\">" : "<summary>";
             problems.Add(
                 symbol.Locations.First(location => location.IsInSource),
-                $"{(symbol is INamedTypeSymbol ? "the public type" : "the public member")} '{TitleOf(symbol)}' has no {missing}"
+                $"{(symbol is INamedTypeSymbol ? "the public type" : "the public member")} '{References.NameOf(symbol)}' has no {missing}"
             );
         }
 
@@ -317,13 +314,11 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         {
             IMethodSymbol { MethodKind: MethodKind.Constructor } => member.ContainingType.Name,
             IMethodSymbol { MethodKind: not MethodKind.Ordinary } => member.ToDisplayString(
-                TitleFormat.WithMemberOptions(SymbolDisplayMemberOptions.None)
+                References.NameFormat.WithMemberOptions(SymbolDisplayMemberOptions.None)
             ),
             IPropertySymbol { IsIndexer: true } => "this",
             _ => member.Name,
         };
-
-    private static string TitleOf(ISymbol symbol) => symbol.ToDisplayString(TitleFormat);
 
     /// <summary>
     /// A constant's value as text: a number, a character or a string without quotes, or a word of C#.
@@ -363,7 +358,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
     /// </summary>
     private static string IdOf(ISymbol symbol) =>
         symbol.GetDocumentationCommentId()
-        ?? throw new InvalidOperationException($"{TitleOf(symbol)} has no documentation ID.");
+        ?? throw new InvalidOperationException($"{References.NameOf(symbol)} has no documentation ID.");
 
     /// <summary>
     /// The declarations of a symbol in the repository, with the one that carries the comment first. Those a source
@@ -409,7 +404,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         {
             problems.Add(
                 path,
-                $"'{TitleOf(symbol)}' is public, and no file of the repository declares it, so its reference has no source to link"
+                $"'{References.NameOf(symbol)}' is public, and no file of the repository declares it, so its reference has no source to link"
             );
         }
 

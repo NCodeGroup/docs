@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace NCode.Docs.Extractor.Tests;
 
-/// <summary>A documentation comment is read as structured content, each reference as its author wrote it.</summary>
+/// <summary>A documentation comment is read as structured content.</summary>
 public class DocumentationTests
 {
     [Theory]
@@ -14,8 +14,8 @@ public class DocumentationTests
         """[{"kind":"paragraph","content":[{"kind":"text","text":"Reads "},{"kind":"code","text":"a b"},{"kind":"text","text":" and "},{"kind":"strong","content":[{"kind":"text","text":"all"}]},{"kind":"text","text":" of "},{"kind":"emphasis","content":[{"kind":"text","text":"it"}]},{"kind":"text","text":"."}]}]"""
     )]
     [InlineData(
-        "<see cref=\"List{T}.Add(T)\"/><see cref=\"T:System.Int32\">a number</see>",
-        """[{"kind":"paragraph","content":[{"kind":"see","cref":"List{T}.Add(T)"},{"kind":"see","cref":"T:System.Int32","content":[{"kind":"text","text":"a number"}]}]}]"""
+        "<see cref=\"System.Collections.Generic.List{T}.Add(T)\"/><see cref=\"T:System.Int32\">a number</see>",
+        """[{"kind":"paragraph","content":[{"kind":"see","target":{"id":"M:System.Collections.Generic.List`1.Add(`0)","name":"List<T>.Add(T)"}},{"kind":"see","target":{"id":"T:System.Int32","name":"int"},"content":[{"kind":"text","text":"a number"}]}]}]"""
     )]
     [InlineData(
         "<see langword=\"null\"/><br/><see href=\"/a/?b=1&amp;c=2\"/><a href=\"/b/\">B</a>",
@@ -95,10 +95,13 @@ public class DocumentationTests
         Assert.Equal("The result.", TextOf(types["A"].Returns?.Documentation));
         Assert.Equal(["One.", "Two."], (types["A"].Documentation.Examples ?? []).Select(TextOf));
         Assert.Equal(
-            [("System.ArgumentException", "Never."), ("System.FormatException", "")],
-            (types["A"].Documentation.Exceptions ?? []).Select(item => (item.Cref, TextOf(item.Documentation)))
+            [("T:System.ArgumentException", "Never."), ("T:System.FormatException", "")],
+            (types["A"].Documentation.Exceptions ?? []).Select(item => (item.Target.Id, TextOf(item.Documentation)))
         );
-        Assert.Equal(["B", "/guide/"], (types["A"].Documentation.SeeAlso ?? []).Select(item => item.Cref ?? item.Href));
+        Assert.Equal(
+            ["T:B", "/guide/"],
+            (types["A"].Documentation.SeeAlso ?? []).Select(item => item.Target?.Id ?? item.Href)
+        );
         Assert.Equal(new InheritDoc("A{T}", "/summary"), types["B"].Documentation.Inheritdoc);
         Assert.Equal("The size.", TextOf(Assert.Single(types["B"].Members ?? []).Value?.Documentation));
     }

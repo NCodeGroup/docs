@@ -58,7 +58,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
     private TypeEntry ReadType(INamedTypeSymbol type)
     {
         var nodes = NodesOf(type);
-        var comment = reader.Read(nodes);
+        var comment = reader.Read(type, nodes);
         var bases = BasesOf(nodes);
         var typeParameters = TypeParametersOf(type.TypeParameters, comment);
         var invoke = type.TypeKind == TypeKind.Delegate ? type.DelegateInvokeMethod : null;
@@ -106,7 +106,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
         }
 
         var nodes = NodesOf(block);
-        var comment = reader.Read(nodes);
+        var comment = reader.Read(block, nodes);
         var id = IdOf(block);
         references.AddReceiver(receiver.Type, id);
         var entry = new ExtensionBlock
@@ -156,16 +156,12 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
         // What a type's own declaration holds has no comment of its own: its constructor takes the type's summary and
         // <param> tags, and a record's property the <param> tag of its name.
         var ofType = nodes[0] is TypeDeclarationSyntax or ParameterSyntax ? typeComment : null;
-        var comment = ofType ?? reader.Read(nodes);
+        var comment = ofType ?? reader.Read(member, nodes);
         var documentation = member switch
         {
             _ when ofType is null => null,
             IPropertySymbol => new Documentation { Summary = ofType.Take("param", member.Name) },
-            _ => new Documentation
-            {
-                Inheritdoc = ofType.Documentation.Inheritdoc,
-                Summary = ofType.Documentation.Summary,
-            },
+            _ => new Documentation { Summary = ofType.Documentation.Summary },
         };
         var method = member as IMethodSymbol;
         var parameters = method?.Parameters ?? (member as IPropertySymbol)?.Parameters ?? [];
@@ -204,7 +200,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
     )
     {
         documentation ??= comment?.Documentation ?? new Documentation();
-        if (documentation is { Summary: null, Inheritdoc: null } && nodes.Count > 0)
+        if (documentation.Summary is null && nodes.Count > 0 && comment is not { InheritsNothing: true })
         {
             // A record's property takes it from the <param> tag of its name.
             var missing = nodes[0] is ParameterSyntax ? $"<param name=\"{symbol.Name}\">" : "<summary>";

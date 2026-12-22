@@ -23,6 +23,8 @@ internal sealed class Sources : IDisposable
 
     private List<SyntaxTree> Trees { get; } = [];
 
+    private List<MetadataReference> Packages { get; } = [];
+
     public Sources(params string[] files)
     {
         Problems = new Problems(Root);
@@ -46,12 +48,28 @@ internal sealed class Sources : IDisposable
         return this;
     }
 
-    public Compilation Compile()
+    /// <summary>Adds a compiled package the library references, with its documentation file.</summary>
+    public Sources AddPackage(string source)
+    {
+        using var package = new Sources(source);
+        using var assembly = new MemoryStream();
+        using var documentation = new MemoryStream();
+        Assert.True(package.Compile("Package").Emit(assembly, xmlDocumentationStream: documentation).Success);
+        Packages.Add(
+            MetadataReference.CreateFromImage(
+                assembly.ToArray(),
+                documentation: XmlDocumentationProvider.CreateFromBytes(documentation.ToArray())
+            )
+        );
+        return this;
+    }
+
+    public Compilation Compile(string name = "Library")
     {
         var compilation = CSharpCompilation.Create(
-            "Library",
+            name,
             Trees,
-            Assemblies,
+            [.. Assemblies, .. Packages],
             new CSharpCompilationOptions(
                 OutputKind.DynamicallyLinkedLibrary,
                 nullableContextOptions: NullableContextOptions.Enable

@@ -78,7 +78,7 @@ public class DocumentationTests
             /// <seealso href="/guide/">the guide</seealso>
             public delegate T A<T>(T value);
 
-            /// <inheritdoc cref="A{T}" path="/summary"/>
+            /// <summary>A class.</summary>
             public class B
             {
                 /// <summary>A property.</summary>
@@ -102,7 +102,6 @@ public class DocumentationTests
             ["T:B", "/guide/"],
             (types["A"].Documentation.SeeAlso ?? []).Select(item => item.Target?.Id ?? item.Href)
         );
-        Assert.Equal(new InheritDoc("A{T}", "/summary"), types["B"].Documentation.Inheritdoc);
         Assert.Equal("The size.", TextOf(Assert.Single(types["B"].Members ?? []).Value?.Documentation));
     }
 

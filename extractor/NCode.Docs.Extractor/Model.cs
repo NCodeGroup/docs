@@ -98,7 +98,6 @@ internal sealed record Source(string File, int FirstLine, int LastLine);
 
 internal sealed record Documentation
 {
-    public InheritDoc? Inheritdoc { get; init; }
     public IReadOnlyList<Block>? Summary { get; init; }
     public IReadOnlyList<Block>? Remarks { get; init; }
     public IReadOnlyList<IReadOnlyList<Block>>? Examples { get; init; }
@@ -112,8 +111,6 @@ internal sealed record Documentation
 /// What a <c>cref</c> names: its documentation ID, and its name as C# writes it, for text that has no other.
 /// </summary>
 internal sealed record Target(string Id, string Name);
-
-internal sealed record InheritDoc(string? Cref, string? Path);
 
 internal sealed record ExceptionEntry(Target Target, IReadOnlyList<Block>? Documentation);
 

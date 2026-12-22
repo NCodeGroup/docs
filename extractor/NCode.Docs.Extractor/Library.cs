@@ -82,12 +82,9 @@ internal sealed partial class Library(string root, Problems problems)
         var project = workspace
             .CurrentSolution.Projects.Where(candidate => candidate.FilePath == path)
             .MaxBy(candidate => FrameworkOf(candidate.Name));
-        // The compiler looks for mistakes in documentation comments only when it is told to.
         if (
-            project?.ParseOptions is not CSharpParseOptions options
-            || await project
-                .WithParseOptions(options.WithDocumentationMode(DocumentationMode.Diagnose))
-                .GetCompilationAsync(cancellationToken)
+            project?.ParseOptions is not CSharpParseOptions
+            || await WithComments(project.Solution).GetProject(project.Id)!.GetCompilationAsync(cancellationToken)
                 is not { } compilation
         )
         {
@@ -114,6 +111,17 @@ internal sealed partial class Library(string root, Problems problems)
 
         return errors.Count == 0 ? (packageId.Trim(), compilation) : null;
     }
+
+    /// <summary>
+    /// The solution with every project's documentation comments read, those of a project the library's own one
+    /// references too, whose documentation it can inherit. The compiler reads them only when it is told to.
+    /// </summary>
+    private static Solution WithComments(Solution solution) =>
+        solution.Projects.Aggregate(solution, (changed, project) =>
+            project.ParseOptions is CSharpParseOptions options
+                ? changed.WithProjectParseOptions(project.Id, options.WithDocumentationMode(DocumentationMode.Diagnose))
+                : changed
+        );
 
     /// <summary>
     /// The version in a project's name when it targets several frameworks, such as <c>Name(net8.0)</c>.

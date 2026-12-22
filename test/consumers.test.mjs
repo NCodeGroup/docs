@@ -132,6 +132,12 @@ describe("ci.yml's site matrix", () => {
     assert.match(site, /^ {10}repository: \$\{\{ matrix\.repository \}\}$/m);
     assert.doesNotMatch(site, /token:/);
     assert.match(site, /^ {8}run: pnpm install --frozen-lockfile --prod --ignore-scripts$/m);
+    // The SDKs of a site with an API reference, as site.yml installs them.
+    assert.match(site, /^ {8}run: node scripts\/reference-sdks\.mjs >> "\$GITHUB_OUTPUT"$/m);
+    for (const sdk of ['library', 'extractor']) {
+      assert.ok(site.includes(`        if: steps.sdks.outputs.${sdk} != ''\n        uses: actions/setup-dotnet@`), sdk);
+      assert.ok(site.includes(`          global-json-file: \${{ steps.sdks.outputs.${sdk} }}`), sdk);
+    }
     // The build step and the check step take the library, the content folder and the output folder from the job's
     // env, which sets each once, before the steps, so no step can set a value of its own.
     const jobEnv = [

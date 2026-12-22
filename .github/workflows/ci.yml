@@ -169,6 +169,22 @@ jobs:
       - name: Install the locked packages
         working-directory: toolchain
         run: pnpm install --frozen-lockfile --prod --ignore-scripts
+      # The .NET SDKs a site with an API reference is built with, as site.yml installs them, and none for another site
+      # (ADR-1051).
+      - name: Find the .NET SDKs the API reference needs
+        id: sdks
+        working-directory: toolchain
+        run: node scripts/reference-sdks.mjs >> "$GITHUB_OUTPUT"
+      - name: Install the .NET SDK of the library
+        if: steps.sdks.outputs.library != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ steps.sdks.outputs.library }}
+      - name: Install the .NET SDK of the extractor
+        if: steps.sdks.outputs.extractor != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ steps.sdks.outputs.extractor }}
       - name: Build the site
         working-directory: toolchain
         run: pnpm run site build

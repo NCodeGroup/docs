@@ -482,6 +482,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: runs the extractor for a site's build, checks the model, works out its pages and draws them |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
+| `src/word-breaks.mjs` | Splits a long identifier into the words a line may break between, for a table's code and the API reference's names |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
 | `src/landing.mjs`, `src/badges.mjs` | The landing page's rules, the package's badges, and the check of the built landing page for a badge drawn by hand |

@@ -5,10 +5,10 @@ name: Documentation site (reusable)
 # (README.md, "The caller workflow"); the library holds its pages and no npm manifest or lockfile.
 #
 # Two jobs, so the job that runs the site's packages and the library's pages never holds a publishing permission:
-#   - build checks out the calling repository and this repository, installs exactly what pnpm-lock.yaml locks,
-#     builds the site, checks its layout in the runner's Google Chrome, and uploads it. Its token only reads: the
-#     two repositories, and the Pages settings that name the site's URL. A pull request, from a fork too, runs this
-#     job and nothing else;
+#   - build checks out the calling repository and this repository, installs exactly what pnpm-lock.yaml locks and,
+#     for a site with an API reference, the .NET SDK the library's global.json names, builds the site, checks its
+#     layout in the runner's Google Chrome, and uploads it. Its token only reads: the two repositories, and the Pages
+#     settings that name the site's URL. A pull request, from a fork too, runs this job and nothing else;
 #   - deploy runs only when the caller asks for it and only on the caller's default branch, in the github-pages
 #     environment, and hands the uploaded artifact to GitHub Pages. It checks out nothing and runs no code of the
 #     library or of the toolchain.
@@ -23,7 +23,7 @@ name: Documentation site (reusable)
 # No job restores or saves a cache (cache-mode: none, and no package cache in setup-node): nothing an earlier run left
 # behind reaches a published site, and nothing the packages run can leave a cache for the library's other workflows.
 # The install takes seconds without one. The build is a full build every time for the same reason: a sample lives in
-# another file than the page that shows it.
+# another file than the page that shows it. An API reference's projects have their NuGet packages restored on each run.
 #
 # The caller grants what the jobs here ask for, because a called workflow can only keep or reduce its caller's
 # permissions: contents: read, pages: write and id-token: write on the job that calls this file.
@@ -34,9 +34,13 @@ on:
   workflow_call:
     inputs:
       content-path:
-        description: The library's content folder, relative to its repository root. It holds the pages and site.config.json.
+        description: The library's content folder, relative to the library's folder. It holds the pages and site.config.json.
         type: string
         default: docs/site
+      library-path:
+        description: The library's folder, relative to the calling repository's root. Leave it out for a library at the root; set it for one that stands in a folder of its repository.
+        type: string
+        default: .
       deploy:
         description: Whether to publish the built site to the calling repository's GitHub Pages. Only a run on the default branch publishes, whatever this says.
         type: boolean
@@ -111,11 +115,32 @@ jobs:
       - name: Install the locked packages
         working-directory: toolchain
         run: pnpm install --frozen-lockfile --prod --ignore-scripts
+      # For a site whose site.config.json names projects in apiReference, the build reads their public API with the
+      # .NET SDK the library's global.json names, and the toolchain's extractor is built with the one the toolchain's
+      # names (ADR-1040, ADR-1051). This step prints the two files, the second only when it asks for another SDK, and
+      # nothing for a site without the key, whose run installs no SDK.
+      - name: Find the .NET SDKs the API reference needs
+        id: sdks
+        working-directory: toolchain
+        env:
+          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
+          DOCS_CONTENT: ${{ inputs.content-path }}
+        run: node scripts/reference-sdks.mjs >> "$GITHUB_OUTPUT"
+      - name: Install the .NET SDK of the library
+        if: steps.sdks.outputs.library != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ steps.sdks.outputs.library }}
+      - name: Install the .NET SDK of the extractor
+        if: steps.sdks.outputs.extractor != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: ${{ steps.sdks.outputs.extractor }}
       # Values reach the script through the environment, never through text pasted into the command.
       - name: Build
         working-directory: toolchain
         env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library
+          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
           DOCS_CONTENT: ${{ inputs.content-path }}
           DOCS_OUT: ${{ github.workspace }}/site
           # Such as https://buffers.ncode.io; empty unless this run deploys.
@@ -129,7 +154,7 @@ jobs:
         id: layout
         working-directory: toolchain
         env:
-          DOCS_LIBRARY: ${{ github.workspace }}/library
+          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}
           DOCS_CONTENT: ${{ inputs.content-path }}
           DOCS_OUT: ${{ github.workspace }}/site
           # Such as https://buffers.ncode.io; empty unless this run deploys.

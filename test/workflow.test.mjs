@@ -7,9 +7,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { root } from './helpers.mjs';
 
-// R1 to R3 of docs/assurance-case.md rest on these two files as written. The workflow runs in other repositories,
-// where nothing else would notice a weakened permission, pin or install, so the tests read both as text.
+// R1 to R3 of docs/assurance-case.md rest on site.yml and pnpm-workspace.yaml as written. The workflow runs in other
+// repositories, where nothing else would notice a weakened permission, pin or install, so the tests read both as text.
 const workflow = readFileSync(join(root, '.github/workflows/site.yml'), 'utf8');
+const fixtureSite = readFileSync(join(root, '.github/workflows/fixture-site.yml'), 'utf8');
 const workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
 
 // The workflow is read as text, without a YAML package (ADR-1000), so a job is the lines from its key to the next
@@ -90,6 +91,40 @@ describe('the site workflow and the pnpm settings', () => {
     assert.doesNotMatch(uploads[0], /^ {8}if:|^ {10}name:/m);
     assert.match(uploads[1], /^ {8}if: failure\(\) && steps\.layout\.outcome == 'failure'$/m);
     assert.match(uploads[1], /^ {10}name: site-failing-layout-check-\$\{\{ github\.run_attempt \}\}$/m);
+  });
+
+  it('install the .NET SDKs the API reference needs before the build, and none for a site without one', () => {
+    const steps = job('build').split(/^ {6}- /m);
+    const at = (pattern) => steps.findIndex((step) => pattern.test(step));
+    const find = at(/^ +run: node scripts\/reference-sdks\.mjs >> "\$GITHUB_OUTPUT"$/m);
+    assert.ok(find >= 0, 'the build job does not look for the SDKs');
+    assert.match(steps[find], /^ {8}id: sdks$/m);
+    for (const sdk of ['library', 'extractor']) {
+      const install = at(new RegExp(`^ {10}global-json-file: \\$\\{\\{ steps\\.sdks\\.outputs\\.${sdk} \\}\\}$`, 'm'));
+      assert.ok(install > find && install < at(/^ +run: node scripts\/site\.mjs build$/m), sdk);
+      assert.match(steps[install], new RegExp(`^ {8}if: steps\\.sdks\\.outputs\\.${sdk} != ''$`, 'm'));
+      assert.match(steps[install], /^ {8}uses: actions\/setup-dotnet@/m);
+    }
+  });
+
+  it('take the library, its content folder and the output folder through the environment of each step', () => {
+    const build = job('build');
+    const library = '          DOCS_LIBRARY: ${{ github.workspace }}/library/${{ inputs.library-path }}';
+    assert.equal(build.split('\n').filter((line) => line === library).length, 3);
+    assert.equal((build.match(/DOCS_LIBRARY:/g) ?? []).length, 3);
+    assert.doesNotMatch(build, /^ +run: .*\$\{\{/m);
+  });
+
+  it('build the fixture as a library does, in a workflow of its own that deploys nothing', () => {
+    assert.match(fixtureSite, /^permissions: \{\}$/m);
+    assert.match(
+      fixtureSite,
+      /^ {4}uses: \.\/\.github\/workflows\/site\.yml\n {4}with:\n {6}library-path: fixture\n$/m,
+    );
+    assert.doesNotMatch(fixtureSite, /deploy: /);
+    assert.match(fixtureSite, /reference\/api\/ncode-fixture\/vault\/index\.html/);
+    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    assert.doesNotMatch(ci, /: write$|workflows\/site\.yml\n/m);
   });
 
   it("check the layout in the runner's Google Chrome, installing no browser through playwright or npx", () => {

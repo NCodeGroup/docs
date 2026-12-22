@@ -77,8 +77,8 @@ that `scripts/reference-sdks.mjs` prints for the site.**
 
 - One command builds a site with its reference in a workflow, on a developer's machine and in a cloud session, and
   takes about 15 seconds longer for it.
-- Loading the library's projects writes each one's `obj/` folder, as `dotnet restore` does. A build writes nothing else
-  to the library.
+- Loading the library's projects writes the `bin/` and `obj/` folders .NET keeps beside each one. A site's build
+  writes nothing else to the library.
 - A library that turns the reference on without a `global.json` stops with a message that asks for one.
 - The tests build with the model the extractor's own test expects, and `test/extract.test.mjs` runs the extractor from
   a site's build.

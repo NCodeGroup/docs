@@ -28,7 +28,7 @@
 // in the environment. For a site whose configuration names projects in apiReference, build, dev and preview
 // first have the extractor write the reference model into the run's folder (src/reference/extract.mjs), which
 // needs the .NET SDK the library's global.json names. build, dev, preview and check write nothing to the
-// library but the obj/ folders dotnet restore keeps beside those projects, and nothing of the library stays in
+// library but the bin/ and obj/ folders .NET keeps beside those projects, and nothing of the library stays in
 // this repository.
 //
 // new writes a new site's starter into the library (src/starter.mjs): docs/site/, build/site.mjs and

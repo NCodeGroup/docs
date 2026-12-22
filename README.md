@@ -52,8 +52,8 @@ has the reasons.
 5. **Tell Dependabot about the pin**: the `github-actions` entry of the library's `.github/dependabot.yml` already
    covers workflow files, so the pinned commit moves with each release of this repository.
 6. Add `*.mdx` to whatever the library's own gate checks for line endings and encoding. Nothing is built inside the
-   library but the `obj/` folders of the projects its API reference is read from, which a .NET library's `.gitignore`
-   lists already, so it needs no new line.
+   library but the `bin/` and `obj/` folders of the projects its API reference is read from, which a .NET library's
+   `.gitignore` lists already, so it needs no new line.
 7. **List the site in [`consumers.json`](consumers.json)** with a pull request here, once its default branch builds
    with this repository's newest release: `{ "repository": "NCodeGroup/<name>" }`, with `"content"` when its content
    folder is not `docs/site` ([`schema/consumers.schema.json`](schema/consumers.schema.json)). CI then builds the
@@ -367,8 +367,8 @@ pnpm run dev ../Buffers
 That serves the library's site at `http://localhost:4321/<base path>/` and follows edits to its pages, its sample
 files and the files its pages include. `pnpm run preview ../Buffers` builds the site as CI does and serves the
 result, with the search working. Both take `--content <path>` for a content folder other than `docs/site`, and
-`--port <number>`. Nothing is written to the library but, for a site with an API reference, the `obj/` folder
-`dotnet restore` keeps beside each project.
+`--port <number>`. Nothing is written to the library but, for a site with an API reference, the `bin/` and `obj/`
+folders that .NET keeps beside each project the reference is read from.
 
 For a site with `apiReference`, `dev`, `preview` and `site build` first build the extractor in
 [`extractor/`](extractor/) and have it read the library's projects, so the reference shows the library's code as it is

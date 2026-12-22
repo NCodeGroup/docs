@@ -826,7 +826,7 @@ removed when the command ends, and the next command removes one whose process is
 builds and serves several libraries, or several worktrees of one, at once, such as a dev server beside two builds. Two
 commands that write one output folder cannot run at once: the second stops with a message that names the first and says
 to name another folder with `--out`. A command writes nothing to the library but, for a site with `apiReference`, the
-`obj/` folder `dotnet restore` keeps beside each project it loads.
+`bin/` and `obj/` folders that .NET keeps beside each project it loads.
 
 The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, such as
 `../docs-site` beside a toolchain at `../docs`.

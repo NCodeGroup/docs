@@ -17,9 +17,10 @@ docs/site/                                the content folder (the workflow's con
   guides/derive-a-key.mdx                 a page, served at /guides/derive-a-key/
   404.mdx                                 optional: the page a missing URL gets (or 404.md)
   _components/Diagram.astro               optional: the library's own components
-  _components/data/api-map.json           optional: the API map's data (section 7)
+  _components/data/api-map.json           optional: the API map's data, for a site without `apiReference` (section 7)
   _assets/lifecycle.png                   optional: the library's own images
 tests/**/*.cs                             the sample files (the samples setting names other globs)
+src/**/*.csproj, global.json              the projects of the API reference, and the .NET SDK that loads them (section 2)
 Directory.Build.props, BannedSymbols.txt  any file of the repository a page shows (section 4)
 .github/workflows/docs.yml                the workflow that calls the toolchain (README.md)
 build/site.mjs                            optional: runs the toolchain from any checkout (section 9)
@@ -58,6 +59,7 @@ wrong value stops the build with a message that names the key. For editor suppor
 | `mark` | No | `ncode` (default) or `ncode-identity`: which lockup the header shows |
 | `kind` | No | `library` (default) or `product`: the master page the site is laid out on (below) |
 | `package` | No | The NuGet package the site documents: the landing page's install command and badges (below) |
+| `apiReference` | No | The projects whose public API the site's API reference shows (below). Default: no reference |
 | `version` | No | The label on the header's readout, such as `v5`; at most 16 characters |
 | `social` | No | The header's links, each `{ "label", "href" }`. Default: one, `GitHub`, to the repository |
 | `samples` | No | Globs of the files that hold sample regions, under the repository root. Default `["tests/**/*.cs"]` |
@@ -103,6 +105,8 @@ The navigation has one shape, and the build stops on a `sidebar` that breaks it,
   `start/quick-start`.
 - A library has a `Guides` group, ends with a `Reference` group, and collapses no top-level group (a nested group may be
   `"collapsed": true`). The groups between `Guides` and `Reference` are the site's own.
+- Every group has an entry, but for the last group of a site with `apiReference`, which may have none: the toolchain
+  adds the reference's group `API` to it.
 
 On a product site the rules of `Start` hold for its first section, and each section may have groups of its own. A
 library's `sidebar` looks like this, and `src/sidebar.mjs` checks it
@@ -116,7 +120,7 @@ library's `sidebar` looks like this, and `src/sidebar.mjs` checks it
   },
   { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
   { "label": "Concepts", "items": ["concepts/lifecycle"] },
-  { "label": "Reference", "items": ["reference/api-map"] }
+  { "label": "Reference", "items": ["reference/behaviour"] }
 ]
 ```
 
@@ -145,6 +149,25 @@ the 404 page marks no section. Each section needs a page, by its slug, a site-ab
 | `workflow` | No | The file in `.github/workflows/` whose status on the default branch the CI badge shows. Default `ci.yml` |
 | `coverage` | No | `true` when the repository publishes its coverage to Codecov: the coverage badge. Default `false` |
 | `bestPractices` | No | The project's number at bestpractices.dev, as a string of digits: the OpenSSF Best Practices badge |
+
+### `apiReference`
+
+```json
+"apiReference": { "projects": ["src/NCode.Buffers/NCode.Buffers.csproj"] }
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `projects` | Yes | At least one C# project file, from the repository root with forward slashes: one for each package the reference shows |
+
+The build reads the public API of these projects and its XML documentation from the library's code, and adds the
+reference's pages to the site (section 5). It loads the projects with the .NET SDK that the library's `global.json`
+names, so the site needs that file, in the library's folder or a folder above it, and the SDK on the machine that builds
+it; the workflow installs it. Each project documents every public type and member and lists its public API in
+`PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, as the public API analyzer writes them
+([ADR-1043](docs/decisions/1043-the-build-fails-an-undocumented-member-a-reference-to-nothing-and-a-public-type-the-model-lacks.md)).
+A site with `apiReference` has no API map: with `_components/data/api-map.json` too, the build stops, naming both
+([ADR-1044](docs/decisions/1044-a-site-shows-its-api-reference-or-its-api-map-never-both-and-site-new-writes-the-reference-into-a-librarys-site.md)).
 
 ### requiredHeadings
 
@@ -219,8 +242,8 @@ hero:
     - text: Quick start
       link: /start/quick-start/
       icon: right-arrow
-    - text: API map
-      link: /reference/api-map/
+    - text: API reference
+      link: /reference/api/
       variant: secondary
 ---
 ```
@@ -235,7 +258,7 @@ none:
 
 | Heading | Holds |
 | --- | --- |
-| `## Start here` | Required: two to four `LinkCard`s in a `CardGrid`, such as the quick start, the page that picks a type, "Find your situation" and the API map |
+| `## Start here` | Required: two to four `LinkCard`s in a `CardGrid`, such as the quick start, the page that picks a type, "Find your situation" and the API reference |
 | `## At a glance` | One sentence and one sample |
 | `## What it does, and what it does not` | Two `Card`s of short lines |
 | `## Find your situation` | `<Situations>`: sentence stems, each completed by guides |
@@ -419,8 +442,8 @@ the build too, naming the text (section 7,
 
 ### The API reference's pages
 
-A site built with a reference model (`--reference`, section 9) has a page for each namespace and each type the model
-holds, drawn from the library's code and its XML documentation, and no file in the content folder
+A site with `apiReference` (section 2) has a page for each namespace and each public type of its projects, drawn from
+the library's code and its XML documentation, and no file in the content folder
 ([ADR-1042](docs/decisions/1042-a-site-turns-its-api-reference-on-in-its-configuration-and-the-references-pages-stand-under-reference-api.md),
 [ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)):
 
@@ -436,6 +459,11 @@ holds, drawn from the library's code and its XML documentation, and no file in t
   naming the source file and line, and one that names a heading its page does not have stops it after the build, naming
   the built page.
 - A `<code>` element is C# unless it has a `language` the code blocks highlight.
+
+The build stops, naming the source file and line, on a public type or member without a `<summary>`, on a `cref` that
+names nothing, on an `<inheritdoc>` with nothing to take, on a documentation tag the reference has no place for, and on
+a public type the PublicAPI files declare and the reference lacks
+([ADR-1043](docs/decisions/1043-the-build-fails-an-undocumented-member-a-reference-to-nothing-and-a-public-type-the-model-lacks.md)).
 
 ## 6. Images and other assets
 
@@ -566,8 +594,9 @@ scrolls the same way, unmarked. A Markdown table is not exempt: it must fit.
 
 ### The API map
 
-`_components/data/api-map.json` lists the public types and members a site's pages explain, and `<ApiMap group="id" />`
-draws one group of it as cards. `schema/api-map.schema.json` describes the file; start it with
+A site without `apiReference` can list its public API by hand. `_components/data/api-map.json` lists the public types
+and members a site's pages explain, and `<ApiMap group="id" />` draws one group of it as cards.
+`schema/api-map.schema.json` describes the file; start it with
 `"$schema": "https://raw.githubusercontent.com/NCodeGroup/docs/main/schema/api-map.schema.json"`. Its shape is
 `{ "groups": [ { "id", "title" } ], "entries": [ ... ] }`, and an entry has these keys:
 
@@ -592,7 +621,7 @@ entries carry their keys, `T`, Throws and Source. Every entry carries the same o
 fields. Each row is anchored by its entry's `id`. The Explained on link shows the title of the page the entry's `page`
 names ([ADR-1035](docs/decisions/1035-an-api-map-card-names-the-page-that-explains-its-entry-by-the-pages-title.md)).
 
-A file whose `groups` and `entries` are both empty is a map with nothing in it yet, as `pnpm run site new` writes it: a page draws no `<ApiMap>` until the file has a group.
+A file whose `groups` and `entries` are both empty is a map with nothing in it yet, as `pnpm run site new --kind product` writes it: a page draws no `<ApiMap>` until the file has a group.
 
 Before Astro starts, `src/api-map.mjs` stops the build, naming each entry by its id and place, such as
 `entry "vault-rent" (entries[1])`, on a file that is not JSON or does not match the schema, a group id or entry id that
@@ -708,6 +737,12 @@ the key or the link:
 14. A reference model that cannot be read, has another version than this toolchain draws or does not match its schema; a
     page of the site under `/reference/api/`; two entries of the model that get one address; and a link to nothing, or
     code in a language the code blocks do not highlight, in the library's documentation comments (section 5).
+15. An `apiReference` on a site that has an API map, or whose library has no `global.json` that names an SDK's version;
+    and a .NET SDK that is not on the machine, named with its version and the `global.json` that asks for it
+    (section 2).
+16. What stops the extractor: a project that is not there, does not restore or does not compile, or has no PublicAPI
+    files; and documentation that is missing, not well-formed, or names nothing. The message lists each by its file and
+    line (section 5).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024 and 390 px. It fails on an element
 of a page's content that extends past its content column, and on a scroll container in it that hides part of its
@@ -747,9 +782,14 @@ node scripts/site.mjs check <library folder> [--content docs/site] [--site-url <
 node scripts/site.mjs new <library folder> [--kind library|product] [--package <id>] [--repository <url>] [--site-url <url>]
 ```
 
-`--reference` names the reference model of the library's packages, a JSON file the extractor of the same checkout wrote
-(`schema/api-reference.schema.json`), and the site gets its API reference from it (section 5). Without one the site has
-no reference.
+For a site with `apiReference` (section 2), `build`, `dev` and `preview` first build this checkout's extractor and have
+it read the library's projects, which takes about 15 seconds for a small library. They need the .NET SDK the library's
+`global.json` names, and the one this toolchain's names when the two files ask for different ones, and stop before
+anything else, naming what is missing
+([ADR-1051](docs/decisions/1051-a-sites-build-runs-the-extractor-itself-and-the-workflows-install-the-sdks-it-needs.md)).
+`--reference` names a reference model to draw instead, a JSON file the extractor of the same checkout wrote
+(`schema/api-reference.schema.json`): the build then runs no .NET, and a site without `apiReference` gets a reference
+from it too.
 
 `check` loads the site `build` wrote and checks it as the workflow does: give it the same `--content`, `--site-url`
 and `--out`. Its browser is `--browser` or `DOCS_BROWSER`, else `CHROME_BIN`, else the Chromium `pnpm run browser`
@@ -757,20 +797,22 @@ installs; a Chromium-based browser such as Google Chrome or Microsoft Edge.
 
 `new` writes a new site into a library's folder and asks nothing. It is the one command that writes to the library:
 `docs/site/` from `starter/shared/` and `starter/<kind>/` in this toolchain (`site.config.json`, the landing page, the
-quick start, the guide `guides/first-guide.mdx` with its `## Pitfalls`, the API map page and an empty
+quick start, the guide `guides/first-guide.mdx` with its `## Pitfalls`, and for a product the API map page and an empty
 `_components/data/api-map.json`), the launcher `build/site.mjs`, a copy of `fixture/build/site.mjs`, and the caller
 workflow `.github/workflows/docs.yml`, which is `fixture/.github/workflows/docs.yml` pinned to the commit of the nearest
-version tag reachable from the toolchain checkout's `HEAD`, which `git describe` finds, with the version in its
-comment. A checkout with no such tag keeps the fixture's placeholder pin, and the command says so. `--kind` picks the
-master page, `library` by default. The names
-come from the folder's name, such as `Buffers`: the product `Buffers`, the package `NCode.Buffers`, the repository
-`https://github.com/NCodeGroup/Buffers` and the site `https://buffers.ncode.io`; `--package`, `--repository` and
-`--site-url` give other values. A library's `site.config.json` names its package, and a product's names one only with
-`--package`. A folder name that does not start with a letter or digit, or that holds a character other than letters,
-digits, `.`, `_` and `-`, stops the command, naming the folder; a value `site.config.json` cannot hold stops it, naming
-the key. It writes nothing when the folder has `docs/site/`, `build/site.mjs` or
-`.github/workflows/docs.yml`, and names each one it found. The site it writes builds and passes `check` as written
-([ADR-1027](docs/decisions/1027-a-new-site-starts-from-the-starter-that-site-new-writes.md)).
+version tag reachable from the toolchain checkout's `HEAD`, which `git describe` finds, with the version in its comment.
+A checkout with no such tag keeps the fixture's placeholder pin, and the command says so. `--kind` picks the master
+page, `library` by default. The names come from the folder's name, such as `Buffers`: the product `Buffers`, the package
+`NCode.Buffers`, the repository `https://github.com/NCodeGroup/Buffers` and the site `https://buffers.ncode.io`;
+`--package`, `--repository` and `--site-url` give other values. A library's `site.config.json` names its package and
+turns the API reference on for the project `src/<package>/<package>.csproj`, and a product's names a package only with
+`--package` and has no reference. A folder name that does not start with a letter or digit, or that holds a character
+other than letters, digits, `.`, `_` and `-`, stops the command, naming the folder; a value `site.config.json` cannot
+hold stops it, naming the key. It writes nothing when the folder has `docs/site/`, `build/site.mjs` or
+`.github/workflows/docs.yml`, and names each one it found. A product's site builds and passes `check` as written, and a
+library's once its project is there, documented and with its PublicAPI files, and a `global.json` names its .NET SDK
+([ADR-1027](docs/decisions/1027-a-new-site-starts-from-the-starter-that-site-new-writes.md),
+[ADR-1044](docs/decisions/1044-a-site-shows-its-api-reference-or-its-api-map-never-both-and-site-new-writes-the-reference-into-a-librarys-site.md)).
 
 `node build/site.mjs <command> [options]` runs the same commands from a library's checkout, its main checkout or any
 worktree of it, with the launcher the library copies from `fixture/build/site.mjs`; the library is the checkout the
@@ -783,11 +825,12 @@ environment variables; an argument wins. Each `build`, `dev` and `preview` runs 
 removed when the command ends, and the next command removes one whose process is gone. So one checkout of the toolchain
 builds and serves several libraries, or several worktrees of one, at once, such as a dev server beside two builds. Two
 commands that write one output folder cannot run at once: the second stops with a message that names the first and says
-to name another folder with `--out`. It writes nothing to the library.
+to name another folder with `--out`. A command writes nothing to the library but, for a site with `apiReference`, the
+`obj/` folder `dotnet restore` keeps beside each project it loads.
 
 The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, such as
 `../docs-site` beside a toolchain at `../docs`.
 
 The dev server (`pnpm run dev`) follows edits to pages, sample files, the files pages include and the reference model;
-a file a page starts including, and a page a `requiredHeadings` rule starts covering, are followed from the server's
-next start.
+a file a page starts including, a page a `requiredHeadings` rule starts covering, and the library's code and its XML
+documentation, are followed from the server's next start.

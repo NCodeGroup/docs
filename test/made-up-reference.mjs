@@ -213,7 +213,7 @@ export function madeUpModel() {
 }
 
 /**
- * A model of names longer than a narrow column, each at least as long as one a library's site has met (#186): a
+ * A model of names longer than a narrow column, each at least as long as one a library's site has met (ADR-1052): a
  * namespace under another one and a namespace under none, an extension block's member that the type it extends lists,
  * and a table of parameters and one of exceptions whose documentation names members in code.
  */

@@ -81,6 +81,20 @@ describe("a site's build", () => {
     assert.match(output, /dotnet finds none here:/);
   });
 
+  it('stops with what dotnet says when the extractor does not build', () => {
+    // NuGet takes its sources and its package folder from the environment: with both empty, the extractor's packages
+    // do not restore, with no network.
+    const source = join(outside, 'no-source');
+    mkdirSync(source, { recursive: true });
+    const library = copyOfFixture('extract-no-build');
+    const env = { NUGET_PACKAGES: join(outside, 'no-packages'), RestoreSources: source };
+    const { code, output } = build('extract-no-build', { library, extract: true, env });
+    assert.equal(code, 1, output);
+    assert.match(output, /The API reference's extractor does not build:/);
+    assert.match(output, /NU1101/);
+    assert.doesNotMatch(output, /\[build\]/);
+  });
+
   it('runs no dotnet for a site without apiReference, or with a model it is given', () => {
     const library = copyOfFixture('extract-off');
     withoutReference(library);

@@ -17,8 +17,8 @@ and how a workflow knows which SDKs to install.
 
 Facts that shape the answers:
 
-- A checkout of the toolchain holds the extractor's source and no built tool. Building it takes 4 to 8 seconds, and
-  running it on the fixture's two packages 8 more (measured 2026-12-22).
+- A checkout of the toolchain holds the extractor's source and no built tool. Building it, and running it on a library's
+  packages, each add seconds to a site's build.
 - One checkout runs several site commands at once
   ([ADR-1017](1017-each-site-command-runs-astro-in-a-folder-of-its-own-so-one-toolchain-checkout-builds-several-sites-at-once.md)),
   and `dotnet build` writes `bin/` and `obj/` beside a project unless it is told otherwise.
@@ -76,7 +76,7 @@ that `scripts/reference-sdks.mjs` prints for the site.**
 ## Consequences
 
 - One command builds a site with its reference in a workflow, on a developer's machine and in a cloud session, and
-  takes about 15 seconds longer for it.
+  takes some seconds longer for it.
 - Loading the library's projects writes the `bin/` and `obj/` folders .NET keeps beside each one. A site's build
   writes nothing else to the library.
 - A library that turns the reference on without a `global.json` stops with a message that asks for one.

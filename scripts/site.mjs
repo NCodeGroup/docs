@@ -253,8 +253,8 @@ async function main() {
   // runs a script from the package's folder.
   const from = process.env.INIT_CWD || process.cwd();
   const environment = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
-  // A path is relative to where the command was typed; "fixture", which the package scripts name, and its model are
-  // found in the toolchain from anywhere.
+  // A path is relative to where the command was typed; "fixture", which the package scripts name, is found in the
+  // toolchain from anywhere, and so is the path of a model given with --reference.
   const find = (path) => {
     const typed = resolve(from, path);
     return !existsSync(typed) && existsSync(resolve(toolchainRoot, path)) ? resolve(toolchainRoot, path) : typed;

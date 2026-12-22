@@ -162,7 +162,7 @@ the 404 page marks no section. Each section needs a page, by its slug, a site-ab
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `projects` | Yes | At least one C# project file, from the repository root with forward slashes: one for each package the reference shows |
+| `projects` | Yes | At least one C# project file, from the repository root with forward slashes and no hyphen at its start: one for each package the reference shows |
 
 The build reads the public API of these projects and its XML documentation from the library's code, and adds the
 reference's pages to the site (section 5). It loads the projects with the .NET SDK that the library's `global.json`

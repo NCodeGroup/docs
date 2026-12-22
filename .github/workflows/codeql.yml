@@ -113,11 +113,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # build-mode none builds nothing, and restores the C# projects' packages with the SDK global.json selects, which a
-      # .NET project installs with its install-dotnet action.
+      # build-mode none builds nothing, and restores the C# projects' packages with the SDK global.json selects.
       - name: Install .NET
-        if: matrix.language == 'csharp' && hashFiles('.github/actions/install-dotnet/action.yml') != ''
-        uses: ./.github/actions/install-dotnet
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Initialize CodeQL
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:

@@ -14,7 +14,8 @@ user-facing summary.
 - **R3.** A site is built with the toolchain commit the library pinned and exactly the packages that commit's lockfile
   names: the toolchain is checked out at `toolchain-ref` when the caller sets it and otherwise at `job.workflow_sha`,
   with no fallback to a branch, `pnpm install --frozen-lockfile --prod --ignore-scripts` installs the packages, and no
-  job restores or saves a cache.
+  job restores or saves a cache. The extractor that reads an API reference is built from that commit's source, with the
+  packages its project files pin exactly.
 - **R4.** The build reads a library's sample files and the files its pages include only from inside its repository: the
   content path is a relative path without `..`, each sample file is checked by its real path with every symbolic link
   on it followed, no sample is read from `bin`, `obj`, `node_modules`, `TestResults` or `.git`, and an included file is
@@ -39,15 +40,16 @@ equal to its pin: the workflow checks the input out as given.
 
 ## Threat Model
 
-The trust boundary is the build job. A library's pages, components, sample files and `site.config.json`, from a pull
-request too, and the npm packages run or are read inside it, with the permissions of R1, and only the built artifact
-crosses to the deploy job. A library's default branch is trusted as the library's own code. Out of scope: a
-compromised GitHub or npm account, a maintainer with write access to a library or to this repository acting against
+The trust boundary is the build job. A library's pages, components, sample files, projects and `site.config.json`, from
+a pull request too, and the npm and NuGet packages run or are read inside it, with the permissions of R1, and only the
+built artifact crosses to the deploy job. A library's default branch is trusted as the library's own code. Out of scope:
+a compromised GitHub or npm account, a maintainer with write access to a library or to this repository acting against
 it, and a vulnerability in a dependency itself ([SECURITY.md](../SECURITY.md)).
 
 | Threat | In scope | Countered by |
 | --- | --- | --- |
 | A pull request in a library, from a fork too, runs code in the build through a page or a component | Yes | R1: the build job's token only reads, and the job holds no secret; R2: a pull request's run never deploys |
+| Loading the projects of a library's API reference runs their build files, and restores the NuGet packages they name | Yes | R1: it happens in the build job, which already runs the library's pages and components, with a token that only reads and no secret; no cache keeps what it restores ([ADR-1040](decisions/1040-the-extractor-runs-wherever-the-site-is-built-with-the-dotnet-sdk-the-librarys-global-json-pins.md)) |
 | The layout check runs a library's built pages in the runner's Google Chrome, without its sandbox | Yes | R1: the pages run in the build job, which already runs the library's pages and components through Astro, with a token that only reads and no secret; the browser loads them from a server on 127.0.0.1 and answers each request they make to another origin itself, so they reach no other host, with a profile folder it deletes afterwards ([ADR-1013](decisions/1013-the-site-workflow-loads-each-page-in-a-browser-and-fails-an-element-that-leaves-its-content-column.md), [ADR-1029](decisions/1029-a-browser-check-answers-each-request-to-another-origin-with-a-blank-badge.md)) |
 | A pull request's build is published | Yes | R2: `deploy` runs only on the default branch, and the `github-pages` environment deploys only from that branch |
 | A run leaves files in a cache that a publishing run restores | Yes | R3: `cache-mode: none`, and `package-manager-cache: false` for `setup-node` |
@@ -71,6 +73,8 @@ Each input from a library or a caller, and the check it gets before the build us
 | Input | Check |
 | --- | --- |
 | `content-path` (the workflow's input, `DOCS_CONTENT`, `--content`) | A relative path without `..` (`resolveLibrary` in `src/library.mjs`); a symbolic link on it is followed |
+| `library-path` (the workflow's input) | None: it names a folder of the calling repository's checkout, whose workflow sets it, and the build stops when no site is there |
+| `global.json` | Parsed as JSON; a missing file or version stops the build of a site with `apiReference`, and the version reaches `dotnet` only through the file (`src/reference/extract.mjs`) |
 | `deploy` | A boolean, which publishes only together with a run on the default branch |
 | `toolchain-ref` | None: when the caller sets it, it is checked out as given, in place of `job.workflow_sha`; a library sets it only where `job.workflow_sha` is missing, and keeps it equal to its pin |
 | `site.config.json` | Parsed as JSON and checked against `schema/site.config.schema.json` by `src/json-schema.mjs`, which names each problem by its key and rejects an unknown key; `requiredHeadings` is also checked against the library's pages before the build (R5) |
@@ -106,9 +110,9 @@ Each input from a library or a caller, and the check it gets before the build us
 
 - CWE-20, improper input validation: R5 and [Input Validation](#input-validation).
 - CWE-22 and CWE-59, path traversal and link following: R4.
-- CWE-78 and CWE-94, command and code injection: `scripts/site.mjs` and `src/library.mjs` start Astro and git, and
-  `src/layout/browser.mjs` starts the browser, with a list of arguments and no shell, and the workflow's inputs reach
-  the script through `env`.
+- CWE-78 and CWE-94, command and code injection: `scripts/site.mjs` and `src/library.mjs` start Astro and git,
+  `src/reference/extract.mjs` starts `dotnet` and `src/layout/browser.mjs` starts the browser, with a list of arguments
+  and no shell, and the workflow's inputs reach the script through `env`.
 - CWE-117, improper output neutralization for logs: `readLastUpdated` in `src/library.mjs` writes only the first line
   of git's message, with `%` escaped, as a workflow command.
 - CWE-250, execution with unnecessary privileges: R1 and R2.
@@ -136,7 +140,8 @@ Each input from a library or a caller, and the check it gets before the build us
   base path on the built pages (R5); `test/build.test.mjs` and `test/browser.test.mjs` check that a built page, and the
   browser that loads it, ask no other origin for anything (R6); `test/vendor.test.mjs` runs the vendored brand files'
   check, and fails when the theme reads a custom property no vendored stylesheet defines, or a step of the brand's
-  colour ramps or type scale.
+  colour ramps or type scale; `test/extract.test.mjs` checks that a missing .NET SDK, a library with no
+  `global.json` and what stops the extractor stop a site's build (R5).
   `test/workflow.test.mjs` reads `.github/workflows/site.yml` and `pnpm-workspace.yaml` for R1 to R3: each job's
   permissions, the checkouts that keep no credentials, the deploy job that runs only from the default branch and checks
   out and runs nothing, the toolchain checked out at the pinned commit and the step that stops a run without one, the

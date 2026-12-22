@@ -1,13 +1,16 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace NCode.Docs.Extractor;
 
-/// <summary>Writes the reference model of a library's public API, or says everything that stops it (ADR-1038).</summary>
+/// <summary>
+/// Writes the reference model of a library's public API, or says everything that stops it (ADR-1038).
+/// </summary>
 internal static class Program
 {
     private const string Usage =
@@ -23,7 +26,9 @@ internal static class Program
 
     public static Task<int> Main(string[] args) => RunAsync(args, Console.Error, CancellationToken.None);
 
-    /// <summary>Runs the extractor: 0 when it wrote the model, 1 when the library stops it, 2 for wrong arguments.</summary>
+    /// <summary>
+    /// Runs the extractor: 0 when it wrote the model, 1 when the library stops it, 2 for wrong arguments.
+    /// </summary>
     public static async Task<int> RunAsync(string[] args, TextWriter error, CancellationToken cancellationToken)
     {
         string? root = null;
@@ -69,7 +74,9 @@ internal static class Program
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(output) ?? root);
-        await File.WriteAllTextAsync(output, JsonSerializer.Serialize(model, Json) + "\n", cancellationToken);
+        var text = JsonSerializer.Serialize(model, Json) + "\n";
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        await File.WriteAllTextAsync(output, text, utf8, cancellationToken);
         return 0;
     }
 }

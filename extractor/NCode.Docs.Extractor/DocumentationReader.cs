@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static NCode.Docs.Extractor.Lists;
 
 namespace NCode.Docs.Extractor;
 
@@ -389,8 +390,6 @@ internal sealed partial class DocumentationReader(Problems problems)
     }
 
     private static string Collapse(string text) => WhiteSpace().Replace(text, " ");
-
-    private static IReadOnlyList<T>? OrNull<T>(IReadOnlyList<T> list) => list.Count > 0 ? list : null;
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex WhiteSpace();

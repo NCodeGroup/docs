@@ -331,7 +331,8 @@ internal sealed class Declarations(Compilation compilation)
                 line.Keyword("return").Text(": ");
             }
 
-            var name = type.Name.EndsWith("Attribute", StringComparison.Ordinal) ? type.Name[..^9] : type.Name;
+            const string suffix = "Attribute";
+            var name = type.Name.EndsWith(suffix, StringComparison.Ordinal) ? type.Name[..^suffix.Length] : type.Name;
             line.Name(name, type.GetDocumentationCommentId());
             if (syntax.ArgumentList is { } arguments)
             {
@@ -342,7 +343,9 @@ internal sealed class Declarations(Compilation compilation)
         }
     }
 
-    /// <summary>Whether the compiler leaves the attribute out, as it does one conditional on an undefined symbol.</summary>
+    /// <summary>
+    /// Whether the compiler leaves the attribute out, as it does one conditional on an undefined symbol.
+    /// </summary>
     private static bool IsLeftOut(INamedTypeSymbol type, SyntaxTree tree)
     {
         var conditions = type.GetAttributes()

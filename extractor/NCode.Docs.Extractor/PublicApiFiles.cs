@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using Microsoft.CodeAnalysis;
 
 namespace NCode.Docs.Extractor;
@@ -15,6 +16,9 @@ internal static class PublicApiFiles
     public const string Unshipped = "PublicAPI.Unshipped.txt";
 
     private const string Removed = "*REMOVED*";
+
+    // UTF-8 with or without a byte order mark, which fails on a byte that isn't, instead of garbling a type's name.
+    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: true, throwOnInvalidBytes: true);
 
     // How the analyzer names a type: its namespace, its containing types and its type parameters.
     private static readonly SymbolDisplayFormat Format = new(
@@ -38,10 +42,28 @@ internal static class PublicApiFiles
             return;
         }
 
+        var lines = new List<(string file, string text, int line)>();
+        var unreadable = false;
+        foreach (var file in files)
+        {
+            if (LinesOf(file) is { } texts)
+            {
+                lines.AddRange(texts.Select((text, index) => (file, text, index + 1)));
+            }
+            else
+            {
+                problems.Add(file, "the file isn't valid UTF-8");
+                unreadable = true;
+            }
+        }
+
+        // One file can remove a type the other declares, so neither says enough without the other.
+        if (unreadable)
+        {
+            return;
+        }
+
         var found = ApiReader.TypesOf(compilation).Select(type => type.ToDisplayString(Format)).ToHashSet();
-        var lines = files
-            .SelectMany(file => File.ReadLines(file).Select((text, index) => (file, text, line: index + 1)))
-            .ToList();
         var removed = lines
             .Where(entry => entry.text.StartsWith(Removed, StringComparison.Ordinal))
             .Select(entry => entry.text[Removed.Length..].Trim())
@@ -59,7 +81,30 @@ internal static class PublicApiFiles
         }
     }
 
-    /// <summary>The type a line declares, or null for a member, a removal, a type of another assembly or a directive.</summary>
+    /// <summary>The lines of a file, or null when it isn't valid UTF-8.</summary>
+    private static List<string>? LinesOf(string file)
+    {
+        // Detecting the encoding would read a file with a byte order mark as UTF-8 that garbles, or as UTF-16.
+        using var reader = new StreamReader(file, Utf8, detectEncodingFromByteOrderMarks: false);
+        List<string> lines = [];
+        try
+        {
+            while (reader.ReadLine() is { } line)
+            {
+                lines.Add(line);
+            }
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
+        }
+
+        return lines;
+    }
+
+    /// <summary>
+    /// The type a line declares, or null for a member, a removal, a type of another assembly or a directive.
+    /// </summary>
     private static string? TypeOf(string line)
     {
         var text = line.Trim();

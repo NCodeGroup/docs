@@ -16,7 +16,9 @@ internal sealed class Problems(string root)
 
     public bool Any => Found.Count > 0;
 
-    /// <summary>A file's path from the repository's root with forward slashes, or whole when it is outside it.</summary>
+    /// <summary>
+    /// A file's path from the repository's root with forward slashes, or whole when it is outside it.
+    /// </summary>
     public string PathOf(string file)
     {
         var relative = Path.GetRelativePath(root, file).Replace('\\', '/');

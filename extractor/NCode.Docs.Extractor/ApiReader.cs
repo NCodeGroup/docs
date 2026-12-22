@@ -4,6 +4,7 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static NCode.Docs.Extractor.Lists;
 
 namespace NCode.Docs.Extractor;
 
@@ -100,7 +101,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         return entry;
     }
 
-    /// <summary>Reads an extension block, or null for one with no member a reader can use.</summary>
+    /// <summary>Reads an extension block, or null for one with no receiver or no member a reader can use.</summary>
     private ExtensionBlock? ReadExtension(INamedTypeSymbol block)
     {
         var members = MembersOf(block, null);
@@ -324,7 +325,9 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
 
     private static string TitleOf(ISymbol symbol) => symbol.ToDisplayString(TitleFormat);
 
-    /// <summary>A constant's value as text: a number, a character or a string without quotes, or a word of C#.</summary>
+    /// <summary>
+    /// A constant's value as text: a number, a character or a string without quotes, or a word of C#.
+    /// </summary>
     private static string ConstantOf(object? value) =>
         value switch
         {
@@ -418,7 +421,9 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         return new Source(problems.PathOf(path), span.StartLinePosition.Line + 1, last.EndLinePosition.Line + 1);
     }
 
-    /// <summary>Symbols by file, then by place in it, so a model doesn't depend on the order files are compiled in.</summary>
+    /// <summary>
+    /// Symbols by file, then by place in it, so a model doesn't depend on the order files are compiled in.
+    /// </summary>
     private IEnumerable<T> InSourceOrder<T>(IEnumerable<T> symbols)
         where T : ISymbol =>
         symbols
@@ -426,6 +431,4 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
             .OrderBy(item => problems.PathOf(item.node.SyntaxTree.FilePath), StringComparer.Ordinal)
             .ThenBy(item => item.node.SpanStart)
             .Select(item => item.symbol);
-
-    private static List<T>? OrNull<T>(List<T> list) => list.Count > 0 ? list : null;
 }

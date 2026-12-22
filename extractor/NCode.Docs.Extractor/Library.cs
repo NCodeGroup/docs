@@ -14,8 +14,8 @@ namespace NCode.Docs.Extractor;
 internal sealed partial class Library(string root, Problems problems)
 {
     /// <summary>
-    /// How long a dotnet command may take. A restore from an empty cache ends well within it, and a hung one ends before
-    /// the job that builds a site does, so the problem names it.
+    /// How long a dotnet command may take. A restore from an empty cache ends well within it, and a hung one ends
+    /// before the job that builds a site does, so the problem names it.
     /// </summary>
     public TimeSpan CommandLimit { get; init; } = TimeSpan.FromMinutes(5);
 
@@ -112,7 +112,9 @@ internal sealed partial class Library(string root, Problems problems)
         return errors.Count == 0 ? (packageId.Trim(), compilation) : null;
     }
 
-    /// <summary>The version in a project's name when it targets several frameworks, such as <c>Name(net8.0)</c>.</summary>
+    /// <summary>
+    /// The version in a project's name when it targets several frameworks, such as <c>Name(net8.0)</c>.
+    /// </summary>
     private static Version FrameworkOf(string name) =>
         Framework().Match(name) is { Success: true } match ? Version.Parse(match.Groups[1].Value) : new Version();
 

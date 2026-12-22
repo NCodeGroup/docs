@@ -13,6 +13,12 @@ namespace NCode.Docs.Extractor;
 /// <summary>Loads a library's projects with the .NET SDK its own global.json names (ADR-1040).</summary>
 internal sealed partial class Library(string root, Problems problems)
 {
+    /// <summary>
+    /// How long a dotnet command may take. A restore from an empty cache ends well within it, and a hung one ends before
+    /// the job that builds a site does, so the problem names it.
+    /// </summary>
+    public TimeSpan CommandLimit { get; init; } = TimeSpan.FromMinutes(5);
+
     /// <summary>Reads the model of the projects, given from the repository's root with forward slashes.</summary>
     public async Task<ReferenceModel> ReadAsync(IReadOnlyList<string> projects, CancellationToken cancellationToken)
     {
@@ -40,17 +46,12 @@ internal sealed partial class Library(string root, Problems problems)
         CancellationToken cancellationToken
     )
     {
-        var (exitCode, output) = await DotnetAsync(["restore", path], cancellationToken);
-        if (exitCode != 0)
+        if (
+            await DotnetAsync(path, ["restore", path], cancellationToken) is null
+            || await DotnetAsync(path, ["msbuild", path, "-getProperty:PackageId"], cancellationToken)
+                is not { } packageId
+        )
         {
-            problems.Add(path, $"dotnet restore failed:\n{output}");
-            return null;
-        }
-
-        (exitCode, output) = await DotnetAsync(["msbuild", path, "-getProperty:PackageId"], cancellationToken);
-        if (exitCode != 0)
-        {
-            problems.Add(path, $"dotnet msbuild failed:\n{output}");
             return null;
         }
 
@@ -69,19 +70,25 @@ internal sealed partial class Library(string root, Problems problems)
             problems.Add(path, $"the project doesn't load: {failure}");
         }
 
-        // A project for several frameworks is one project here for each. The newest has the whole API.
-        var project = workspace
-            .CurrentSolution.Projects.Where(candidate => candidate.FilePath == path)
-            .MaxBy(candidate => FrameworkOf(candidate.Name));
-        if (failures.Count > 0 || project?.ParseOptions is not CSharpParseOptions options)
+        if (failures.Count > 0)
         {
             return null;
         }
 
+        // A project for several frameworks is one project here for each. The newest has the whole API.
+        var project = workspace
+            .CurrentSolution.Projects.Where(candidate => candidate.FilePath == path)
+            .MaxBy(candidate => FrameworkOf(candidate.Name));
         // The compiler looks for mistakes in documentation comments only when it is told to.
-        project = project.WithParseOptions(options.WithDocumentationMode(DocumentationMode.Diagnose));
-        if (await project.GetCompilationAsync(cancellationToken) is not { } compilation)
+        if (
+            project?.ParseOptions is not CSharpParseOptions options
+            || await project
+                .WithParseOptions(options.WithDocumentationMode(DocumentationMode.Diagnose))
+                .GetCompilationAsync(cancellationToken)
+                is not { } compilation
+        )
         {
+            problems.Add(path, "the project doesn't load as a C# project");
             return null;
         }
 
@@ -102,7 +109,7 @@ internal sealed partial class Library(string root, Problems problems)
             }
         }
 
-        return errors.Count == 0 ? (output.Trim(), compilation) : null;
+        return errors.Count == 0 ? (packageId.Trim(), compilation) : null;
     }
 
     /// <summary>The version in a project's name when it targets several frameworks, such as <c>Name(net8.0)</c>.</summary>
@@ -112,10 +119,8 @@ internal sealed partial class Library(string root, Problems problems)
     [GeneratedRegex(@"\(net(\d+\.\d+)[^)]*\)$")]
     private static partial Regex Framework();
 
-    private async Task<(int ExitCode, string Output)> DotnetAsync(
-        string[] arguments,
-        CancellationToken cancellationToken
-    )
+    /// <summary>What a dotnet command on a project prints, or null when it fails or takes too long.</summary>
+    private async Task<string?> DotnetAsync(string path, string[] arguments, CancellationToken cancellationToken)
     {
         var start = new ProcessStartInfo("dotnet", arguments)
         {
@@ -125,10 +130,31 @@ internal sealed partial class Library(string root, Problems problems)
         };
         // No build server outlives the extractor, with the library's files or its output held open.
         start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(CommandLimit);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet doesn't start.");
-        var output = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        var error = process.StandardError.ReadToEndAsync(cancellationToken);
-        await process.WaitForExitAsync(cancellationToken);
-        return (process.ExitCode, await output + await error);
+        try
+        {
+            var output = process.StandardOutput.ReadToEndAsync(limit.Token);
+            var error = process.StandardError.ReadToEndAsync(limit.Token);
+            await process.WaitForExitAsync(limit.Token);
+            var text = await output + await error;
+            if (process.ExitCode == 0)
+            {
+                return text;
+            }
+
+            problems.Add(path, $"dotnet {arguments[0]} failed:\n{text}");
+        }
+        catch (OperationCanceledException)
+        {
+            // What the command started, such as a tool a target runs, would go on without it.
+            process.Kill(entireProcessTree: true);
+            await process.WaitForExitAsync(CancellationToken.None);
+            cancellationToken.ThrowIfCancellationRequested();
+            problems.Add(path, $"dotnet {arguments[0]} took longer than {CommandLimit}");
+        }
+
+        return null;
     }
 }

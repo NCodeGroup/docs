@@ -10,6 +10,21 @@ public sealed class LibraryTests : IDisposable
 {
     private const string Source = "namespace N;\n/// <summary>x</summary>\npublic class A;\n";
 
+    /// <summary>A shell command that writes to a file, again and again, and never ends.</summary>
+    private static readonly string Stall = OperatingSystem.IsWindows()
+        ? "for /l %%i in (0,0,1) do @(echo x>>alive & ping -n 2 127.0.0.1 >nul)"
+        : "while :; do echo x >> alive; sleep 0.1; done";
+
+    /// <summary>A project whose restore never ends.</summary>
+    private static readonly string StalledProject = $"""
+        <Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+          <Target Name="Stall" BeforeTargets="Restore">
+            <Exec Command="{Stall}" />
+          </Target>
+        </Project>
+        """;
+
     private static readonly string[] Projects = ["--project", "src/L/L.csproj"];
 
     private readonly string root = Directory.CreateTempSubdirectory("extractor-").FullName;
@@ -55,7 +70,7 @@ public sealed class LibraryTests : IDisposable
     [InlineData("<Project Sdk=\"Microsoft.NET.Sdk\" />", "src/L/L.csproj: dotnet restore failed:")]
     [InlineData(
         "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><ItemGroup><ProjectReference Include=\"Gone.csproj\" /></ItemGroup></Project>",
-        "src/L/L.csproj: "
+        "src/L/L.csproj: the project doesn't load: "
     )]
     [InlineData(
         "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>",
@@ -76,6 +91,64 @@ public sealed class LibraryTests : IDisposable
             StringComparison.Ordinal
         );
         Assert.False(File.Exists(Output));
+    }
+
+    [Fact]
+    public async Task ProjectInAnotherLanguage_StopsTheExtractor()
+    {
+        Write(
+            "L.vbproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """
+        );
+
+        var (exitCode, error) = await RunAsync(["--project", "src/L/L.vbproj"]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("src/L/L.vbproj: the project doesn't load as a C# project", error, StringComparison.Ordinal);
+        Assert.False(File.Exists(Output));
+    }
+
+    [Fact]
+    public async Task CommandOverItsLimit_IsAProblemThatNamesTheProjectAndTheCommand()
+    {
+        Write("L.csproj", StalledProject);
+        var problems = new Problems(root);
+        var library = new Library(root, problems) { CommandLimit = TimeSpan.FromSeconds(1) };
+
+        var model = await library.ReadAsync(["src/L/L.csproj"], TestContext.Current.CancellationToken);
+
+        Assert.Empty(model.Packages);
+        Assert.Equal(["src/L/L.csproj: dotnet restore took longer than 00:00:01"], problems.Lines());
+    }
+
+    [Fact]
+    public async Task CancelledCommand_EndsWithEveryProcessItStarted()
+    {
+        Write("L.csproj", StalledProject);
+        var alive = new FileInfo(Path.Combine(root, "src", "L", "alive"));
+        var problems = new Problems(root);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+
+        var reading = new Library(root, problems).ReadAsync(["src/L/L.csproj"], cancellation.Token);
+        while (!File.Exists(alive.FullName) && !reading.IsCompleted)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        await cancellation.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading);
+
+        // A process that outlived the command would write again in this time.
+        alive.Refresh();
+        var length = alive.Length;
+        await Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        alive.Refresh();
+        Assert.Equal(length, alive.Length);
+        Assert.False(problems.Any);
     }
 
     [Theory]

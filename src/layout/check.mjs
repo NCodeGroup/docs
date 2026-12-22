@@ -8,7 +8,7 @@
 import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
 import { listPages } from '../library.mjs';
-import { REFERENCE_FOLDER } from '../reference/pages.mjs';
+import { REFERENCE_FOLDER, WRAPS_ATTRIBUTE } from '../reference/pages.mjs';
 import { launchBrowser } from './browser.mjs';
 import { serve } from './serve.mjs';
 
@@ -176,8 +176,8 @@ function measure(inline) {
 // is opened first, so the labels it holds are measured too. An entry marked `data-wraps` that leads to a page of the
 // API reference (src/reference/pages.mjs) may take several, since a library can't give it a shorter label (ADR-1052).
 // A page's frontmatter can set `data-wraps` too (`sidebar.attrs`), so the mark alone exempts nothing. `reference` is
-// the address of the reference's folder, with the site's base path.
-function measureSidebar(reference) {
+// the address of the reference's folder, with the site's base path, and `wraps` is the attribute's name.
+function measureSidebar(reference, wraps) {
   const sidebar = document.getElementById('starlight__sidebar');
   if (!sidebar) return [];
   for (const group of sidebar.querySelectorAll('details:not([open])')) group.open = true;
@@ -186,7 +186,7 @@ function measureSidebar(reference) {
     'a > span:first-child, summary .group-label > .large, .ncode-section__name',
   )) {
     const link = label.closest('a');
-    if (link?.hasAttribute('data-wraps') && new URL(link.href).pathname.startsWith(reference)) continue;
+    if (link?.hasAttribute(wraps) && new URL(link.href).pathname.startsWith(reference)) continue;
     const range = document.createRange();
     range.selectNodeContents(label);
     // A box whose top is half a box's height or more from the top of every box before it starts a new line.
@@ -224,6 +224,7 @@ export async function checkLayout({ out, base, pages, browser }) {
     // A label that wraps is named once at each width, on the first page where it does.
     const named = new Set();
     const reference = `${base.replace(/\/$/, '')}/${REFERENCE_FOLDER}/`;
+    const labels = `(${measureSidebar})(${JSON.stringify(reference)}, ${JSON.stringify(WRAPS_ATTRIBUTE)})`;
     for (const { name, path } of pages) {
       for (const width of WIDTHS) {
         await page.setWidth(width);
@@ -232,7 +233,7 @@ export async function checkLayout({ out, base, pages, browser }) {
         const found = await page.evaluate(`document.fonts.ready.then(() => (${measure})(${width === WIDTHS[0]}))`);
         for (const problem of found) problems.push({ page: name, width, ...problem });
         if (width < RAIL_WIDTH) continue;
-        for (const { label, lines } of await page.evaluate(`(${measureSidebar})(${JSON.stringify(reference)})`)) {
+        for (const { label, lines } of await page.evaluate(labels)) {
           if (named.has(`${width} ${label}`)) continue;
           named.add(`${width} ${label}`);
           problems.push({

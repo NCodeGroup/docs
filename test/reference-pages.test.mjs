@@ -11,7 +11,8 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
+import { WRAPS_ATTRIBUTE } from '../src/reference/pages.mjs';
+import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, root, serve, visit } from './helpers.mjs';
 import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
 const BASE = '/Fixture/';
@@ -377,6 +378,14 @@ describe('an API reference of long names', () => {
     const next = at('made-up');
     const link = next.slice(next.indexOf('rel="next"'));
     assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
+  });
+
+  it("styles a namespace's entry by the attribute that marks it", () => {
+    const css = readFileSync(join(root, 'src/styles/reference.css'), 'utf8');
+    assert.ok(
+      css.includes(`.sidebar-content a[${WRAPS_ATTRIBUTE}] > span {`),
+      `src/styles/reference.css has no rule for a[${WRAPS_ATTRIBUTE}], the attribute src/reference/pages.mjs names`,
+    );
   });
 
   it("starts a namespace's label where every entry of its group starts, on each line but the first further in", {

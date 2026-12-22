@@ -11,6 +11,11 @@
 export const REFERENCE_FOLDER = 'reference/api';
 /** The address of the reference's index, from the site's root. */
 export const REFERENCE_PATH = `/${REFERENCE_FOLDER}/`;
+/**
+ * The attribute that marks a namespace's entry in the navigation, whose label may wrap (ADR-1052). A stylesheet can't
+ * import it, so src/styles/reference.css repeats it, and test/reference-pages.test.mjs holds that copy to this one.
+ */
+export const WRAPS_ATTRIBUTE = 'data-wraps';
 
 /** The sections of a namespace's page: each heading, and the kinds of type under it. */
 const TYPE_SECTIONS = [
@@ -200,15 +205,15 @@ export function referencePages(model) {
 /**
  * The navigation's entry for each namespace. A library can't give one a shorter label, so a namespace under another of
  * the reference's is labelled with the rest of its name after the outermost one's, whose entry stands above it, and a
- * label still too long for the rail wraps after a dot: `data-wraps` hands both to src/styles/reference.css and the
- * layout check, and `title` holds the whole name (ADR-1052).
+ * label still too long for the rail wraps after a dot: `WRAPS_ATTRIBUTE` hands both to src/styles/reference.css and
+ * the layout check, and `title` holds the whole name (ADR-1052).
  */
 function namespaceEntries(namespaces) {
   return namespaces.map(({ name, path }) => {
     const outermost = namespaces.find((other) => name.startsWith(`${other.name}.`));
     const label = outermost ? name.slice(outermost.name.length + 1) : name;
     // Starlight writes a label as text, so a line may break at a zero-width space, not at a <wbr>.
-    return { label: label.replaceAll('.', '.\u200b'), link: path, attrs: { title: name, 'data-wraps': true } };
+    return { label: label.replaceAll('.', '.\u200b'), link: path, attrs: { title: name, [WRAPS_ATTRIBUTE]: true } };
   });
 }
 

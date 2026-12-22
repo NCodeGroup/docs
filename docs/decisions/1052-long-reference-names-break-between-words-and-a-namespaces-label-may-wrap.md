@@ -44,8 +44,9 @@ the navigation leaves out the start it shares with the namespace above it and ma
    `title`, and the words of a link to the previous or the next page. This amends ADR-1042.
 4. A namespace's label may take more than one line. It breaks after a dot, and its further lines stand in from the
    first, so it reads as one entry. The entry carries `data-wraps`, which the layout check leaves out of the labels it
-   measures. `site.config.json` can't set it, so ADR-1034 holds for each label a site writes. This amends ADR-1034, and
-   the consequence of
+   measures when the entry leads to a page of the reference. A page's frontmatter can set that attribute too, but no
+   page of a library has an address in the reference's folder, so ADR-1034 holds for each label a site writes. This
+   amends ADR-1034, and the consequence of
    [ADR-1049](1049-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)
    that a namespace's name on two lines fails.
 

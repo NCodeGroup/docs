@@ -246,6 +246,38 @@ public class InheritanceTests
         Assert.Equal(["File2.cs:2: the public type 'C' has no <summary>"], sources.Fail());
     }
 
+    [Theory]
+    [InlineData("/summary[")]
+    [InlineData("/summary/text()")]
+    public void InheritedComment_WhosePathIsNoXPathOfTags_StopsTheExtractor(string path)
+    {
+        using var sources = new Sources(
+            $"""
+            /// <summary>A class.</summary>
+            public class A;
+
+            /// <inheritdoc path="{path}"/>
+            public class B : A;
+
+            /// <inheritdoc/>
+            public class C : B;
+
+            /// <inheritdoc cref="C"/>
+            public class D;
+            """
+        );
+
+        var ofB = $"<inheritdoc> has the path '{path}', which is no XPath of tags: ";
+        var ofC = $"<inheritdoc> takes the documentation of 'B', in which {ofB}";
+        var ofD = $"<inheritdoc> takes the documentation of 'C', in which {ofC}";
+        Assert.Collection(
+            sources.Fail(),
+            line => Assert.StartsWith($"File1.cs:4: {ofB}", line, StringComparison.Ordinal),
+            line => Assert.StartsWith($"File1.cs:7: {ofC}", line, StringComparison.Ordinal),
+            line => Assert.StartsWith($"File1.cs:10: {ofD}", line, StringComparison.Ordinal)
+        );
+    }
+
     [Fact]
     public void InheritedComment_OfAPackage_IsTextWhereItNamesWhatHasNoPage()
     {

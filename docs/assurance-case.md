@@ -78,15 +78,17 @@ Each input from a library or a caller, and the check it gets before the build us
 | `file=` blocks | Path form, real path, `.git`, size and UTF-8 (`src/includes/files.mjs`), and `from`/`to` each naming one line |
 | `_components/` files | Each `--nc-` token read is one the brand defines and is no ramp or scale step (`src/brand/tokens.mjs`) |
 | Sample files | `src/snippets/catalog.mjs` checks each marker's spelling, each key's form, and that no key is defined twice and no region is unclosed or empty |
+| The projects given to the extractor | Each `--project` is a file under `--root` (`extractor/NCode.Docs.Extractor/Library.cs`); loading one runs its build files and restores its packages, as `dotnet build` does, so it is run only on a library's own code |
+| Documentation comments and the PublicAPI files | Well-formed XML whose every tag the model has a place for, a `<summary>` on each public type and member, and each declared type in the model ([ADR-1043](decisions/1043-the-build-fails-an-undocumented-member-a-reference-to-nothing-and-a-public-type-the-model-lacks.md), [ADR-1046](decisions/1046-the-reference-holds-what-a-packages-user-can-reach-and-a-comment-it-has-no-place-for-stops-the-build.md)) |
 | Pages | `snippet=` blocks (`src/snippets/code-block.mjs`), frontmatter through Starlight's schema, and links (R5) |
 | `scripts/site.mjs`'s arguments, `SITE_URL` and `DOCS_OUT` | `parseArgs` in strict mode and a known command; `SITE_URL` must parse as a URL; `build` and `preview` lock their output folder, so a second command that writes it stops (ADR-1017) |
 | `--browser`, `DOCS_BROWSER`, `CHROME_BIN` | Started as one executable with a list of arguments and no shell; a value with a path separator is resolved against the folder the command was typed in |
 
 ## Secure Design Principles Applied
 
-- **Economy of mechanism:** Starlight's core with one add-on; the samples, links and grammar patch are the project's
-  own code with no dependency of their own; `src/json-schema.mjs` implements only the keywords the schema uses and
-  throws on any other.
+- **Economy of mechanism:** Starlight's core with one add-on; the samples, links and grammar patch are the project's own
+  code with no dependency of their own; `src/json-schema.mjs` implements only the keywords the schemas use and throws on
+  any other.
 - **Fail-safe defaults:** `deploy` is false unless the caller sets it, and only the default branch publishes; a run
   that knows no toolchain commit stops instead of taking a branch; an unknown key in `site.config.json` is an error; a
   sample or a link the build cannot place stops it (R5).
@@ -119,7 +121,7 @@ Each input from a library or a caller, and the check it gets before the build us
 - **Gate:** CI runs the file-header check (`./.template/Test-FileHeaders.ps1`), Biome's format and lint check
   (`pnpm run lint`), the tests and the coverage check below on every pull request (`.github/workflows/ci.yml`).
 - **Tests and coverage:** `pnpm run test` builds the fixture library and broken copies of it, and CI fails when the
-  tests cover less than 90% of the statements or 80% of the branches of the toolchain's code;
+  tests cover less than 90% of the statements or 80% of the branches of the toolchain's code, the extractor's included;
   `.github/workflows/tag-release.yml` runs CI again on each release's commit before it tags it
   ([ADR-0026](decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md)).
 - **Requirements under test:** `test/config.test.mjs` checks R4, a content path, a samples glob, a symbolic link or a
@@ -151,7 +153,8 @@ Each input from a library or a caller, and the check it gets before the build us
 - **Dependencies:** pinned, and moved by reviewed updates
   ([ADR-0008](decisions/project-template/0008-external-inputs-are-pinned-and-kept-current.md)) that wait three days for
   a new version ([ADR-0009](decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)). Dependabot
-  proposes the updates.
+  proposes the updates. The extractor's NuGet packages are pinned exactly in its project files and come from nuget.org
+  alone (`extractor/nuget.config`).
 - **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, coordinated disclosure and credit.
 
 ## Security Reviews

@@ -108,7 +108,7 @@ jobs:
           persist-credentials: false
 
       - name: Review
-        uses: NCodeGroup/code-review@2b8eb71ab725d970494bb3100a81f503034e0979 # v1.9.1
+        uses: NCodeGroup/code-review@dcf3d8f1deab5224bfee676f009563e61622f784 # v1.10.0
         with:
           app-private-key: ${{ secrets.NCODE_REVIEW_APP_PRIVATE_KEY }}
           bedrock-api-key: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
@@ -138,7 +138,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Record the outcomes
-        uses: NCodeGroup/code-review@2b8eb71ab725d970494bb3100a81f503034e0979 # v1.9.1
+        uses: NCodeGroup/code-review@dcf3d8f1deab5224bfee676f009563e61622f784 # v1.10.0
         with:
           app-private-key: ${{ secrets.NCODE_REVIEW_APP_PRIVATE_KEY }}
           review-forks: true

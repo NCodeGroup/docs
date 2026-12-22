@@ -5,6 +5,7 @@
 // css/reference.css (ADR-1045). They are strings, not components, because white space counts in them: a declaration
 // is code, and a type stands against the punctuation of its sentence.
 import { escapeHtml } from '../html.mjs';
+import { breakWords, LONGEST } from '../word-breaks.mjs';
 import { textOf } from './pages.mjs';
 
 /** The class of each kind of part in a declaration, a listing's own; what has none is the listing's text. */
@@ -30,6 +31,29 @@ const KEYWORD_TYPES = {
   ulong: 'UInt64',
   ushort: 'UInt16',
 };
+
+/**
+ * Where a word of a long name starts: after a `.`, `_`, `:`, `-` or `/` that follows a letter or digit, after an opening
+ * bracket, where a lowercase letter or a digit meets a capital, and before the capital that starts a word after an
+ * acronym. One capital alone is no acronym, so the `I` of `IConfiguration` stays with its name.
+ */
+const WORD_START =
+  /(?<=[\p{L}\p{N}][._:/-]+)(?=[^\s._:/-])|(?<=[(<[])(?=[\p{L}\p{N}])|(?<=[\p{Ll}\p{N}])(?=\p{Lu})|(?<=\p{Lu}{2})(?=\p{Lu}\p{Ll})/u;
+
+/**
+ * Text as HTML that fits a narrow column: a run of it with no space in it, longer than a column has to be, gets a
+ * `<wbr>` between its words. To a browser `AddKeyProvider(IConfiguration)` is one word, which it runs past the column
+ * or breaks at any letter. A run of `whole` characters or fewer stays whole, so a table never squeezes a short name
+ * (ADR-1052).
+ * @param {string} text
+ * @param {number} [whole]
+ * @returns {string}
+ */
+export const breakableHtml = (text, whole = LONGEST) =>
+  text
+    .split(/(?<=\s)(?=\S)/)
+    .map((run) => (run.trimEnd().length > whole ? breakWords(run, WORD_START) : [run]).map(escapeHtml).join('<wbr>'))
+    .join('');
 
 /** The first words of a value's description that start it in lowercase once it follows its type and a colon. */
 const SENTENCE_START = /^(?:A|An|The|Whether|How|What|When|Where|Which)\b/;
@@ -99,23 +123,29 @@ export function referenceMarkup({ entryPage, learnPage, link }) {
       if (keyword && rest.length === 0) keyword.page = pageOf(`T:System.${KEYWORD_TYPES[keyword.text]}`);
     }
     const pages = linked.filter(({ page }) => page);
-    if (pages.length === 0) return `<code>${escapeHtml(textOf(line))}</code>`;
-    if (pages.length === 1) return `<a href="${pages[0].page}">${escapeHtml(textOf(line))}</a>`;
+    const name = textOf(line);
+    if (pages.length === 0) return `<code>${breakableHtml(name)}</code>`;
+    if (pages.length === 1) return `<a href="${pages[0].page}">${breakableHtml(name)}</a>`;
+    // The names stand against each other, so a long type may also break after the bracket or the dot between two.
+    const long = name.split(/\s/).some((run) => run.length > LONGEST);
     return linked
-      .map(({ page, text }) => (page ? `<a href="${page}">${escapeHtml(text)}</a>` : escapeHtml(text)))
+      .map(({ page, text }) => {
+        if (page) return `<a href="${page}">${breakableHtml(text)}</a>`;
+        return `${breakableHtml(text)}${long && /[(<[.]$/.test(text) ? '<wbr>' : ''}`;
+      })
       .join('');
   };
 
   const inline = (node, whole) => {
     switch (node.kind) {
       case 'text':
-        return escapeHtml(node.text);
+        return breakableHtml(node.text);
       case 'code':
       case 'keyword':
-        return `<code>${escapeHtml(node.text)}</code>`;
+        return `<code>${breakableHtml(node.text)}</code>`;
       case 'paramref':
       case 'typeparamref':
-        return `<code>${escapeHtml(node.name)}</code>`;
+        return `<code>${breakableHtml(node.name)}</code>`;
       case 'strong':
         return `<strong>${inlines(node.content)}</strong>`;
       case 'emphasis':
@@ -137,10 +167,13 @@ export function referenceMarkup({ entryPage, learnPage, link }) {
     const text = inlines(content);
     return page && !hasLink(content) ? `<a href="${page}">${text}</a>` : text;
   };
-  /** What a reference names: its name as C# writes it, in code, and a link to its page when it has one. */
-  const symbol = ({ id, name }) => {
+  /**
+   * What a reference names: its name as C# writes it, in code, and a link to its page when it has one. `whole` is
+   * `breakableHtml`'s.
+   */
+  const symbol = ({ id, name }, whole) => {
     const page = pageOf(id);
-    const code = `<code>${escapeHtml(name)}</code>`;
+    const code = `<code>${breakableHtml(name, whole)}</code>`;
     return page ? `<a href="${page}">${code}</a>` : code;
   };
 
@@ -198,7 +231,7 @@ export function meaning({ obsolete, experimental }) {
 /** The sentence that says what the members of an extension block are called on: a value, the type itself, or either. */
 export function calledOn({ receiver, members }) {
   const name = textOf(receiver.type);
-  const code = `<code>${escapeHtml(name)}</code>`;
+  const code = `<code>${breakableHtml(name)}</code>`;
   if (!receiver.name) return `Each member below is called on the type ${code}.`;
   const onType = members.some((member) => member.static || member.kind === 'operator');
   return `Each member below is called on ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${code}${onType ? ', or on the type for a static member' : ''}.`;

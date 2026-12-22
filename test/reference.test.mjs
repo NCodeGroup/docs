@@ -10,7 +10,16 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { listPages, resolveLibrary } from '../src/library.mjs';
 import { sourceUrl } from '../src/links/source-links.mjs';
-import { calledOn, dotnetPage, kindOf, marks, meaning, plainText, referenceMarkup } from '../src/reference/markup.mjs';
+import {
+  breakableHtml,
+  calledOn,
+  dotnetPage,
+  kindOf,
+  marks,
+  meaning,
+  plainText,
+  referenceMarkup,
+} from '../src/reference/markup.mjs';
 import { MODEL_VERSION, readReference } from '../src/reference/model.mjs';
 import { memberName, namedType, referencePages } from '../src/reference/pages.mjs';
 import { fixture, fixtureModel, root, work } from './helpers.mjs';
@@ -323,6 +332,22 @@ describe('the markup of the API reference', () => {
     );
     assert.equal(markup.symbol({ id: 'M:Other.Run', name: 'Other.Run()' }), '<code>Other.Run()</code>');
     assert.equal(markup.inlines([{ kind: 'see', target: key }]), '<a href="/Base/key/"><code>Key</code></a>');
+  });
+
+  it('breaks a name too long for a narrow column between its words, and keeps a shorter one whole', () => {
+    const broken = (words, whole) => breakableHtml(words, whole).replaceAll('<wbr>', '|');
+    assert.equal(broken('Vault.Rent(int, out Span<byte>)'), 'Vault.Rent(int, out Span&lt;byte&gt;)');
+    assert.equal(broken('AddKeyProvider(IConfiguration)'), 'Add|Key|Provider(|IConfiguration)');
+    assert.equal(broken('IXMLHttpRequestFactory'), 'IXML|Http|Request|Factory');
+    assert.equal(broken('Set the option Keys:Remote_Providers:Main1'), 'Set the option Keys:|Remote_|Providers:|Main1');
+    assert.equal(broken('0123456789abcdef0123456789abcdef'), '0123456789abcdef0123|456789abcdef');
+    assert.equal(broken('ArgumentOutOfRangeException', 28), 'ArgumentOutOfRangeException');
+  });
+
+  it('breaks a type of several names between them too, when it is long', () => {
+    const line = [named('Dictionary', 'T:Key'), text('<'), named('ContainerName', 'T:Key'), text('>')];
+    const link = (name) => `<a href="/Base/key/">${name}</a>`;
+    assert.equal(markup.type(line), `${link('Dictionary')}&lt;<wbr>${link('ContainerName')}&gt;`);
   });
 
   it('refuses a part of a sentence it does not know', () => {

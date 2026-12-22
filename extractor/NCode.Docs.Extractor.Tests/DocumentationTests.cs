@@ -33,6 +33,10 @@ public class DocumentationTests
         "<code lang=\"json\">\n///   {\n///     \"a\": 1 &lt; 2\n///\n///   }\n/// </code>",
         """[{"kind":"codeBlock","language":"json","text":"{\n  \"a\": 1 < 2\n\n}"}]"""
     )]
+    [InlineData(
+        "<code lang=\"json\">\r\n///   {\r\n///     \"a\": 1 &lt; 2\r\n///\r\n///   }\r\n/// </code>",
+        """[{"kind":"codeBlock","language":"json","text":"{\n  \"a\": 1 < 2\n\n}"}]"""
+    )]
     [InlineData("<code><!" + "[CDATA[a < b]]></code>", """[{"kind":"codeBlock","text":"a < b"}]""")]
     [InlineData(
         "<list type=\"table\"><listheader><term>A</term><description>B</description></listheader><item><term>1</term><description>2</description></item></list>",

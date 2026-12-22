@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 
 namespace NCode.Docs.Extractor.Tests;
@@ -49,11 +50,11 @@ public sealed class LibraryTests : IDisposable
         var (exitCode, error) = await RunAsync(Projects);
 
         Assert.Equal((0, ""), (exitCode, error));
-        using var model = JsonDocument.Parse(
-            await File.ReadAllTextAsync(Output, TestContext.Current.CancellationToken)
+        var model = JsonElement.Parse(
+            await File.ReadAllTextAsync(Output, Encoding.UTF8, TestContext.Current.CancellationToken)
         );
-        var package = model.RootElement.GetProperty("packages")[0];
-        Assert.Equal(1, model.RootElement.GetProperty("version").GetInt32());
+        var package = model.GetProperty("packages")[0];
+        Assert.Equal(1, model.GetProperty("version").GetInt32());
         Assert.Equal("N.Package", package.GetProperty("name").GetString());
         Assert.Equal("src/L/L.csproj", package.GetProperty("project").GetString());
         Assert.Equal(

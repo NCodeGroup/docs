@@ -11,16 +11,23 @@ public class PublicApiFilesTests
     private const string Library =
         "namespace N;\n/// <summary>x</summary>\npublic class A<T>\n{\n/// <summary>x</summary>\npublic class B;\n}";
 
-    [Fact]
-    public void Types_AreComparedAndMembersAreNot()
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void Types_AreComparedAndMembersAreNot(string newLine)
     {
         using var sources = new Sources(Library);
         Write(
             sources,
             PublicApiFiles.Shipped,
             "#nullable enable\nN.A<T>\nN.A<T>.B\nN.A<T>.A() -> void\nN.Old\n~N.A<T>.extension(string)\n(forwarded, contained in M) N.Moved\n"
+                .ReplaceLineEndings(newLine)
         );
-        Write(sources, PublicApiFiles.Unshipped, "*REMOVED*N.Old\n\n[X001]N.New\nN.Gone\n");
+        Write(
+            sources,
+            PublicApiFiles.Unshipped,
+            "*REMOVED*N.Old\n\n[X001]N.New\nN.Gone\n".ReplaceLineEndings(newLine)
+        );
 
         PublicApiFiles.Check(Path.Combine(sources.Root, "Library.csproj"), sources.Compile(), sources.Problems);
 

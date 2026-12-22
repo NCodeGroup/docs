@@ -38,10 +38,14 @@ const SENTENCE_START = /^(?:A|An|The|Whether|How|What|When|Where|Which)\b/;
 const hasLink = (nodes) =>
   nodes.some((node) => node.kind === 'link' || node.kind === 'see' || (node.content && hasLink(node.content)));
 
-/** The words of a link, where each reference is its own words or its name in code: one link cannot hold another. */
+/**
+ * The words of a link, where each reference and each link is its own words, or its name in code or its address when
+ * it has no words: one link cannot hold another.
+ */
 const unlinked = (nodes) =>
   nodes.flatMap((node) => {
     if (node.kind === 'see') return node.content ? unlinked(node.content) : { kind: 'code', text: node.target.name };
+    if (node.kind === 'link') return node.content ? unlinked(node.content) : { kind: 'text', text: node.href };
     return node.content ? { ...node, content: unlinked(node.content) } : node;
   });
 

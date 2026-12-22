@@ -303,6 +303,17 @@ describe('the markup of the API reference', () => {
     assert.equal(markup.seeAlso({ href: '/a/', content }), `[/a/|${words}|true]`);
   });
 
+  it('writes a link inside a link as its words, or as its address when it has none', () => {
+    const content = [
+      { kind: 'link', href: '/b/', content: [text('b')] },
+      text(' and '),
+      { kind: 'emphasis', content: [{ kind: 'link', href: '/c/' }] },
+    ];
+    const words = 'b and <em>/c/</em>';
+    assert.equal(markup.inlines([{ kind: 'link', href: '/a/', content }]), `[/a/|${words}|true]`);
+    assert.equal(markup.seeAlso({ href: '/a/', content }), `[/a/|${words}|true]`);
+  });
+
   it('shows what a reference names as code, and links it when its page is known', () => {
     const lazy = { id: 'T:System.Lazy`1', name: 'Lazy<T>' };
     assert.equal(markup.symbol(key), '<a href="/Base/key/"><code>Key</code></a>');

@@ -34,8 +34,9 @@ is ever a file.**
    learn.microsoft.com, or, for any other type of the `System` namespace, such as the one a C# keyword names, to the
    address learn.microsoft.com forms from its ID. A type with none of these is code with no link. A `cref` shows the
    name its target has in the model, in code, or the words its author gave it. It is linked in the same way, and one
-   that names a member of the library leads to the member's anchor on its type's page. A `cref` among the words of
-   another link has no link of its own, since a link cannot stand inside another.
+   that names a member of the library leads to the member's anchor on its type's page. A link, or a `cref`, among the
+   words of another link is its own words, or its name or its address when it has none, since a link cannot stand
+   inside another.
 5. A page of the site links into the reference as it links any page, and one that names a page or an anchor the
    reference does not have stops the build. After the build, each link on a reference page that names a heading is
    checked against the page it leads to.
@@ -59,7 +60,8 @@ is ever a file.**
   extractor, and a test fails until they agree.
 - A renamed member or parameter type changes its anchor, and the build names each page of the site that links the
   old one.
-- The pages show what each `cref` names as its name in code, which the extractor resolves
+- The pages show what each `cref` names as its name in code, or as the words its author gave it, and the extractor
+  resolves what it names
   ([ADR-1048](1048-the-model-holds-resolved-references-and-what-an-inheritdoc-takes.md)), so a reader sees a name as C#
   writes it.
 

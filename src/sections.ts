@@ -8,7 +8,7 @@ import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 import { siteAbsolute } from './links/base-links.mjs';
 
 // The key under which Starlight's `SidebarRestorePoint` (`@astrojs/starlight/components/SidebarRestorePoint.astro`,
-// Starlight 0.43.2) keeps its running group index in `Astro.locals`. It is a private key of Starlight's, named here
+// Starlight 0.43.3) keeps its running group index in `Astro.locals`. It is a private key of Starlight's, named here
 // once; the saved-state index test in test/product.test.mjs fails when a Starlight release changes it.
 export const groupIndexKey = Symbol.for('starlight-sidebar-group-index');
 

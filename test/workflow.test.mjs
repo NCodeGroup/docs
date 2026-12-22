@@ -103,4 +103,16 @@ describe('the site workflow and the pnpm settings', () => {
     assert.match(workspace, /^saveExact: true$/m);
     assert.match(workspace, /^allowBuilds:\n(?: {2}#.*\n)* {2}fsevents: false$/m);
   });
+
+  it('lock one version of @astrojs/markdown-satteri, the one package.json names (ADR-1000)', () => {
+    // Each locked version is a `  '@astrojs/markdown-satteri@<version>':` key of pnpm-lock.yaml.
+    const lock = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
+    const versions = [...lock.matchAll(/^ {2}'@astrojs\/markdown-satteri@(\d[^'(]*)/gm)].map((match) => match[1]);
+    const { dependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    assert.deepEqual(
+      [...new Set(versions)],
+      [dependencies['@astrojs/markdown-satteri']],
+      'astro, Starlight and package.json do not share one version of @astrojs/markdown-satteri',
+    );
+  });
 });

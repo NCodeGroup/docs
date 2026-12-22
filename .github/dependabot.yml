@@ -37,6 +37,14 @@ updates:
       npm-security:
         applies-to: security-updates
         patterns: ["*"]
+    # astro 7.5 takes @astrojs/markdown-satteri 0.5, while @astrojs/starlight and starlight-links-validator take 0.4, so
+    # astro stays on 7.4 and the package on 0.4, the newest that share one copy (ADR-1000). #179 tracks removing
+    # these rules once both take 0.5. Patches and security updates still come.
+    ignore:
+      - dependency-name: astro
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@astrojs/markdown-satteri"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   # The packages of the API reference's extractor and of its tests (ADR-1039).
   - package-ecosystem: nuget
     directories:

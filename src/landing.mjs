@@ -23,7 +23,7 @@ export const SECTIONS = Object.freeze([
 export const LANDING_SLUG = 'index';
 
 /**
- * Whether a route entry is the landing page. It is the same page as LANDING_SLUG at render time: Starlight 0.43.2's
+ * Whether a route entry is the landing page. It is the same page as LANDING_SLUG at render time: Starlight 0.43.3's
  * normalizeIndexSlug in node_modules/@astrojs/starlight/dist/utils/routing/index.js maps the root index's id `index`
  * to '', a folder's index keeps its folder's id, such as guides, and the 404 page's id is 404; the site is not
  * multilingual, so no locale's root index has another id.

@@ -1,0 +1,57 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// Every page of a site's API reference (ADR-1042): its index, a page for each namespace and a page for each type. The
+// route is the toolchain's own, which src/integration.mjs injects for a site with a reference, and each page goes
+// through StarlightPage, as src/pages/404.astro does, so it has the site's frame, navigation and search. The head is
+// handed to PageTitle.astro and the middleware through Astro.locals, since StarlightPage takes a title that is text.
+import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { site } from 'virtual:ncode-docs/site';
+import Head from '../components/reference/Head.astro';
+import NameList from '../components/reference/NameList.astro';
+import { fileOnGitHub, packagePage, pages } from '../components/reference/reference';
+import TypePage from '../components/reference/TypePage.astro';
+import { sitePath } from '../components/text';
+import { kindOf, plainText } from '../reference/markup.mjs';
+import { REFERENCE_PATH } from '../reference/pages.mjs';
+
+export function getStaticPaths() {
+  return pages.map((page) => ({
+    params: { page: page.path.slice(REFERENCE_PATH.length, -1) || undefined },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const [first] = page.type?.documentation.summary ?? [];
+const descriptions = {
+  index: `The public API of ${site.product}, a page for each namespace and each type.`,
+  namespace: `The public types of the ${page.name} namespace.`,
+  type: first?.kind === 'paragraph' ? plainText(first.content) : `The public API of ${page.name}.`,
+};
+const title = { index: page.name, namespace: `${page.name} namespace`, type: page.type && `${page.name} ${kindOf(page.type)}` };
+const counted = (count) => `${count} ${count === 1 ? 'type' : 'types'}`;
+
+Astro.locals.ncodeReference = { Head, page };
+---
+
+<StarlightPage
+  frontmatter={{ title: title[page.kind], description: descriptions[page.kind] }}
+  headings={page.sections.map((section) => ({ depth: 2, slug: section.id, text: section.title }))}
+>
+  {page.kind === 'type' && <TypePage page={page} />}
+  {page.kind === 'namespace' && page.sections.map((section) => (<>
+    <AnchorHeading level={2} id={section.id}>{section.title}</AnchorHeading>
+    <NameList entries={section.types.map(({ path, name, type }) => ({ href: sitePath(path), name, entry: type, blocks: type.documentation.summary }))} />
+  </>))}
+  {page.kind === 'index' && page.sections.map((section) => (<>
+    <AnchorHeading level={2} id={section.id}>{section.title}</AnchorHeading>
+    <dl class="refmeta not-content">
+      <div class="refmeta__item"><dt>Package</dt><dd><a href={packagePage(section.name)}>{section.name}</a></dd></div>
+      <div class="refmeta__item"><dt>Project</dt><dd><a href={fileOnGitHub(section.project)}>{section.project.split('/').at(-1)}</a></dd></div>
+    </dl>
+    <NameList entries={section.namespaces.map(({ page: { path, name }, count }) => ({ href: sitePath(path), name, text: counted(count) }))} />
+  </>))}
+</StarlightPage>

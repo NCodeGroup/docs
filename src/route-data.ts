@@ -28,9 +28,11 @@ export const onRequest = defineRouteMiddleware((context) => {
   const filePath = entry.filePath?.replaceAll('\\', '/');
   // src/pages/404.astro renders the 404 page through StarlightPage, which names every page's file
   // <id>.md, so its file is the library's own 404.mdx or 404.md (site.notFoundPage), or undefined
-  // for the toolchain's page, which has no file in the library.
-  const file =
-    entry.id === '404'
+  // for the toolchain's page, which has no file in the library. No page of the API reference has one either: it is
+  // drawn from the library's code (src/pages/reference.astro).
+  const file = context.locals.ncodeReference
+    ? undefined
+    : entry.id === '404'
       ? site.notFoundPage
       : filePath?.startsWith(site.mount)
         ? filePath.slice(site.mount.length)

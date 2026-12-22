@@ -100,8 +100,9 @@ pre {
 }
 
 /* A value in a sentence: the mono face on the brand's code tint, with no edge, so a paragraph that names many stays
-   text (NCodeGroup/brand ADR-1016). */
-.sl-markdown-content code:not(:where(.not-content *, pre *)) {
+   text (NCodeGroup/brand ADR-1016). So is one in a page's lead, and in the lists and tables of the API reference. */
+.sl-markdown-content code:not(:where(.not-content *, pre *)),
+:is(.ncode-lead, .refmeta, .reflist, .reftable) code:not(pre *) {
   padding: 0.14em 0.38em;
   border-radius: var(--nc-radius-plate);
   background: var(--nc-color-code-tint);
@@ -109,12 +110,13 @@ pre {
   font-size: 0.84em;
 }
 
-.sl-markdown-content a:not(:where(.not-content *)) {
+/* The link to a member's source, in the API reference, keeps the brand's quieter ink. */
+.sl-markdown-content a:not(:where(.not-content *, .refmember__source)) {
   color: var(--nc-color-primary-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.sl-markdown-content a:hover:not(:where(.not-content *)) {
+.sl-markdown-content a:hover:not(:where(.not-content *, .refmember__source)) {
   color: var(--nc-color-primary-text);
   text-decoration-thickness: 2px;
 }

@@ -250,8 +250,20 @@ describe('the markup of the API reference', () => {
     assert.equal(markup.inlines([link]), '[/a/|undefined|true]');
     assert.equal(markup.inlines([{ ...link, content: [text('b')] }, text('.')]), '[/a/|b|false].');
     assert.equal(markup.seeAlso({ href: '/a/' }), '[/a/|undefined|true]');
-    assert.equal(markup.seeAlso({ target: key, content: [text('the key')] }), 'the key');
     assert.equal(markup.seeAlso({ target: key }), '<a href="/Base/key/"><code>Key</code></a>');
+  });
+
+  it('links the words an author gave a reference when its page is known, and never inside another link', () => {
+    const run = { id: 'M:Other.Run', name: 'Other.Run()' };
+    assert.equal(markup.seeAlso({ target: key, content: [text('the key')] }), '<a href="/Base/key/">the key</a>');
+    assert.equal(markup.inlines([{ kind: 'see', target: key, content: [text('it')] }]), '<a href="/Base/key/">it</a>');
+    assert.equal(markup.seeAlso({ target: run, content: [text('run it')] }), 'run it');
+    const inside = { kind: 'emphasis', content: [{ kind: 'link', href: '/a/' }] };
+    assert.equal(markup.seeAlso({ target: key, content: [inside] }), '<em>[/a/|undefined|true]</em>');
+    assert.equal(
+      markup.seeAlso({ target: key, content: [{ kind: 'see', target: run, content: [text('run')] }] }),
+      'run',
+    );
   });
 
   it('shows what a reference names as code, and links it when its page is known', () => {

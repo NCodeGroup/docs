@@ -251,8 +251,10 @@ describe('an API reference of what the fixture has none of', () => {
     assert.match(html, /<a href="\/Fixture\/start\/quick-start\/">Quick start<\/a>, /);
     assert.match(
       html,
-      /<a href="https:\/\/example\.test\/a\?b=1&(?:#38|amp);c=2">elsewhere<\/a>, <code>value<\/code> and its lid\./,
+      /<a href="https:\/\/example\.test\/a\?b=1&(?:#38|amp);c=2">elsewhere<\/a>, <code>value<\/code> and /,
     );
+    // The words an author gave a reference are a link to the page of what it names.
+    assert.match(html, /and <a href="\/Fixture\/reference\/api\/made-up\/box-1-lid\/">its lid<\/a>\./);
     assert.match(
       html,
       /<ol> ?<li><strong>Open<\/strong>: <p>Take the lid off\.<\/p>.*<li><strong>Close<\/strong><\/li>/,

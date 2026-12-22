@@ -34,6 +34,10 @@ const KEYWORD_TYPES = {
 /** The first words of a value's description that start it in lowercase once it follows its type and a colon. */
 const SENTENCE_START = /^(?:A|An|The|Whether|How|What|When|Where|Which)\b/;
 
+/** Whether a sentence holds a link already, inside which another cannot stand. */
+const hasLink = (nodes) =>
+  nodes.some((node) => node.kind === 'link' || node.kind === 'see' || (node.content && hasLink(node.content)));
+
 /**
  * The page of a .NET type on learn.microsoft.com, by its documentation ID, or undefined for a type of another library.
  * @param {string} id
@@ -56,7 +60,8 @@ export const dotnetPage = (id) =>
 export function referenceMarkup({ typePage, learnPage, link }) {
   /**
    * The page of what a documentation ID names, as an attribute's value, or undefined without one: a type's page in the
-   * reference, a page the model's `links` gives, or, for the type a C# keyword names, the page its name forms.
+   * reference, a page the model's `links` gives, or, for any other type of the `System` namespace, such as the one a
+   * C# keyword names, the page its name forms.
    */
   const pageOf = (id) => {
     const page = id && (typePage(id) ?? learnPage(id) ?? dotnetPage(id));
@@ -109,12 +114,18 @@ export function referenceMarkup({ typePage, learnPage, link }) {
       case 'link':
         return link({ href: node.href, text: node.content && inlines(node.content), whole });
       case 'see':
-        return node.content ? inlines(node.content) : symbol(node.target);
+        return node.content ? words(node.target, node.content) : symbol(node.target);
       default:
         throw new Error(`The API reference draws no ${node.kind} in a sentence.`);
     }
   };
   const inlines = (nodes) => nodes.map((node) => inline(node, nodes.length === 1)).join('');
+  /** The words an author gave a reference, in a link to the page of what it names when it has one. */
+  const words = ({ id }, content) => {
+    const page = pageOf(id);
+    const text = inlines(content);
+    return page && !hasLink(content) ? `<a href="${page}">${text}</a>` : text;
+  };
   /** What a reference names: its name as C# writes it, in code, and a link to its page when it has one. */
   const symbol = ({ id, name }) => {
     const page = pageOf(id);
@@ -126,7 +137,7 @@ export function referenceMarkup({ typePage, learnPage, link }) {
   const seeAlso = ({ target, href, content }) =>
     href === undefined
       ? content
-        ? inlines(content)
+        ? words(target, content)
         : symbol(target)
       : link({ href, text: content && inlines(content), whole: true });
 

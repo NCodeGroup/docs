@@ -1,10 +1,19 @@
 #nullable enable
+NCode.Fixture.BoundedVaultLedger
+NCode.Fixture.BoundedVaultLedger.BoundedVaultLedger(int capacity) -> void
+NCode.Fixture.VaultLedger
+NCode.Fixture.VaultLedger.Find(string? label = null) -> NCode.Fixture.SealReceipt?
+NCode.Fixture.VaultLedger.Kept -> System.EventHandler<NCode.Fixture.SealReceipt!>?
+NCode.Fixture.VaultLedger.VaultLedger() -> void
+NCode.Fixture.VaultLedger.this[string! label].get -> NCode.Fixture.SealReceipt?
 NCode.Fixture.VaultMembers
 NCode.Fixture.VaultMembers.extension(NCode.Fixture.Vault!)
 NCode.Fixture.VaultMembers.extension(NCode.Fixture.Vault!).CopyTo(System.Span<byte> destination) -> void
 NCode.Fixture.VaultMembers.extension(NCode.Fixture.Vault!).IsEmpty.get -> bool
 NCode.Fixture.VaultMembers.extension<T>(System.ReadOnlySpan<T>)
 NCode.Fixture.VaultMembers.extension<T>(System.ReadOnlySpan<T>).CountOf(T value) -> int
+override NCode.Fixture.BoundedVaultLedger.Clear() -> int
+override NCode.Fixture.BoundedVaultLedger.Keep(NCode.Fixture.SealReceipt! receipt) -> void
 static NCode.Fixture.VaultMembers.CopyTo(this NCode.Fixture.Vault! vault, System.Span<byte> destination) -> void
 static NCode.Fixture.VaultMembers.CountOf<T>(this System.ReadOnlySpan<T> values, T value) -> int
 static NCode.Fixture.VaultMembers.RentKey() -> NCode.Fixture.Vault!
@@ -14,3 +23,5 @@ static NCode.Fixture.VaultMembers.extension(NCode.Fixture.Vault!).operator +(NCo
 static NCode.Fixture.VaultMembers.get_IsEmpty(NCode.Fixture.Vault! vault) -> bool
 static NCode.Fixture.VaultMembers.get_KeyLength() -> int
 static NCode.Fixture.VaultMembers.op_Addition(NCode.Fixture.Vault! left, NCode.Fixture.Vault! right) -> NCode.Fixture.Vault!
+virtual NCode.Fixture.VaultLedger.Clear() -> int
+virtual NCode.Fixture.VaultLedger.Keep(NCode.Fixture.SealReceipt! receipt) -> void

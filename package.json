@@ -16,6 +16,7 @@
     "check:vendor": "node vendor/brand/vendoring/vendor-brand.mjs --lock vendor/brand/brand.lock.json --check",
     "update:brand": "node vendor/brand/vendoring/vendor-brand.mjs --lock vendor/brand/brand.lock.json --update",
     "watch:brand": "node scripts/brand-watch.mjs --repo=NCodeGroup/docs",
+    "update:dotnet-pages": "node scripts/dotnet-pages.mjs",
     "browser": "playwright-core install --only-shell chromium",
     "test": "node --test --test-concurrency=1 --experimental-test-coverage \"--test-coverage-exclude=.work/**\" \"--test-coverage-exclude=.runs/**\" \"--test-coverage-exclude=test/**\" \"--test-coverage-exclude=vendor/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"test/*.test.mjs\"",
     "lint": "biome ci --error-on-warnings .",

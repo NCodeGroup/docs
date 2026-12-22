@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "packages": [
     {
       "name": "NCode.Fixture",
@@ -8,6 +8,138 @@
         {
           "name": "NCode.Fixture",
           "types": [
+            {
+              "id": "T:NCode.Fixture.BoundedVaultLedger",
+              "name": "BoundedVaultLedger",
+              "kind": "class",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"sealed class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"BoundedVaultLedger"},
+                  {"kind":"text","text":"("},
+                  {"kind":"keyword","text":"int"},
+                  {"kind":"text","text":" capacity) : "},
+                  {"kind":"name","text":"VaultLedger","id":"T:NCode.Fixture.VaultLedger"}
+                ]
+              ],
+              "baseType": [{"kind":"name","text":"VaultLedger","id":"T:NCode.Fixture.VaultLedger"}],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"A ledger that forgets its receipts when it is full."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":42,"lastLine":65},
+              "members": [
+                {
+                  "id": "M:NCode.Fixture.BoundedVaultLedger.#ctor(System.Int32)",
+                  "name": "BoundedVaultLedger",
+                  "kind": "constructor",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"BoundedVaultLedger"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" capacity);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "capacity",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [{"kind":"text","text":"The number of receipts it holds."}]
+                        }
+                      ]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"A ledger that forgets its receipts when it is full."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":42,"lastLine":42}
+                },
+                {
+                  "id": "M:NCode.Fixture.BoundedVaultLedger.Keep(NCode.Fixture.SealReceipt)",
+                  "name": "Keep",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"override"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"void"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Keep"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":" receipt);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "receipt",
+                      "type": [{"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"}],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The receipt to keep."}]}]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"Keeps a receipt."}]}],
+                    "remarks": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"A full ledger forgets every receipt first."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":48,"lastLine":57}
+                },
+                {
+                  "id": "M:NCode.Fixture.BoundedVaultLedger.Clear",
+                  "name": "Clear",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"override"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Clear"},
+                      {"kind":"text","text":"();"}
+                    ]
+                  ],
+                  "returns": {
+                    "type": [{"kind":"keyword","text":"int"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of receipts the ledger held."}]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"Forgets every receipt."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":60,"lastLine":64}
+                }
+              ]
+            },
             {
               "id": "T:NCode.Fixture.IVaultLedger",
               "name": "IVaultLedger",
@@ -612,9 +744,15 @@
                     "kind": "paragraph",
                     "content": [
                       {"kind":"text","text":"A vault is sealed from "},
-                      {"kind":"see","cref":"Rent(int, out Span{byte})"},
+                      {
+                        "kind": "see",
+                        "target": {
+                          "id": "M:NCode.Fixture.Vault.Rent(System.Int32,System.Span{System.Byte}@)",
+                          "name": "Vault.Rent(int, out Span<byte>)"
+                        }
+                      },
                       {"kind":"text","text":" until "},
-                      {"kind":"see","cref":"Dispose"},
+                      {"kind":"see","target":{"id":"M:NCode.Fixture.Vault.Dispose","name":"Vault.Dispose()"}},
                       {"kind":"text","text":":"}
                     ]
                   },
@@ -659,7 +797,10 @@
                 ],
                 "seealso": [
                   {"href":"/concepts/how-sealing-works/"},
-                  {"cref":"TypedVault{T}","content":[{"kind":"text","text":"A vault of values"}]}
+                  {
+                    "target": {"id":"T:NCode.Fixture.TypedVault`1","name":"TypedVault<T>"},
+                    "content": [{"kind":"text","text":"A vault of values"}]
+                  }
                 ]
               },
               "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":29,"lastLine":94},
@@ -714,7 +855,10 @@
                         "content": [
                           {"kind":"keyword","text":"true"},
                           {"kind":"text","text":" until "},
-                          {"kind":"see","cref":"Dispose"},
+                          {
+                            "kind": "see",
+                            "target": {"id":"M:NCode.Fixture.Vault.Dispose","name":"Vault.Dispose()"}
+                          },
                           {"kind":"text","text":"."}
                         ]
                       }
@@ -791,7 +935,7 @@
                     "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The secret's bytes."}]}],
                     "exceptions": [
                       {
-                        "cref": "ObjectDisposedException",
+                        "target": {"id":"T:System.ObjectDisposedException","name":"ObjectDisposedException"},
                         "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The vault is disposed."}]}]
                       }
                     ]
@@ -832,7 +976,10 @@
                           "kind": "paragraph",
                           "content": [
                             {"kind":"text","text":"The number of bytes, at most "},
-                            {"kind":"see","cref":"MaxLength"},
+                            {
+                              "kind": "see",
+                              "target": {"id":"F:NCode.Fixture.Vault.MaxLength","name":"Vault.MaxLength"}
+                            },
                             {"kind":"text","text":"."}
                           ]
                         }
@@ -868,14 +1015,17 @@
                     ],
                     "exceptions": [
                       {
-                        "cref": "ArgumentOutOfRangeException",
+                        "target": {"id":"T:System.ArgumentOutOfRangeException","name":"ArgumentOutOfRangeException"},
                         "documentation": [
                           {
                             "kind": "paragraph",
                             "content": [
                               {"kind":"paramref","name":"length"},
                               {"kind":"text","text":" is negative, or more than "},
-                              {"kind":"see","cref":"MaxLength"},
+                              {
+                                "kind": "see",
+                                "target": {"id":"F:NCode.Fixture.Vault.MaxLength","name":"Vault.MaxLength"}
+                              },
                               {"kind":"text","text":"."}
                             ]
                           }
@@ -965,6 +1115,269 @@
                     ]
                   },
                   "source": {"file":"src/NCode.Fixture/Vault.cs","firstLine":89,"lastLine":93}
+                }
+              ],
+              "extendedBy": [
+                "T:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$239115EA29624CF23294111D9298F0F4",
+                "T:NCode.Fixture.VaultMembers.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$6DB1D4E046265C3AFF4278E6B2BBC25E",
+                "T:NCode.Fixture.Streams.VaultStreams.<G>$3836EA06F9757EE97F98F9D5A9FE9587.<M>$239115EA29624CF23294111D9298F0F4"
+              ]
+            },
+            {
+              "id": "T:NCode.Fixture.VaultLedger",
+              "name": "VaultLedger",
+              "kind": "class",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"class"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultLedger"},
+                  {"kind":"text","text":" : "},
+                  {"kind":"name","text":"IVaultLedger","id":"T:NCode.Fixture.IVaultLedger"}
+                ]
+              ],
+              "interfaces": [[{"kind":"name","text":"IVaultLedger","id":"T:NCode.Fixture.IVaultLedger"}]],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [
+                      {"kind":"text","text":"Keeps the receipts of "},
+                      {
+                        "kind": "see",
+                        "target": {"id":"T:NCode.Fixture.Vault","name":"Vault"},
+                        "content": [{"kind":"text","text":"vaults"}]
+                      },
+                      {"kind":"text","text":" in memory, in a "},
+                      {"kind":"see","target":{"id":"T:System.Collections.Generic.List`1","name":"List<T>"}},
+                      {"kind":"text","text":"."}
+                    ]
+                  }
+                ],
+                "seealso": [{"target":{"id":"M:System.Collections.Generic.List`1.Add(`0)","name":"List<T>.Add(T)"}}]
+              },
+              "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":8,"lastLine":38},
+              "members": [
+                {
+                  "id": "E:NCode.Fixture.VaultLedger.Kept",
+                  "name": "Kept",
+                  "kind": "event",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"event"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"EventHandler","id":"T:System.EventHandler`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":">? "},
+                      {"kind":"name","text":"Kept"},
+                      {"kind":"text","text":";"}
+                    ]
+                  ],
+                  "value": {
+                    "type": [
+                      {"kind":"name","text":"EventHandler","id":"T:System.EventHandler`1"},
+                      {"kind":"text","text":"<"},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":">?"}
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Raised after a receipt is kept."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":13,"lastLine":13}
+                },
+                {
+                  "id": "P:NCode.Fixture.VaultLedger.Item(System.String)",
+                  "name": "this",
+                  "kind": "indexer",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"? "},
+                      {"kind":"keyword","text":"this"},
+                      {"kind":"text","text":"["},
+                      {"kind":"keyword","text":"string"},
+                      {"kind":"text","text":" label] { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "label",
+                      "type": [{"kind":"keyword","text":"string"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {"kind":"text","text":"The label, or "},
+                            {"kind":"keyword","text":"null"},
+                            {"kind":"text","text":" for any."}
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "value": {
+                    "type": [
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"?"}
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Finds the newest receipt with a label."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":16,"lastLine":16}
+                },
+                {
+                  "id": "M:NCode.Fixture.VaultLedger.Keep(NCode.Fixture.SealReceipt)",
+                  "name": "Keep",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"virtual"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"void"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Keep"},
+                      {"kind":"text","text":"("},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":" receipt);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "receipt",
+                      "type": [{"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"}],
+                      "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The receipt to keep."}]}]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"Keeps a receipt."}]}],
+                    "remarks": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"text","text":"The ledger grows until "},
+                          {
+                            "kind": "see",
+                            "target": {"id":"M:NCode.Fixture.VaultLedger.Clear","name":"VaultLedger.Clear()"}
+                          },
+                          {"kind":"text","text":"."}
+                        ]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":20,"lastLine":24}
+                },
+                {
+                  "id": "M:NCode.Fixture.VaultLedger.Find(System.String)",
+                  "name": "Find",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"? "},
+                      {"kind":"name","text":"Find"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"string"},
+                      {"kind":"text","text":"? label = "},
+                      {"kind":"keyword","text":"null"},
+                      {"kind":"text","text":");"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "label",
+                      "type": [{"kind":"keyword","text":"string"},{"kind":"text","text":"?"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [
+                            {"kind":"text","text":"The label, or "},
+                            {"kind":"keyword","text":"null"},
+                            {"kind":"text","text":" for any."}
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "returns": {
+                    "type": [
+                      {"kind":"name","text":"SealReceipt","id":"T:NCode.Fixture.SealReceipt"},
+                      {"kind":"text","text":"?"}
+                    ],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [
+                          {"kind":"text","text":"The receipt, or "},
+                          {"kind":"keyword","text":"null"},
+                          {"kind":"text","text":" when the ledger holds none."}
+                        ]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"Finds the newest receipt with a label."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":27,"lastLine":28}
+                },
+                {
+                  "id": "M:NCode.Fixture.VaultLedger.Clear",
+                  "name": "Clear",
+                  "kind": "method",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"virtual"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Clear"},
+                      {"kind":"text","text":"();"}
+                    ]
+                  ],
+                  "returns": {
+                    "type": [{"kind":"keyword","text":"int"}],
+                    "documentation": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of receipts the ledger held."}]
+                      }
+                    ]
+                  },
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"Forgets every receipt."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultLedger.cs","firstLine":32,"lastLine":37}
                 }
               ]
             },
@@ -1090,7 +1503,7 @@
                         ],
                         "exceptions": [
                           {
-                            "cref": "ArgumentException",
+                            "target": {"id":"T:System.ArgumentException","name":"ArgumentException"},
                             "documentation": [
                               {
                                 "kind": "paragraph",
@@ -1551,5 +1964,42 @@
         }
       ]
     }
+  ],
+  "links": [
+    {
+      "id": "M:System.Collections.Generic.List`1.Add(`0)",
+      "href": "https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1.add#system-collections-generic-list-1-add(-0)"
+    },
+    {
+      "id": "T:System.ArgumentException",
+      "href": "https://learn.microsoft.com/dotnet/api/system.argumentexception"
+    },
+    {
+      "id": "T:System.ArgumentOutOfRangeException",
+      "href": "https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception"
+    },
+    {
+      "id": "T:System.Collections.Generic.List`1",
+      "href": "https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1"
+    },
+    {
+      "id": "T:System.Diagnostics.CodeAnalysis.NotNullWhenAttribute",
+      "href": "https://learn.microsoft.com/dotnet/api/system.diagnostics.codeanalysis.notnullwhenattribute"
+    },
+    {"id":"T:System.EventHandler`1","href":"https://learn.microsoft.com/dotnet/api/system.eventhandler-1"},
+    {"id":"T:System.FlagsAttribute","href":"https://learn.microsoft.com/dotnet/api/system.flagsattribute"},
+    {"id":"T:System.IDisposable","href":"https://learn.microsoft.com/dotnet/api/system.idisposable"},
+    {"id":"T:System.IEquatable`1","href":"https://learn.microsoft.com/dotnet/api/system.iequatable-1"},
+    {"id":"T:System.IO.Stream","href":"https://learn.microsoft.com/dotnet/api/system.io.stream"},
+    {
+      "id": "T:System.ObjectDisposedException",
+      "href": "https://learn.microsoft.com/dotnet/api/system.objectdisposedexception"
+    },
+    {
+      "id": "T:System.ObsoleteAttribute",
+      "href": "https://learn.microsoft.com/dotnet/api/system.obsoleteattribute"
+    },
+    {"id":"T:System.ReadOnlySpan`1","href":"https://learn.microsoft.com/dotnet/api/system.readonlyspan-1"},
+    {"id":"T:System.Span`1","href":"https://learn.microsoft.com/dotnet/api/system.span-1"}
   ]
 }

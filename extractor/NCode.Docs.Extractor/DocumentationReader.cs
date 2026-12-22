@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -12,18 +13,26 @@ using static NCode.Docs.Extractor.Lists;
 namespace NCode.Docs.Extractor;
 
 /// <summary>
-/// Reads the documentation comments of a declaration as structured content (ADR-1041). It reads their syntax, not the
-/// XML the compiler makes from them, because the compiler replaces each <c>cref</c> with a documentation ID, and
-/// because the syntax knows the line of each tag.
+/// Reads the documentation comments of a declaration as structured content (ADR-1041), each reference resolved
+/// (ADR-1048). It reads their syntax, not the XML the compiler makes from them, because the syntax knows the line of
+/// each tag.
 /// </summary>
-internal sealed partial class DocumentationReader(Problems problems)
+internal sealed partial class DocumentationReader(Problems problems, Compilation compilation, References references)
 {
     private const string KnownTags =
         "summary, remarks, example, param, typeparam, returns, value, exception, seealso and inheritdoc, "
         + "and in them para, code, list, c, see, paramref, typeparamref, a, b, strong, i, em and br";
 
-    /// <summary>Reads the comments of a declaration's parts, or null when none has one.</summary>
-    public DocumentationComment? Read(IEnumerable<SyntaxNode> declarations)
+    /// <summary>Finds what a comment's <c>inheritdoc</c> tag takes.</summary>
+    private Inheritance Inheritance { get; } = new(compilation);
+
+    /// <summary>The inheritdoc tag whose documentation this reads, which its problems name.</summary>
+    private (Location At, string From)? Inherited { get; init; }
+
+    /// <summary>
+    /// Reads the comments of a declaration's parts, with what they inherit, or null when none has one.
+    /// </summary>
+    public DocumentationComment? Read(ISymbol symbol, IEnumerable<SyntaxNode> declarations)
     {
         var comments = declarations
             .Select(declaration =>
@@ -43,18 +52,139 @@ internal sealed partial class DocumentationReader(Problems problems)
         var malformed = comments.SelectMany(comment => comment.SyntaxTree.GetDiagnostics(comment)).ToList();
         foreach (var diagnostic in malformed)
         {
-            problems.Add(
+            Report(
                 diagnostic.Location,
                 $"the documentation comment cannot be read: {diagnostic.GetMessage(CultureInfo.InvariantCulture)}"
             );
         }
 
-        return ReadTags(malformed.Count > 0 ? [] : [.. comments.SelectMany(comment => comment.Content)]);
+        List<XmlNodeSyntax> nodes = malformed.Count > 0 ? [] : [.. comments.SelectMany(comment => comment.Content)];
+        var read = ReadTags(nodes);
+        var tags = nodes.Select(Tag.From).OfType<Tag>().Where(tag => tag.Name == "inheritdoc").ToList();
+        if (tags is [var tag, ..] && !TryInherit(read, symbol, tag))
+        {
+            read.InheritNothing();
+        }
+
+        foreach (var second in tags.Skip(1))
+        {
+            Report(second.Location, "a second <inheritdoc>");
+        }
+
+        return read;
     }
 
+    /// <summary>Adds to a comment what its inheritdoc tag takes, read as a comment of its own (ADR-1048).</summary>
+    private bool TryInherit(DocumentationComment comment, ISymbol symbol, Tag tag)
+    {
+        ISymbol? named = null;
+        if (tag["cref"] is not null && (named = SymbolOf(tag)) is null)
+        {
+            return false;
+        }
+
+        var result = Inheritance.Read(symbol, named, tag["path"], comment.Keys);
+        if (result.Content is not { } content)
+        {
+            Report(tag.Location, $"<inheritdoc> {result.Problem}");
+            return false;
+        }
+
+        // The tags are read as a comment is, so what the reference has no place for is told the same way.
+        var lines = string.Concat(content.Nodes().Select(node => node.ToString(SaveOptions.DisableFormatting)))
+            .ReplaceLineEndings("\n")
+            .Split('\n');
+        var tree = CSharpSyntaxTree.ParseText(
+            $"/// {string.Join("\n/// ", lines)}\nclass C;",
+            new CSharpParseOptions(LanguageVersion.Latest, DocumentationMode.Parse)
+        );
+        var nodes = tree.GetRoot()
+            .DescendantNodes(descendIntoTrivia: true)
+            .OfType<DocumentationCommentTriviaSyntax>()
+            .SelectMany(trivia => trivia.Content);
+        var reader = new DocumentationReader(problems, compilation, references)
+        {
+            Inherited = (tag.Location, result.From),
+        };
+        comment.Inherit(reader.ReadTags([.. nodes]));
+        return true;
+    }
+
+    /// <summary>
+    /// Adds a problem where the library's author can correct it: at its own place, or, in documentation the comment
+    /// inherits, at the <c>inheritdoc</c> tag that takes it.
+    /// </summary>
+    private void Report(Location location, string message)
+    {
+        if (Inherited is var (at, from))
+        {
+            problems.Add(at, $"<inheritdoc> takes the documentation of '{from}', in which {message}");
+        }
+        else
+        {
+            problems.Add(location, message);
+        }
+    }
+
+    /// <summary>The symbol a tag's cref names; when that is none, or several, it says so and gives null.</summary>
+    private ISymbol? SymbolOf(Tag tag)
+    {
+        if (tag.Cref is not { } cref)
+        {
+            return DocumentationCommentId.GetFirstSymbolForDeclarationId(tag["cref"] ?? "", compilation)
+                ?? NamesNothing();
+        }
+
+        var info = compilation.GetSemanticModel(cref.SyntaxTree).GetSymbolInfo(cref);
+        if (info.Symbol is null && info.CandidateSymbols.Length > 1)
+        {
+            Report(
+                tag.Location,
+                $"<{tag.Name}> names '{tag["cref"]}', which is more than one member: write the parameters of the one it means"
+            );
+            return null;
+        }
+
+        return info.Symbol ?? info.CandidateSymbols.FirstOrDefault() ?? NamesNothing();
+
+        ISymbol? NamesNothing()
+        {
+            Report(tag.Location, $"<{tag.Name}> names '{tag["cref"]}', which is nothing the project has");
+            return null;
+        }
+    }
+
+    /// <summary>What a tag's cref names, or null when that is nothing.</summary>
+    private Target? TargetOf(Tag tag)
+    {
+        Target target;
+        if (
+            tag.Cref is null
+            && tag["cref"] is [_, ':', _, ..] id
+            && DocumentationCommentId.GetFirstSymbolForDeclarationId(id, compilation) is null
+        )
+        {
+            // An ID can name an entry of a package this one doesn't reference.
+            target = new Target(id, id[2..]);
+        }
+        else if (SymbolOf(tag) is { } symbol)
+        {
+            target = References.TargetOf(symbol);
+        }
+        else
+        {
+            return null;
+        }
+
+        references.Add(target, problem => Report(tag.Location, $"<{tag.Name}> names {problem}"));
+        return target;
+    }
+
+    /// <summary>
+    /// Reads the tags of a comment, without what its <c>inheritdoc</c> tag takes, which depends on the tags it has.
+    /// </summary>
     private DocumentationComment ReadTags(IReadOnlyList<XmlNodeSyntax> nodes)
     {
-        InheritDoc? inheritDoc = null;
         List<IReadOnlyList<Block>> examples = [];
         List<ExceptionEntry> exceptions = [];
         List<SeeAlso> seeAlso = [];
@@ -65,7 +195,7 @@ internal sealed partial class DocumentationReader(Problems problems)
             {
                 if (!string.IsNullOrWhiteSpace(TextOf(node)))
                 {
-                    problems.Add(FirstTextOf(node), "text outside a tag: write it in <summary> or <remarks>");
+                    Report(FirstTextOf(node), "text outside a tag: write it in <summary> or <remarks>");
                 }
 
                 continue;
@@ -86,17 +216,28 @@ internal sealed partial class DocumentationReader(Problems problems)
                     }
 
                     break;
-                case "exception" when Required(tag, "cref") is { } cref:
-                    exceptions.Add(new ExceptionEntry(cref, OrNull(ReadBlocks(tag.Content))));
+                case "exception" when Required(tag, "cref") is not null:
+                    if (TargetOf(tag) is { } thrown)
+                    {
+                        exceptions.Add(new ExceptionEntry(thrown, OrNull(ReadBlocks(tag.Content))));
+                    }
+
                     break;
-                case "seealso" when tag["cref"] is not null || tag["href"] is not null:
-                    seeAlso.Add(new SeeAlso(tag["cref"], tag["href"], OrNull(ReadInlines(tag))));
+                case "seealso" when tag["cref"] is not null:
+                    if (TargetOf(tag) is { } related)
+                    {
+                        seeAlso.Add(new SeeAlso(related, null, OrNull(ReadInlines(tag))));
+                    }
+
+                    break;
+                case "seealso" when tag["href"] is { } href:
+                    seeAlso.Add(new SeeAlso(null, href, OrNull(ReadInlines(tag))));
                     break;
                 case "seealso":
-                    problems.Add(tag.Location, "<seealso> has neither a cref nor an href");
+                    Report(tag.Location, "<seealso> has neither a cref nor an href");
                     break;
                 case "inheritdoc":
-                    inheritDoc = new InheritDoc(tag["cref"], tag["path"]);
+                    // Read takes what it inherits, once the comment's own tags are known.
                     break;
                 case "param" or "typeparam" or "exception":
                     // Required has said what the tag lacks.
@@ -107,23 +248,21 @@ internal sealed partial class DocumentationReader(Problems problems)
             }
         }
 
-        var comment = new DocumentationComment
-        {
-            Documentation = new Documentation
+        var comment = new DocumentationComment(
+            new Documentation
             {
-                Inheritdoc = inheritDoc,
                 Summary = OrNull(ContentOf("summary")),
                 Remarks = OrNull(ContentOf("remarks")),
                 Examples = OrNull(examples),
                 Exceptions = OrNull(exceptions),
                 SeeAlso = OrNull(seeAlso),
-            },
-        };
+            }
+        );
         foreach (var (tag, name, location, content) in parts)
         {
             if (!comment.TryAdd(tag, name, location, content))
             {
-                problems.Add(location, $"a second <{tag}{(name is null ? "" : $" name=\"{name}\"")}>");
+                Report(location, $"a second <{tag}{(name is null ? "" : $" name=\"{name}\"")}>");
             }
         }
 
@@ -176,6 +315,7 @@ internal sealed partial class DocumentationReader(Problems problems)
         }
     }
 
+    /// <summary>Reads a block of code, without the empty lines around it and the indentation its lines share.</summary>
     private CodeBlock ReadCode(Tag tag)
     {
         var lines = TextOf(tag.Content, Unknown).Split('\n').Select(line => line.TrimEnd()).ToList();
@@ -191,7 +331,7 @@ internal sealed partial class DocumentationReader(Problems problems)
 
         if (lines.Count == 0)
         {
-            problems.Add(tag.Location, "<code> holds no code");
+            Report(tag.Location, "<code> holds no code");
         }
 
         var indent = lines
@@ -205,12 +345,13 @@ internal sealed partial class DocumentationReader(Problems problems)
         );
     }
 
+    /// <summary>Reads a list, or a table, which is a list of that type.</summary>
     private DocumentationList ReadList(Tag tag)
     {
         var style = tag["type"] ?? "bullet";
         if (style is not ("bullet" or "number" or "table"))
         {
-            problems.Add(tag.Location, $"<list type=\"{style}\">: a list's type is bullet, number or table");
+            Report(tag.Location, $"<list type=\"{style}\">: a list's type is bullet, number or table");
         }
 
         ListItem? header = null;
@@ -275,13 +416,17 @@ internal sealed partial class DocumentationReader(Problems problems)
             }
             else if (!string.IsNullOrWhiteSpace(TextOf(node)))
             {
-                problems.Add(FirstTextOf(node), $"text in <{parent.Name}> outside its tags");
+                Report(FirstTextOf(node), $"text in <{parent.Name}> outside its tags");
             }
         }
     }
 
     private List<Inline> ReadInlines(Tag tag) => Trimmed([.. tag.Content.SelectMany(ReadInline)]);
 
+    /// <summary>
+    /// Reads a text or a tag in a paragraph, or gives nothing for one that is empty or that has a problem, which it
+    /// reports.
+    /// </summary>
     private IEnumerable<Inline> ReadInline(XmlNodeSyntax node)
     {
         if (Tag.From(node) is not { } tag)
@@ -299,8 +444,8 @@ internal sealed partial class DocumentationReader(Problems problems)
                 return ReadInlines(tag) is { Count: > 0 } emphasis ? [new Emphasis(emphasis)] : [];
             case "br":
                 return [new LineBreak()];
-            case "see" or "seealso" when tag["cref"] is { } cref:
-                return [new Reference(cref, OrNull(ReadInlines(tag)))];
+            case "see" or "seealso" when tag["cref"] is not null:
+                return TargetOf(tag) is { } target ? [new Reference(target, OrNull(ReadInlines(tag)))] : [];
             case "see" or "seealso" or "a" when tag["href"] is { } href:
                 return [new Link(href, OrNull(ReadInlines(tag)))];
             case "see" when tag["langword"] is { } word:
@@ -310,7 +455,7 @@ internal sealed partial class DocumentationReader(Problems problems)
             case "typeparamref" when tag["name"] is { } name:
                 return [new TypeParameterReference(name)];
             case "see" or "seealso" or "a" or "paramref" or "typeparamref":
-                problems.Add(tag.Location, $"<{tag.Name}> names nothing");
+                Report(tag.Location, $"<{tag.Name}> names nothing");
                 return [];
             default:
                 Unknown(tag);
@@ -318,6 +463,7 @@ internal sealed partial class DocumentationReader(Problems problems)
         }
     }
 
+    /// <summary>The value of an attribute a tag needs; when the tag lacks it, it says so and gives null.</summary>
     private string? Required(Tag tag, string attribute)
     {
         if (tag[attribute] is { } value)
@@ -325,12 +471,13 @@ internal sealed partial class DocumentationReader(Problems problems)
             return value;
         }
 
-        problems.Add(tag.Location, $"<{tag.Name}> has no {attribute}");
+        Report(tag.Location, $"<{tag.Name}> has no {attribute}");
         return null;
     }
 
+    /// <summary>Reports a tag the model has no place for, so nothing an author wrote is lost unseen.</summary>
     private void Unknown(Tag tag) =>
-        problems.Add(tag.Location, $"the reference has no place for <{tag.Name}> here: it reads {KnownTags}");
+        Report(tag.Location, $"the reference has no place for <{tag.Name}> here: it reads {KnownTags}");
 
     /// <summary>The text of nodes, joined; <paramref name="unexpected"/> hears of each tag among them.</summary>
     private static string TextOf(IEnumerable<XmlNodeSyntax> nodes, Action<Tag> unexpected)
@@ -419,6 +566,9 @@ internal sealed partial class DocumentationReader(Problems problems)
                 ),
                 _ => null,
             };
+
+        /// <summary>A cref written as C#, which a documentation ID isn't.</summary>
+        public CrefSyntax? Cref => Attributes.OfType<XmlCrefAttributeSyntax>().FirstOrDefault()?.Cref;
 
         /// <summary>An attribute's value as its author wrote it, with its entities decoded.</summary>
         public string? this[string name] =>

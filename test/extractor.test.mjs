@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The extractor writes a library's public API as the model schema/api-reference.schema.json describes, and stops,
-// naming the file and the line, on a public member without documentation and on a type the model lacks. These tests
-// run it as a site's build will, on copies of the fixture. The .NET tests in extractor/ show the rest.
+// naming the file and the line, on a public member without documentation, on a reference to nothing and on a type the
+// model lacks. These tests run it as a site's build will, on copies of the fixture. The .NET tests in extractor/ show
+// the rest.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,10 +14,18 @@ import { validate } from '../src/json-schema.mjs';
 import { copyOfFixture, root, work } from './helpers.mjs';
 
 const VAULT = 'src/NCode.Fixture/Vault.cs';
+const LEDGER = 'src/NCode.Fixture/VaultLedger.cs';
 const EXPECTED = join(root, 'test', 'expected', 'fixture-api.json');
 const built = join(work, 'extractor');
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const schema = read(join(root, 'schema', 'api-reference.schema.json'));
+/** The types of the expected model, by ID. */
+const expectedTypes = () =>
+  new Map(
+    read(EXPECTED).packages.flatMap((item) =>
+      item.namespaces.flatMap((namespace) => namespace.types.map((type) => [type.id, type])),
+    ),
+  );
 
 /** Runs `dotnet` from the repository's root, whose global.json names the SDK, and leaves no build server behind. */
 function dotnet(...args) {
@@ -113,6 +122,86 @@ describe('the extractor', () => {
     assert.equal(streams[0].receiver.type[0].id, 'T:NCode.Fixture.Vault');
   });
 
+  it('gives each type the extension blocks whose receiver it is, of every package', () => {
+    const types = expectedTypes();
+    const blocks = ['T:NCode.Fixture.VaultMembers', 'T:NCode.Fixture.Streams.VaultStreams']
+      .flatMap((id) => types.get(id).extensions)
+      .filter((block) => block.receiver.type[0].id === 'T:NCode.Fixture.Vault');
+    assert.equal(blocks.length, 3);
+    assert.deepEqual(
+      types.get('T:NCode.Fixture.Vault').extendedBy,
+      blocks.map((block) => block.id),
+    );
+  });
+
+  it('gives each reference an entry of the model or a page on learn.microsoft.com', () => {
+    const targets = [];
+    const ids = new Set();
+    JSON.stringify(read(EXPECTED), (key, value) => {
+      if (key === 'target') targets.push(value.id);
+      else if (value?.id) ids.add(value.id);
+      return value;
+    });
+    assert.deepEqual(
+      targets.filter((id) => !ids.has(id)),
+      [],
+    );
+    const pages = new Map(read(EXPECTED).links.map(({ id, href }) => [id, href]));
+    const dotnet = 'https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1';
+    assert.equal(pages.get('T:System.Collections.Generic.List`1'), dotnet);
+    assert.equal(
+      pages.get('M:System.Collections.Generic.List`1.Add(`0)'),
+      `${dotnet}.add#system-collections-generic-list-1-add(-0)`,
+    );
+  });
+
+  it('takes the documentation an <inheritdoc> names from an interface, a base class and a cref', () => {
+    const types = expectedTypes();
+    const member = (type, name) => types.get(`T:NCode.Fixture.${type}`).members.find((item) => item.name === name);
+    const find = member('IVaultLedger', 'Find');
+    for (const name of ['Find', 'this']) {
+      const heir = member('VaultLedger', name);
+      assert.deepEqual(heir.documentation.summary, find.documentation.summary);
+      assert.deepEqual(heir.parameters[0].documentation, find.parameters[0].documentation);
+    }
+    const clear = member('VaultLedger', 'Clear');
+    assert.deepEqual(member('BoundedVaultLedger', 'Clear').documentation, clear.documentation);
+    assert.deepEqual(member('BoundedVaultLedger', 'Clear').returns, clear.returns);
+  });
+
+  for (const [title, name, from, to, problem] of [
+    [
+      'a cref that names nothing',
+      'cref',
+      '<see cref="Clear"/>',
+      '<see cref="Forget"/>',
+      "<see> names 'Forget', which is nothing the project has",
+    ],
+    [
+      'a <seealso> that names nothing',
+      'seealso',
+      '<seealso cref="List{T}.Add(T)"/>',
+      '<seealso cref="T:NCode.Fixture.Lost"/>',
+      "<seealso> names 'NCode.Fixture.Lost', which is neither in the reference nor in Microsoft's map of the .NET documentation",
+    ],
+    [
+      'an <inheritdoc> that names nothing',
+      'inheritdoc',
+      '    /// <summary>Forgets every receipt.</summary>\n    /// <returns>The number of receipts the ledger held.</returns>',
+      '    /// <inheritdoc/>',
+      '<inheritdoc> names nothing to inherit from: the declaration overrides and implements nothing',
+    ],
+  ]) {
+    it(`stops on ${title}`, () => {
+      let line;
+      const output = failure(`api-${name}`, (library) => {
+        line = lineOf(library, LEDGER, from.split('\n')[0]);
+        replace(library, LEDGER, from, to);
+      });
+      assert.ok(output.includes(`  ${LEDGER}:${line}: ${problem}\n`), output);
+    });
+  }
+
   it('stops on a public member without a <summary>', () => {
     let line;
     const output = failure('api-member', (library) => {
@@ -177,8 +266,8 @@ describe("the reference model's schema", () => {
 
   it('allows the version it describes alone', () => {
     assert.deepEqual(
-      changed((copy) => Object.assign(copy, { version: 2 })),
-      ['version must be one of 1'],
+      changed((copy) => Object.assign(copy, { version: 1 })),
+      ['version must be one of 2'],
     );
   });
 

@@ -9,6 +9,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- The toolchain's copy of Microsoft's map of the .NET documentation (ADR-1047). -->
+        <EmbeddedResource Include="../../vendor/dotnet/pages.tsv.br" LogicalName="pages.tsv.br" />
+    </ItemGroup>
+
+    <ItemGroup>
         <InternalsVisibleTo Include="NCode.Docs.Extractor.Tests" />
     </ItemGroup>
 </Project>

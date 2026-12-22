@@ -22,6 +22,7 @@ internal sealed partial class Library(string root, Problems problems)
     /// <summary>Reads the model of the projects, given from the repository's root with forward slashes.</summary>
     public async Task<ReferenceModel> ReadAsync(IReadOnlyList<string> projects, CancellationToken cancellationToken)
     {
+        var references = new References();
         List<Package> packages = [];
         foreach (var project in projects)
         {
@@ -33,11 +34,13 @@ internal sealed partial class Library(string root, Problems problems)
             else if (await LoadAsync(path, cancellationToken) is var (name, compilation))
             {
                 PublicApiFiles.Check(path, compilation, problems);
-                packages.Add(new Package(name, problems.PathOf(path), new ApiReader(compilation, problems).Read()));
+                var projectPath = problems.PathOf(path);
+                var namespaces = new ApiReader(compilation, problems, references).Read();
+                packages.Add(new Package(name, projectPath, namespaces));
             }
         }
 
-        return new ReferenceModel(ReferenceModel.CurrentVersion, packages);
+        return references.Resolve(packages);
     }
 
     /// <summary>A project's package name and its compilation, or null when it doesn't load or compile.</summary>
@@ -79,13 +82,10 @@ internal sealed partial class Library(string root, Problems problems)
         var project = workspace
             .CurrentSolution.Projects.Where(candidate => candidate.FilePath == path)
             .MaxBy(candidate => FrameworkOf(candidate.Name));
-        // The compiler looks for mistakes in documentation comments only when it is told to.
         if (
-            project?.ParseOptions is not CSharpParseOptions options
-            || await project
-                .WithParseOptions(options.WithDocumentationMode(DocumentationMode.Diagnose))
-                .GetCompilationAsync(cancellationToken)
-                is not { } compilation
+            project?.ParseOptions is not CSharpParseOptions
+            || WithComments(project.Solution).GetProject(project.Id) is not { } commented
+            || await commented.GetCompilationAsync(cancellationToken) is not { } compilation
         )
         {
             problems.Add(path, "the project doesn't load as a C# project");
@@ -111,6 +111,17 @@ internal sealed partial class Library(string root, Problems problems)
 
         return errors.Count == 0 ? (packageId.Trim(), compilation) : null;
     }
+
+    /// <summary>
+    /// The solution with every project's documentation comments read, those of a project the library's own one
+    /// references too, whose documentation it can inherit. The compiler reads them only when it is told to.
+    /// </summary>
+    private static Solution WithComments(Solution solution) =>
+        solution.Projects.Aggregate(solution, (changed, project) =>
+            project.ParseOptions is CSharpParseOptions options
+                ? changed.WithProjectParseOptions(project.Id, options.WithDocumentationMode(DocumentationMode.Diagnose))
+                : changed
+        );
 
     /// <summary>
     /// The version in a project's name when it targets several frameworks, such as <c>Name(net8.0)</c>.

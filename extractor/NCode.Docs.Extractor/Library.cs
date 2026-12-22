@@ -34,9 +34,9 @@ internal sealed partial class Library(string root, Problems problems)
             else if (await LoadAsync(path, cancellationToken) is var (name, compilation))
             {
                 PublicApiFiles.Check(path, compilation, problems);
-                packages.Add(
-                    new Package(name, problems.PathOf(path), new ApiReader(compilation, problems, references).Read())
-                );
+                var projectPath = problems.PathOf(path);
+                var namespaces = new ApiReader(compilation, problems, references).Read();
+                packages.Add(new Package(name, projectPath, namespaces));
             }
         }
 
@@ -84,8 +84,8 @@ internal sealed partial class Library(string root, Problems problems)
             .MaxBy(candidate => FrameworkOf(candidate.Name));
         if (
             project?.ParseOptions is not CSharpParseOptions
-            || await WithComments(project.Solution).GetProject(project.Id)!.GetCompilationAsync(cancellationToken)
-                is not { } compilation
+            || WithComments(project.Solution).GetProject(project.Id) is not { } commented
+            || await commented.GetCompilationAsync(cancellationToken) is not { } compilation
         )
         {
             problems.Add(path, "the project doesn't load as a C# project");

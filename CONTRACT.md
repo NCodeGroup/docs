@@ -785,7 +785,7 @@ node scripts/site.mjs new <library folder> [--kind library|product] [--package <
 For a site with `apiReference` (section 2), `build`, `dev` and `preview` first build this checkout's extractor and have
 it read the library's projects, which takes about 15 seconds for a small library. They need the .NET SDK the library's
 `global.json` names, and the one this toolchain's names when the two files ask for different ones, and stop before
-anything else, naming what is missing
+they copy a page, naming what is missing
 ([ADR-1051](docs/decisions/1051-a-sites-build-runs-the-extractor-itself-and-the-workflows-install-the-sdks-it-needs.md)).
 `--reference` names a reference model to draw instead, a JSON file the extractor of the same checkout wrote
 (`schema/api-reference.schema.json`): the build then runs no .NET, and a site without `apiReference` gets a reference

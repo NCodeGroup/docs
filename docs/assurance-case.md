@@ -86,9 +86,9 @@ Each input from a library or a caller, and the check it gets before the build us
 
 ## Secure Design Principles Applied
 
-- **Economy of mechanism:** Starlight's core with one add-on; the samples, links and grammar patch are the project's own
-  code with no dependency of their own; `src/json-schema.mjs` implements only the keywords the schemas use and throws on
-  any other.
+- **Economy of mechanism:** Starlight's core with one add-on; the samples, links and grammar patch are the project's
+  own code with no dependency of their own; `src/json-schema.mjs` implements only the keywords the schemas use and
+  throws on any other.
 - **Fail-safe defaults:** `deploy` is false unless the caller sets it, and only the default branch publishes; a run
   that knows no toolchain commit stops instead of taking a branch; an unknown key in `site.config.json` is an error; a
   sample or a link the build cannot place stops it (R5).

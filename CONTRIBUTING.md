@@ -8,7 +8,7 @@ A GitHub Codespace or a dev container has all of these: [.devcontainer/devcontai
 
 - Git, and PowerShell 7.6 or later (`pwsh`), in which every command here runs from the repository root.
 - Node.js, the version `.node-version` names, and pnpm: install pnpm once with `npm install --global pnpm`, and it runs the version `package.json`'s `packageManager` field names. Install the dependencies with `pnpm install --frozen-lockfile`.
-- The .NET SDK `global.json` names, or a later one of its major version, which `pnpm run test` builds and tests the API reference's extractor in `extractor/` with.
+- The .NET SDK `global.json` names, or a later patch or feature band of the same major and minor version, which `pnpm run test` builds and tests the API reference's extractor in `extractor/` with.
 - On Windows, `git config --global core.longpaths true`, once: a plan's worktree under `.claude/worktrees/` can pass Windows' 260-character path limit.
 
 ## Set Up

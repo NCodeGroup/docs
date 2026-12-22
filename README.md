@@ -409,7 +409,7 @@ that a failure, and CI sets it.
 
 Node.js is the version `.node-version` names, and pnpm the version `package.json`'s `packageManager` field names:
 install pnpm once with `npm install --global pnpm`, and it runs that version here. The tests also need the .NET SDK
-`global.json` names, or a later one of its major version.
+`global.json` names, or a later patch or feature band of the same major and minor version.
 
 ### What is in this repository
 

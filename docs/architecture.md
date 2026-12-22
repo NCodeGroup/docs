@@ -67,7 +67,7 @@ flowchart LR
   [ADR-1003](decisions/1003-links-are-written-from-the-site-root-and-the-build-proves-none-leaves-the-base-path.md)).
 - The extractor stops on a public type or member without a `<summary>`, a type the PublicAPI files declare and the model
   lacks, a project without those files, and documentation the model has no place for, never with a warning, and the
-  message names the file and the line
+  message names the file, and the line where it has one
   ([ADR-1043](decisions/1043-the-build-fails-an-undocumented-member-a-reference-to-nothing-and-a-public-type-the-model-lacks.md),
   [ADR-1046](decisions/1046-the-reference-holds-what-a-packages-user-can-reach-and-a-comment-it-has-no-place-for-stops-the-build.md)).
 - Sites use Starlight's core with one add-on, the link validator, and a package is added only for what every library's

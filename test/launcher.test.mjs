@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { fixture, root, work } from './helpers.mjs';
+import { fixture, fixtureModel, root, work } from './helpers.mjs';
 
 describe('the launcher a library copies', () => {
   const area = join(work, 'launcher');
@@ -142,7 +142,9 @@ describe('the launcher a library copies', () => {
   it('builds the fixture with this toolchain', () => {
     const out = join(work, 'out', 'launcher');
     rmSync(out, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    const result = run(join(fixture, 'build', 'site.mjs'), ['build', '--toolchain', root, '--out', out], root);
+    const result = run(join(fixture, 'build', 'site.mjs'), ['build', '--toolchain', root, '--out', out], root, {
+      DOCS_REFERENCE: fixtureModel,
+    });
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
     assert.ok(existsSync(join(out, 'index.html')), 'index.html should be written');
   });

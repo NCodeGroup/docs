@@ -6,6 +6,12 @@
   "mark": "ncode",
   "version": "v1",
   "package": { "id": "NCode.Fixture", "coverage": true, "bestPractices": "1" },
+  "apiReference": {
+    "projects": [
+      "src/NCode.Fixture/NCode.Fixture.csproj",
+      "src/NCode.Fixture.Streams/NCode.Fixture.Streams.csproj"
+    ]
+  },
   "repository": {
     "url": "https://github.com/NCodeGroup/Fixture",
     "branch": "main"
@@ -21,7 +27,6 @@
       "label": "Reference",
       "items": [
         "reference/at-a-glance",
-        "reference/api-map",
         "reference/behaviour",
         { "label": "Changelog", "link": "https://github.com/NCodeGroup/Fixture/blob/main/CHANGELOG.md" }
       ]

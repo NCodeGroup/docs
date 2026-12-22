@@ -174,6 +174,24 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     ]);
   });
 
+  it('lists the pages of the API reference after them, by address, and a page of the library there once', () => {
+    const library = copyOfFixture('layout-reference');
+    const folder = join(work, 'layout-reference');
+    rmSync(folder, { recursive: true, force: true });
+    mkdirSync(join(library, 'docs/site/reference/api'), { recursive: true });
+    writeFileSync(join(library, 'docs/site/reference/api/own.mdx'), '');
+    for (const path of ['', 'reference/api', 'reference/api/a-library/vault-1', 'reference/api/own']) {
+      mkdirSync(join(folder, path), { recursive: true });
+      writeFileSync(join(folder, path, 'index.html'), '');
+    }
+    assert.deepEqual(sitePages(resolveLibrary({ DOCS_LIBRARY: library }), folder), [
+      { name: 'docs/site/index.mdx', path: '' },
+      { name: 'docs/site/reference/api/own.mdx', path: 'reference/api/own/' },
+      { name: '/reference/api/', path: 'reference/api/' },
+      { name: '/reference/api/a-library/vault-1/', path: 'reference/api/a-library/vault-1/' },
+    ]);
+  });
+
   it('words the problems the check found', () => {
     const message = layoutMessage([
       {

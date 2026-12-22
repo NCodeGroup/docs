@@ -146,6 +146,17 @@ function decoded(text) {
   }
 }
 
+/** The HTML the built site answers a path with: the file's own, or a folder's index.html. */
+function htmlAt(path) {
+  // The read itself says that the path is a folder: a check before it could be out of date by the time of the read.
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    if (error.code !== 'EISDIR') throw error;
+    return readFileSync(join(path, 'index.html'), 'utf8');
+  }
+}
+
 /**
  * @param {string} directory The built site, whose links each have a target (`urlsWithoutTarget`).
  * @param {string} base The base path, such as /Buffers or /.
@@ -159,9 +170,7 @@ export function fragmentsWithoutTarget(directory, base) {
   const known = new Map();
   const idsOf = (address) => {
     if (!known.has(address)) {
-      const path = join(directory, ...address.split('/'));
-      const file = statSync(path).isDirectory() ? join(path, 'index.html') : path;
-      const tags = [...openingTags(readFileSync(file, 'utf8'))];
+      const tags = [...openingTags(htmlAt(join(directory, ...address.split('/'))))];
       known.set(
         address,
         new Set(tags.flatMap(({ attributes }) => attributes.filter(([name]) => name === 'id')).map(([, id]) => id)),

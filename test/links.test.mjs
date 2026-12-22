@@ -101,7 +101,8 @@ describe('the headings a page of the API reference links', () => {
     const folder = site('anchors', {
       start: '<h2 id="salt">Salt</h2><h2 id="größe">Size</h2>',
       'reference/api': `<a href="/Base/start/#salt">a</a> <a href="/Base/start/#gr%C3%B6%C3%9Fe">b</a>
-        <a href="/Base/start/">c</a> <a href="/Base/start/?q=1#nope">d</a> <a href="#own">e</a>`,
+        <a href="/Base/start/">c</a> <a href="/Base/start/?q=1#nope">d</a> <a href="#own">e</a>
+        <a href="/Base/start/index.html#salt">h</a>`,
       'reference/api/vault': '<a href="/Base/start/#nowhere">f</a> <a href="/Base/reference/api/#%">g</a>',
     });
     assert.deepEqual(

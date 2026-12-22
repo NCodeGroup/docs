@@ -1,0 +1,48 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The blocks of a documentation comment: paragraphs, code and lists, a list's items holding blocks of their own.
+// `inside` says that they stand in a cell or an item, where one paragraph alone is its text and code starts at the
+// cell's edge.
+import { Code } from '@astrojs/starlight/components';
+import { markup } from './reference';
+
+const { blocks = [], inside = false } = Astro.props;
+const alone = inside && blocks.length === 1;
+---
+
+{blocks.map((block) => {
+  if (block.kind === 'paragraph') {
+    const words = markup.inlines(block.content);
+    return alone ? <Fragment set:html={words} /> : <p set:html={words} />;
+  }
+  if (block.kind === 'codeBlock') {
+    // A comment's code with no language is the library's own.
+    return <div class:list={['reflisting', { wide: !inside }]}><Code code={block.text} lang={block.language ?? 'csharp'} /></div>;
+  }
+  if (block.style === 'table') {
+    return (
+      <div class:list={['tableframe', 'not-content', { wide: !inside }]}>
+        <table class="reftable">
+          {block.header && (
+            <thead><tr><th scope="col"><Astro.self blocks={block.header.term} inside /></th><th scope="col"><Astro.self blocks={block.header.description} inside /></th></tr></thead>
+          )}
+          <tbody>
+            {block.items.map((item) => (
+              <tr><th scope="row"><Astro.self blocks={item.term} inside /></th><td><Astro.self blocks={item.description} inside /></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  const List = block.style === 'number' ? 'ol' : 'ul';
+  return (
+    <List>
+      {block.items.map((item) => (
+        <li>{item.term && <><strong><Astro.self blocks={item.term} inside /></strong>{item.description && ': '}</>}<Astro.self blocks={item.description} inside /></li>
+      ))}
+    </List>
+  );
+})}

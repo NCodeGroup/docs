@@ -1,0 +1,25 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// A table of names: type parameters, parameters, a receiver, exceptions or an enum's values. Each row has its name,
+// what stands beside the name when `columns` has a middle one, and the documentation's blocks.
+import Blocks from './Blocks.astro';
+
+const { columns, rows } = Astro.props;
+---
+
+<div class="tableframe wide not-content">
+  <table class="reftable">
+    <thead><tr>{columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr id={row.id}>
+          <th scope="row" set:html={row.name} />
+          {columns.length > 2 && <td set:html={row.middle} />}
+          <td><Blocks blocks={row.blocks} inside /></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

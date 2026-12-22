@@ -1,0 +1,72 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// What stands on a type's page under its head, section by section as src/reference/pages.mjs lists them.
+import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
+import { escapeHtml } from '../../html.mjs';
+import { calledOn, marks, meaning } from '../../reference/markup.mjs';
+import { seeAlso } from '../../reference/pages.mjs';
+import { sitePath } from '../text';
+import Blocks from './Blocks.astro';
+import Declaration from './Declaration.astro';
+import Member from './Member.astro';
+import NameList from './NameList.astro';
+import NameTable from './NameTable.astro';
+import Parts from './Parts.astro';
+import { markup } from './reference';
+
+const { page } = Astro.props;
+const { type, sections } = page;
+const { summary = [], remarks, examples } = type.documentation;
+// The head shows the summary's first paragraph.
+const more = summary[0]?.kind === 'paragraph' ? summary.slice(1) : summary;
+const code = (text) => `<code>${escapeHtml(text)}</code>`;
+const valueRow = ({ id, name, member }) => ({
+  id,
+  name: `${code(name)}${marks(member)}`,
+  middle: code(member.constant),
+  blocks: [...(member.documentation.summary ?? []), ...meaning(member)],
+});
+const receiverRow = ({ receiver, page: known }) => ({
+  name: receiver.name ? code(receiver.name) : markup.type(receiver.type),
+  middle: `${receiver.modifier ? `${escapeHtml(receiver.modifier)} ` : ''}${markup.type(receiver.type)}`,
+  blocks: receiver.documentation ?? known?.type.documentation.summary,
+});
+---
+
+<Blocks blocks={more} />
+{sections.map((section) => (<>
+  <AnchorHeading level={2} id={section.id}>{section.title}</AnchorHeading>
+  {section.part === 'declaration' && (<>
+    <Declaration declaration={type.declaration} />
+    <Blocks blocks={meaning(type)} />
+    <Parts entry={type} own={false} />
+  </>)}
+  {section.part === 'typeParameters' && (
+    <NameTable columns={['Name', 'Description']} rows={type.typeParameters.map(({ name, documentation: blocks }) => ({ name: code(name), blocks }))} />
+  )}
+  {section.part === 'remarks' && <Blocks blocks={remarks} />}
+  {section.part === 'examples' && examples.map((blocks) => <Blocks blocks={blocks} />)}
+  {section.part === 'values' && (
+    <NameTable columns={['Name', 'Value', 'Description']} rows={section.members.map(valueRow)} />
+  )}
+  {section.part === 'members' && section.members.map((entry) => <Member entry={entry} />)}
+  {section.part === 'extensionBlock' && (<>
+    <p set:html={calledOn(section.block)} />
+    <Blocks blocks={section.block.documentation?.summary} />
+    <Declaration declaration={section.block.declaration} />
+    {section.block.typeParameters && (<>
+      <h4 class="refpart">Type parameters</h4>
+      <NameTable columns={['Name', 'Description']} rows={section.block.typeParameters.map(({ name, documentation: blocks }) => ({ name: code(name), blocks }))} />
+    </>)}
+    <h4 class="refpart">Receiver</h4>
+    <NameTable columns={section.block.receiver.name ? ['Name', 'Type', 'Description'] : ['Type', 'Description']} rows={[receiverRow({ receiver: section.block.receiver, page: section.receiver })]} />
+    {section.members.map((entry) => <Member entry={entry} kind />)}
+  </>)}
+  {section.part === 'extensions' && (<>
+    <p>Other types declare these members for <code>{page.name}</code>.</p>
+    <NameList entries={section.entries.map(({ from, member, name, path }) => ({ href: sitePath(path), name, entry: member, from: from.name, blocks: member.documentation.summary }))} />
+  </>)}
+  {section.part === 'seeAlso' && <ul>{seeAlso(type.documentation).map((link) => <li set:html={markup.seeAlso(link)} />)}</ul>}
+</>))}

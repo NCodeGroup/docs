@@ -264,7 +264,7 @@ describe('an API reference of what the fixture has none of', () => {
     assert.match(html, /<p>A second paragraph\.<\/p>/);
   });
 
-  it('says that a type is experimental, and that a member no longer compiles, in words', () => {
+  it('says in words that a type is experimental and what an obsolete member means for code that uses it', () => {
     const html = at('made-up/box-1');
     assert.match(
       html,
@@ -272,6 +272,10 @@ describe('an API reference of what the fixture has none of', () => {
     );
     assert.match(html, /gets the diagnostic <code>MADE001<\/code> until it suppresses it\./);
     assert.match(html, /<span>Close\(\) <span class="refmark refmark--obsolete">Obsolete<\/span><\/span>/);
+    assert.match(
+      html,
+      /id="close".*<a class="refmember__source".*?It is obsolete, and code that uses it doesn't compile\./,
+    );
     assert.match(at('made-up'), /Size<\/a> <span class="refmark refmark--obsolete">Obsolete<\/span>/);
   });
 

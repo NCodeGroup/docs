@@ -18,6 +18,7 @@ A library repository holds its pages and nothing of the toolchain:
 | Pages (`.mdx`), `site.config.json` | The Starlight project, `package.json`, the lockfile |
 | Its own components and images | The theme, the fonts, the shared components |
 | Its sample tests | The sample and link plugins |
+| Its projects, and their documentation comments | The extractor and the pages of the API reference |
 | A short workflow that calls it | The reusable workflow that does the work |
 
 A library carries no npm manifest and no lockfile: the npm dependency graph lives here, once, and a library refers to
@@ -33,14 +34,16 @@ has the reasons.
    pnpm run site new ../Buffers
    ```
 
-   It writes `docs/site/` (the configuration, a landing page, the quick start, a guide and the API map), the
-   launcher `build/site.mjs` ([Local preview](#local-preview)) and the caller workflow `.github/workflows/docs.yml`
-   pinned to this checkout's release ([The caller workflow](#the-caller-workflow)), and the site it writes builds
-   and passes the layout check as written. `--kind product` writes a product's site. The names come from the
-   folder's name: `NCode.Buffers`, `https://github.com/NCodeGroup/Buffers` and `https://buffers.ncode.io`;
-   `--package <id>`, `--repository <url>` and `--site-url <url>` give others. It writes nothing into a library that
-   has any of those files. [CONTRACT.md](CONTRACT.md) section 9 has the details, and [`fixture/`](fixture/) is a
-   complete small example.
+   It writes `docs/site/` (the configuration, a landing page, the quick start and a guide), the launcher
+   `build/site.mjs` ([Local preview](#local-preview)) and the caller workflow `.github/workflows/docs.yml` pinned to
+   this checkout's release ([The caller workflow](#the-caller-workflow)). The configuration turns the API reference on
+   for the project `src/<package>/<package>.csproj`, so the site builds and passes the layout check once that project is
+   there, documents its public API and lists it in its PublicAPI files, and the library's `global.json` names its .NET
+   SDK ([The API reference](#the-api-reference)). `--kind product` writes a product's site, with an API map to fill by
+   hand, which builds as written. The names come from the folder's name: `NCode.Buffers`,
+   `https://github.com/NCodeGroup/Buffers` and `https://buffers.ncode.io`; `--package <id>`, `--repository <url>` and
+   `--site-url <url>` give others. It writes nothing into a library that has any of those files.
+   [CONTRACT.md](CONTRACT.md) section 9 has the details, and [`fixture/`](fixture/) is a complete small example.
 2. **Write the pages** in place of each placeholder sentence ([Writing a page](#writing-a-page),
    [CONTRACT.md](CONTRACT.md)).
 3. **Mark the samples** in the library's tests with `// begin-snippet: Key` and `// end-snippet`
@@ -49,7 +52,8 @@ has the reasons.
 5. **Tell Dependabot about the pin**: the `github-actions` entry of the library's `.github/dependabot.yml` already
    covers workflow files, so the pinned commit moves with each release of this repository.
 6. Add `*.mdx` to whatever the library's own gate checks for line endings and encoding. Nothing is built inside the
-   library, so its `.gitignore` needs no new line.
+   library but the `obj/` folders of the projects its API reference is read from, which a .NET library's `.gitignore`
+   lists already, so it needs no new line.
 7. **List the site in [`consumers.json`](consumers.json)** with a pull request here, once its default branch builds
    with this repository's newest release: `{ "repository": "NCodeGroup/<name>" }`, with `"content"` when its content
    folder is not `docs/site` ([`schema/consumers.schema.json`](schema/consumers.schema.json)). CI then builds the
@@ -66,9 +70,10 @@ docs/site/
   start/quick-start.mdx        /start/quick-start/
   guides/derive-a-key.mdx      /guides/derive-a-key/
   _components/Diagram.astro    the library's own components
-  _components/data/api-map.json  the API map's data
   _assets/lifecycle.png        the library's own images
+src/**/*.csproj                the projects the API reference is read from
 tests/**/*.cs                  the files that hold sample regions
+global.json                    the .NET SDK that loads those projects
 .github/workflows/docs.yml     the caller workflow
 ```
 
@@ -86,10 +91,11 @@ before anything is built:
   "version": "v5",
   "repository": { "url": "https://github.com/NCodeGroup/Buffers", "branch": "main" },
   "site": { "url": "https://buffers.ncode.io" },
+  "apiReference": { "projects": ["src/NCode.Buffers/NCode.Buffers.csproj"] },
   "sidebar": [
     { "label": "Start", "items": [{ "slug": "index", "label": "Overview" }, "start/quick-start"] },
     { "label": "Guides", "items": [{ "autogenerate": { "directory": "guides" } }] },
-    { "label": "Reference", "items": ["reference/api-map"] }
+    { "label": "Reference", "items": [] }
   ]
 }
 ```
@@ -106,6 +112,7 @@ before anything is built:
 | `mark` | No | `ncode` (default) or `ncode-identity` |
 | `kind` | No | `library` (default) or `product`: a product's site bar names its sections, the top-level groups of `sidebar`, and its navigation shows the section being read |
 | `package` | No | The NuGet package: the landing page's install command and badges |
+| `apiReference` | No | The projects the site's API reference is read from. Default: no reference |
 | `version` | No | The label on the header's readout |
 | `social` | No | The header's links. Default: GitHub |
 | `samples` | No | Globs of the sample files, under the repository root. Default `["tests/**/*.cs"]` |
@@ -121,10 +128,31 @@ with the headings out of order:
 ```
 
 The build stops on a `sidebar` that does not start with `Start` (the Overview page, then the quick start), has no
-`Guides`, does not end with `Reference`, or collapses a top-level group of a library
-([CONTRACT.md](CONTRACT.md) section 2).
+`Guides`, does not end with `Reference`, collapses a top-level group of a library, or has a group with no entry, but
+for the last group of a site with `apiReference` ([CONTRACT.md](CONTRACT.md) section 2).
 
 [CONTRACT.md](CONTRACT.md) has the full form of each key, `sidebar` items included.
+
+### The API reference
+
+`apiReference` in `site.config.json` names the library's projects, one for each package:
+
+```json
+"apiReference": { "projects": ["src/NCode.Buffers/NCode.Buffers.csproj"] }
+```
+
+Each build of the site then reads their public API and its XML documentation from the library's code, and adds an index
+of the packages at `/reference/api/`, a page for each namespace and a page for each type, in a group `API` at the end of
+the navigation. A library needs:
+
+- a `global.json` that names the .NET SDK its projects are built with, in its folder or a folder above it. The workflow
+  installs that SDK, and a developer's machine has it already;
+- a `<summary>` on every public type and member, written or taken with `<inheritdoc>`;
+- `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` beside each project, as the public API analyzer writes them;
+- no API map: a site that turns the reference on deletes `_components/data/api-map.json` and the page that draws it, in
+  the same change ([ADR-1044](docs/decisions/1044-a-site-shows-its-api-reference-or-its-api-map-never-both-and-site-new-writes-the-reference-into-a-librarys-site.md)).
+
+A build that lacks one of these stops and names the file. [CONTRACT.md](CONTRACT.md) sections 2 and 5 have the rest.
 
 ### The caller workflow
 
@@ -160,18 +188,23 @@ jobs:
       deploy: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 ```
 
-Every pull request builds the site, so a page that does not build fails its check. The build job then loads every
-page in the runner's Google Chrome at 1440, 1280, 1024 and 390 px, and fails when an element leaves its page's content
-column or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8). A site that passes is
-kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails is kept for a week
-as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job leaves one
-`github-pages` artifact ([ADR-1030](docs/decisions/1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md)).
-Only a run on the default branch deploys. The three permissions are the most the called jobs use: the build job
-reads, and the deploy job, which runs none of the library's code, writes.
+Every pull request builds the site, so a page that does not build fails its check. The build job then loads every page
+in the runner's Google Chrome at 1440, 1280, 1024 and 390 px, and fails when an element leaves its page's content column
+or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8). For a site with `apiReference`,
+the job first installs the .NET SDK the library's `global.json` names, and this repository's own when that is another
+one
+([ADR-1051](docs/decisions/1051-a-sites-build-runs-the-extractor-itself-and-the-workflows-install-the-sdks-it-needs.md)).
+A site that passes is kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails
+is kept for a week as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job
+leaves one `github-pages` artifact
+([ADR-1030](docs/decisions/1030-the-site-workflow-uploads-the-site-for-github-pages-only-once-its-layout-check-passes.md)).
+Only a run on the default branch deploys. The three permissions are the most the called jobs use: the build job reads,
+and the deploy job, which runs none of the library's code, writes.
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `content-path` | `docs/site` | The content folder, relative to the repository root |
+| `content-path` | `docs/site` | The content folder, relative to the library's folder |
+| `library-path` | `.` | The library's folder, relative to the repository root |
 | `deploy` | `false` | Whether to publish; only the default branch ever does |
 | `toolchain-ref` | the pinned commit | The commit of this repository to build with |
 
@@ -323,7 +356,8 @@ each one does and links the page it is on.
 
 ## Local preview
 
-With both repositories cloned side by side, from this repository's folder:
+With both repositories cloned side by side, from this repository's folder, with Node.js and pnpm
+([Development](#development)) and, for a site with an API reference, the .NET SDK the library's `global.json` names:
 
 ```shell
 pnpm install --frozen-lockfile
@@ -333,12 +367,20 @@ pnpm run dev ../Buffers
 That serves the library's site at `http://localhost:4321/<base path>/` and follows edits to its pages, its sample
 files and the files its pages include. `pnpm run preview ../Buffers` builds the site as CI does and serves the
 result, with the search working. Both take `--content <path>` for a content folder other than `docs/site`, and
-`--port <number>`. Nothing is written to the library.
+`--port <number>`. Nothing is written to the library but, for a site with an API reference, the `obj/` folder
+`dotnet restore` keeps beside each project.
 
-`--reference <file>`, which `dev`, `preview` and `site build` take, names a reference model the extractor in
-[`extractor/`](extractor/) wrote from the library's packages, and gives the site its API reference: a page for each
-namespace and each type under `/reference/api/`
-([ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md)).
+For a site with `apiReference`, `dev`, `preview` and `site build` first build the extractor in
+[`extractor/`](extractor/) and have it read the library's projects, so the reference shows the library's code as it is
+in that checkout. That takes about 15 seconds for a small library. Where the .NET SDK is missing, the command stops and
+names the version and the `global.json` that asks for it: install it from <https://dotnet.microsoft.com/download>. This
+repository's `global.json` names the SDK that builds the extractor, and when it is another one than the library's, both
+are needed. `dev` reads the code once, as it starts: run it again to see a changed documentation comment.
+
+`--reference <file>`, which the same three commands take, names a reference model to draw instead, such as
+[`test/expected/fixture-api.json`](test/expected/fixture-api.json) for the fixture, and runs no .NET
+([ADR-1050](docs/decisions/1050-a-sites-build-takes-its-reference-model-as-a-file-and-draws-it-on-pages-of-the-toolchains-own.md),
+[ADR-1051](docs/decisions/1051-a-sites-build-runs-the-extractor-itself-and-the-workflows-install-the-sdks-it-needs.md)).
 
 `pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
@@ -387,13 +429,14 @@ Run from the repository root in PowerShell 7.6 or later:
 | Check the file headers | `./.template/Test-FileHeaders.ps1` |
 | Check the Markdown links | `node .template/check-markdown.mjs` |
 
-`pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`, with its API reference from
-[`test/expected/fixture-api.json`](test/expected/fixture-api.json). `pnpm run test` builds the fixture
+`pnpm run build` builds [`fixture/`](fixture/), a stand-in library, into `dist/`, with the API reference the extractor
+reads from its two packages. `pnpm run test` builds the fixture
 under `/Fixture/` and at a domain's root, breaks a copy of it in each way a sample or a link can be wrong, checks the
 vendored brand files against their lock, and loads the built site in a browser. It also builds
 [`fixture-product/`](fixture-product/), a stand-in product site, checks it in a browser and breaks a copy of it in each
 way a section can be wrong. It builds the API reference of the fixture and of a made-up library, checks both in a
-browser, and gives the build a model it refuses in each way. It builds the extractor, the .NET tool in
+browser, gives the build a model it refuses in each way, and has a site's build run the extractor and name an SDK it
+does not find. It builds the extractor, the .NET tool in
 [`extractor/`](extractor/) that writes a library's public API as the model
 [`schema/api-reference.schema.json`](schema/api-reference.schema.json) describes, runs the tool's own tests, compares
 the model of the fixture's packages with the expected one, and breaks a copy of them in each way the extractor refuses.
@@ -415,26 +458,28 @@ it needs. Where the browser is not installed the browser check is skipped and sa
 that a failure, and CI sets it.
 
 Node.js is the version `.node-version` names, and pnpm the version `package.json`'s `packageManager` field names:
-install pnpm once with `npm install --global pnpm`, and it runs that version here. The tests also need the .NET SDK
-`global.json` names, or a later patch or feature band of the same major and minor version.
+install pnpm once with `npm install --global pnpm`, and it runs that version here. `pnpm run build` and the tests also
+need the .NET SDK `global.json` names, or a later patch or feature band of the same major and minor version.
 
 ### What is in this repository
 
 | Path | What |
 | --- | --- |
 | `.github/workflows/site.yml` | The reusable workflow |
+| `.github/workflows/fixture-site.yml` | Builds the fixture's site with the reusable workflow, for each pull request |
 | `astro.config.mjs`, `ec.config.mjs` | The Starlight project, and its code blocks |
 | `scripts/site.mjs` | Builds, serves, previews or checks one library's site, and writes a new site's starter |
 | `vendor/brand/vendoring/vendor-brand.mjs` | Brand's script that vendors a release of NCodeGroup/brand and checks the vendored files, vendored with them |
 | `consumers.json`, `schema/consumers.schema.json`, `scripts/consumers.mjs` | The NCode sites CI builds with each pull request's toolchain, the list's schema, and the script that checks the list and prints CI's matrix |
 | `scripts/brand-watch.mjs`, `.github/workflows/brand-watch.yml` | Checks NCodeGroup/brand every day and keeps one issue open while it has a release newer than the vendored one |
+| `scripts/reference-sdks.mjs` | Prints the `global.json` files whose .NET SDKs a workflow installs for a site's API reference |
 | `scripts/dotnet-pages.mjs` | Makes the copy of Microsoft's map of the .NET documentation in `vendor/dotnet/` |
 | `src/snippets/` | Reads sample regions and fills `snippet=` blocks |
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
 | `src/brand/` | Checks the brand tokens a library's components read |
 | `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, forms a link to a source file, and checks the built pages |
-| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: checks its model, works out its pages and draws them |
+| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: runs the extractor for a site's build, checks the model, works out its pages and draws them |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |

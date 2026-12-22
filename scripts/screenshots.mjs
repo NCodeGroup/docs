@@ -2,8 +2,8 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// Takes the screenshots a theme change is judged by: the fixture's landing page and one
-// documentation page, in the light and the dark theme, at 1440 by 900 and at 390 by 844.
+// Takes the screenshots a theme change is judged by: the fixture's landing page, one documentation page and three pages
+// of its API reference, in the light and the dark theme, at 1440 by 900 and at 390 by 844.
 //
 //   pnpm run build && node scripts/screenshots.mjs [output folder]     (default .shots/)
 //
@@ -19,6 +19,9 @@ const BASE = '/Fixture/';
 const PAGES = [
   { name: 'landing', path: '' },
   { name: 'docs', path: 'start/quick-start/' },
+  { name: 'namespace', path: 'reference/api/ncode-fixture/' },
+  { name: 'type', path: 'reference/api/ncode-fixture/vault/' },
+  { name: 'extensions', path: 'reference/api/ncode-fixture/vaultmembers/' },
 ];
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },

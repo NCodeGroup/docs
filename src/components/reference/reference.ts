@@ -14,7 +14,7 @@ import { referenceMarkup } from '../../reference/markup.mjs';
 import { referencePages } from '../../reference/pages.mjs';
 import { sitePath } from '../text';
 
-export const { pages, types } = referencePages(model);
+export const { pages, types, members } = referencePages(model);
 
 const records = recordLink(site.repository.url);
 
@@ -35,9 +35,9 @@ const learnPages = new Map<string, string>(
 );
 
 export const markup = referenceMarkup({
-  typePage: (id: string) => {
-    const page = types.get(id);
-    return page && sitePath(page.path);
+  entryPage: (id: string) => {
+    const path = types.get(id)?.path ?? members.get(id);
+    return path && sitePath(path);
   },
   learnPage: (id: string) => learnPages.get(id),
   link: ({ href, text, whole }) =>

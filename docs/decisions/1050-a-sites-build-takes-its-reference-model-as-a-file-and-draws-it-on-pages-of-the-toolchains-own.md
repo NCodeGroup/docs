@@ -33,8 +33,9 @@ is ever a file.**
 4. A type is linked by its documentation ID: to its page in the model, to the page the model's `links` gives for it on
    learn.microsoft.com, or, for any other type of the `System` namespace, such as the one a C# keyword names, to the
    address learn.microsoft.com forms from its ID. A type with none of these is code with no link. A `cref` shows the
-   name its target has in the model, in code, or the words its author gave it, linked in the same way, so a member of
-   the library has no link of its own.
+   name its target has in the model, in code, or the words its author gave it. It is linked in the same way, and one
+   that names a member of the library leads to the member's anchor on its type's page. A `cref` among the words of
+   another link has no link of its own, since a link cannot stand inside another.
 5. A page of the site links into the reference as it links any page, and one that names a page or an anchor the
    reference does not have stops the build. After the build, each link on a reference page that names a heading is
    checked against the page it leads to.

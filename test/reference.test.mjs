@@ -30,7 +30,7 @@ function read(name, change = () => {}, pages = sitePages) {
   return readReference(file, library, pages);
 }
 
-const { pages, types, navigation } = referencePages(madeUpModel());
+const { pages, types, members, navigation } = referencePages(madeUpModel());
 const typeOf = (id) => types.get(id);
 const sectionsOf = (id) => typeOf(id).sections.map(({ title, id: anchor }) => `${title} #${anchor}`);
 const membersOf = (id, title) =>
@@ -139,6 +139,26 @@ describe("the API reference's pages", () => {
     ]);
   });
 
+  it('give each member its address by its documentation ID: the page of its type, and its anchor there', () => {
+    for (const [id, address] of [
+      ['F:Made.Up.Box`1.Declaration', '/reference/api/made-up/box-1/#declaration-2'],
+      ['M:Made.Up.Box`1.Open(System.Int32,System.String)', '/reference/api/made-up/box-1/#open-int-string'],
+      [
+        'M:Made.Up.Size.op_Addition(Made.Up.Size,Made.Up.Size)',
+        '/reference/api/made-up/size/#operator-addition-size-size',
+      ],
+      ['P:Made.Up.BoxMembers.<G>$1.IsOpen', '/reference/api/made-up/boxmembers/#isopen'],
+      ['M:Helpers.Empty', '/reference/api/global/helpers/#empty-box-t'],
+      ['M:Made.Up.Box`1.Nope', undefined],
+    ])
+      assert.equal(members.get(id), address, id);
+    const ofFixture = referencePages(JSON.parse(readFileSync(fixtureModel, 'utf8'))).members;
+    assert.equal(
+      ofFixture.get('F:NCode.Fixture.VaultStates.Sealed'),
+      '/reference/api/ncode-fixture/vaultstates/#sealed',
+    );
+  });
+
   it('are refused when two entries get one address, which ignores case', () => {
     const model = madeUpModel();
     model.packages[0].namespaces[0].types.push(entry('class', 'T:Made.Up.SIZE', 'SIZE'));
@@ -186,7 +206,7 @@ describe('a name in the API reference', () => {
 
 describe('the markup of the API reference', () => {
   const markup = referenceMarkup({
-    typePage: (id) => (id === 'T:Key' ? '/Base/key/' : undefined),
+    entryPage: (id) => ({ 'T:Key': '/Base/key/', 'M:Key.Turn(System.Int32)': '/Base/key/#turn-int' })[id],
     learnPage: (id) => (id === 'T:System.Lazy`1' ? 'https://learn.microsoft.com/dotnet/api/system.lazy-1' : undefined),
     link: ({ href, text: words, whole }) => `[${href}|${words}|${whole}]`,
   });
@@ -264,6 +284,23 @@ describe('the markup of the API reference', () => {
       markup.seeAlso({ target: key, content: [{ kind: 'see', target: run, content: [text('run')] }] }),
       'run',
     );
+  });
+
+  it('links a member of the library to its anchor, by its name or by the words an author gave it', () => {
+    const turn = { id: 'M:Key.Turn(System.Int32)', name: 'Key.Turn(int)' };
+    assert.equal(markup.symbol(turn), '<a href="/Base/key/#turn-int"><code>Key.Turn(int)</code></a>');
+    assert.equal(markup.seeAlso({ target: turn, content: [text('turn')] }), '<a href="/Base/key/#turn-int">turn</a>');
+  });
+
+  it('writes a reference inside a link as its words or its name, with no link of its own', () => {
+    const content = [
+      text('How '),
+      { kind: 'see', target: key },
+      { kind: 'emphasis', content: [{ kind: 'see', target: key, content: [text(' turns')] }] },
+    ];
+    const words = 'How <code>Key</code><em> turns</em>';
+    assert.equal(markup.inlines([{ kind: 'link', href: '/a/', content }]), `[/a/|${words}|true]`);
+    assert.equal(markup.seeAlso({ href: '/a/', content }), `[/a/|${words}|true]`);
   });
 
   it('shows what a reference names as code, and links it when its page is known', () => {

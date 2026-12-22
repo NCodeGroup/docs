@@ -125,6 +125,17 @@ describe("the fixture's API reference", () => {
     assert.match(rent, /<a href="\/Fixture\/reference\/api\/ncode-fixture\/vault\/">Vault<\/a>: the vault that/);
   });
 
+  it('links a member that the documentation names to its anchor, on the same page or on another', () => {
+    const vault = '/Fixture/reference/api/ncode-fixture/vault/';
+    const html = flat(content(read(out, VAULT)));
+    assert.ok(html.includes(`<a href="${vault}#dispose"><code>Vault.Dispose()</code></a>`));
+    assert.ok(
+      html.includes(`<a href="${vault}#rent-int-out-span-byte"><code>Vault.Rent(int, out Span&lt;byte&gt;)</code></a>`),
+    );
+    const ledger = flat(content(read(out, 'reference/api/ncode-fixture/vaultledger/')));
+    assert.match(ledger, /<a href="\/Fixture\/reference\/api\/ncode-fixture\/vaultledger\/#clear"><code>/);
+  });
+
   it('lists the members other types declare for a type, and links each to its section', () => {
     const html = flat(content(read(out, VAULT)));
     assert.match(

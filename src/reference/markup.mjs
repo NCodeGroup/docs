@@ -38,6 +38,13 @@ const SENTENCE_START = /^(?:A|An|The|Whether|How|What|When|Where|Which)\b/;
 const hasLink = (nodes) =>
   nodes.some((node) => node.kind === 'link' || node.kind === 'see' || (node.content && hasLink(node.content)));
 
+/** The words of a link, where each reference is its own words or its name in code: one link cannot hold another. */
+const unlinked = (nodes) =>
+  nodes.flatMap((node) => {
+    if (node.kind === 'see') return node.content ? unlinked(node.content) : { kind: 'code', text: node.target.name };
+    return node.content ? { ...node, content: unlinked(node.content) } : node;
+  });
+
 /**
  * The page of a .NET type on learn.microsoft.com, by its documentation ID, or undefined for a type of another library.
  * @param {string} id
@@ -49,22 +56,22 @@ export const dotnetPage = (id) =>
 
 /**
  * @param {object} site
- * @param {(id: string) => string | undefined} site.typePage The address of a type's page in the reference, with the
- *   base path, by its documentation ID.
+ * @param {(id: string) => string | undefined} site.entryPage The address of a type's page in the reference, or of a
+ *   member on its type's page, with the base path, by its documentation ID.
  * @param {(id: string) => string | undefined} site.learnPage The address on learn.microsoft.com of a .NET type or
  *   member the model names, by its documentation ID: the model's `links`.
  * @param {(link: { href: string, text: string | undefined, whole: boolean }) => string} site.link A link's markup: its
  *   `text` is markup already and undefined when its author gave none, and `whole` says that it is all its paragraph
  *   holds.
  */
-export function referenceMarkup({ typePage, learnPage, link }) {
+export function referenceMarkup({ entryPage, learnPage, link }) {
   /**
    * The page of what a documentation ID names, as an attribute's value, or undefined without one: a type's page in the
-   * reference, a page the model's `links` gives, or, for any other type of the `System` namespace, such as the one a
-   * C# keyword names, the page its name forms.
+   * reference, a member's anchor on its type's page, a page the model's `links` gives, or, for any other type of the
+   * `System` namespace, such as the one a C# keyword names, the page its name forms.
    */
   const pageOf = (id) => {
-    const page = id && (typePage(id) ?? learnPage(id) ?? dotnetPage(id));
+    const page = id && (entryPage(id) ?? learnPage(id) ?? dotnetPage(id));
     return page && escapeHtml(page);
   };
 
@@ -112,7 +119,7 @@ export function referenceMarkup({ typePage, learnPage, link }) {
       case 'break':
         return '<br>';
       case 'link':
-        return link({ href: node.href, text: node.content && inlines(node.content), whole });
+        return link({ href: node.href, text: node.content && inlines(unlinked(node.content)), whole });
       case 'see':
         return node.content ? words(node.target, node.content) : symbol(node.target);
       default:
@@ -139,7 +146,7 @@ export function referenceMarkup({ typePage, learnPage, link }) {
       ? content
         ? words(target, content)
         : symbol(target)
-      : link({ href, text: content && inlines(content), whole: true });
+      : link({ href, text: content && inlines(unlinked(content)), whole: true });
 
   /** The sentence of a value: its type, then what its documentation says first. */
   const result = ({ type: line, documentation }) => {

@@ -128,9 +128,10 @@ const addressOf = (name) => name.toLowerCase().replace(/[.`]/g, '-');
 /**
  * The reference as its pages show it.
  * @param {object} model A model `readReference` (src/reference/model.mjs) has checked.
- * @returns {{ pages: object[], types: Map<string, object>, navigation: object }} `pages` holds the index, then each
- *   namespace with its types, each page with its `kind`, `path`, `name`, `sections` and `anchors`; `types` finds a
- *   type's page by its documentation ID; `navigation` is the group the sidebar gets.
+ * @returns {{ pages: object[], types: Map<string, object>, members: Map<string, string>, navigation: object }} `pages`
+ *   holds the index, then each namespace with its types, each page with its `kind`, `path`, `name`, `sections` and
+ *   `anchors`; `types` finds a type's page by its documentation ID, and `members` the address of a member, its type's
+ *   page and its anchor there; `navigation` is the group the sidebar gets.
  * @throws {Error} When two entries get one address, naming both.
  */
 export function referencePages(model) {
@@ -190,12 +191,24 @@ export function referencePages(model) {
   for (const page of types.values()) describeType(page, types);
   for (const page of types.values()) addExtensions(page);
   for (const page of pages) page.anchors = anchorsOf(page);
+  const members = memberAddresses(types);
 
   const navigation = {
     label: 'API',
     items: [{ label: 'Overview', link: index.path }, ...ordered.map(({ name, path }) => ({ label: name, link: path }))],
   };
-  return { pages, types, navigation };
+  return { pages, types, members, navigation };
+}
+
+/** The address of each member by its documentation ID, an extension block's members and an enum's values among them. */
+function memberAddresses(types) {
+  const addresses = new Map();
+  for (const { path, sections } of types.values()) {
+    for (const { members = [] } of sections) {
+      for (const { member, id } of members) addresses.set(member.id, `${path}#${id}`);
+    }
+  }
+  return addresses;
 }
 
 /** A type's name with its containing types and its type parameters: `Vault<T>.Lease`. */

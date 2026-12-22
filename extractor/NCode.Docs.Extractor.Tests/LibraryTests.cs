@@ -54,7 +54,7 @@ public sealed class LibraryTests : IDisposable
             await File.ReadAllTextAsync(Output, Encoding.UTF8, TestContext.Current.CancellationToken)
         );
         var package = model.GetProperty("packages")[0];
-        Assert.Equal(1, model.GetProperty("version").GetInt32());
+        Assert.Equal(2, model.GetProperty("version").GetInt32());
         Assert.Equal("N.Package", package.GetProperty("name").GetString());
         Assert.Equal("src/L/L.csproj", package.GetProperty("project").GetString());
         Assert.Equal(
@@ -65,6 +65,65 @@ public sealed class LibraryTests : IDisposable
                 .EnumerateArray()
                 .Select(type => type.GetProperty("name").GetString())
         );
+    }
+
+    [Fact]
+    public async Task Inheritdoc_TakesTheDocumentationOfDotnetAndOfAnotherProject()
+    {
+        Write(
+            "L.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+              <ItemGroup><ProjectReference Include="../M/M.csproj" /></ItemGroup>
+            </Project>
+            """
+        );
+        Write(
+            "A.cs",
+            """
+            namespace N;
+            /// <summary>x</summary>
+            public class A : B, System.IDisposable
+            {
+                /// <inheritdoc/>
+                public override void Run() { }
+                /// <inheritdoc/>
+                public void Dispose() { }
+                /// <inheritdoc/>
+                public override string ToString() => "";
+            }
+            """
+        );
+        Write("PublicAPI.Shipped.txt", "N.A\n");
+        Write(
+            "../M/M.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+            </Project>
+            """
+        );
+        Write(
+            "../M/B.cs",
+            """
+            namespace N;
+            /// <summary>x</summary>
+            public class B
+            {
+                /// <summary>Runs in another project.</summary>
+                public virtual void Run() { }
+            }
+            """
+        );
+
+        var (exitCode, error) = await RunAsync(Projects);
+
+        Assert.Equal((0, ""), (exitCode, error));
+        var model = await File.ReadAllTextAsync(Output, Encoding.UTF8, TestContext.Current.CancellationToken);
+        Assert.Contains("Runs in another project.", model, StringComparison.Ordinal);
+        Assert.Contains("releasing, or resetting unmanaged resources.", model, StringComparison.Ordinal);
+        Assert.Contains("A string that represents the current object.", model, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -181,9 +240,9 @@ public sealed class LibraryTests : IDisposable
 
     private void Write(string name, string text)
     {
-        var folder = Path.Combine(root, "src", "L");
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, name), text);
+        var path = Path.GetFullPath(Path.Combine(root, "src", "L", name));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
     }
 
     private async Task<(int ExitCode, string Error)> RunAsync(string[] args)

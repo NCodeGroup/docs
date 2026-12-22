@@ -13,15 +13,12 @@ namespace NCode.Docs.Extractor;
 /// reader's own class can use. What the compiler adds, such as a record's equality, is left out, because nobody
 /// wrote it or documented it.
 /// </summary>
-internal sealed class ApiReader(Compilation compilation, Problems problems)
+internal sealed class ApiReader(Compilation compilation, Problems problems, References references)
 {
-    private static readonly SymbolDisplayFormat TitleFormat =
-        SymbolDisplayFormat.CSharpShortErrorMessageFormat.WithParameterOptions(
-            SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeModifiers
-        );
-
     private readonly Declarations declarations = new(compilation);
-    private readonly DocumentationReader reader = new(problems);
+
+    /// <summary>Reads the comment of each declaration, and keeps what it names to resolve.</summary>
+    private readonly DocumentationReader reader = new(problems, compilation, references);
 
     /// <summary>Whether a reader of the package can use a symbol.</summary>
     public static bool IsVisible(ISymbol symbol) =>
@@ -60,10 +57,14 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
                 )),
         ];
 
+    /// <summary>
+    /// Reads a type with its members. The tags no entry took are reported last, because a primary constructor and a
+    /// record's properties take theirs from the type's comment.
+    /// </summary>
     private TypeEntry ReadType(INamedTypeSymbol type)
     {
         var nodes = NodesOf(type);
-        var comment = reader.Read(nodes);
+        var comment = reader.Read(type, nodes);
         var bases = BasesOf(nodes);
         var typeParameters = TypeParametersOf(type.TypeParameters, comment);
         var invoke = type.TypeKind == TypeKind.Delegate ? type.DelegateInvokeMethod : null;
@@ -111,10 +112,12 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         }
 
         var nodes = NodesOf(block);
-        var comment = reader.Read(nodes);
+        var comment = reader.Read(block, nodes);
+        var id = IdOf(block);
+        references.AddReceiver(receiver.Type, id);
         var entry = new ExtensionBlock
         {
-            Id = IdOf(block),
+            Id = id,
             Declaration = declarations.OfExtension(block, receiver),
             TypeParameters = TypeParametersOf(block.TypeParameters, comment),
             Receiver = ParameterOf(receiver, comment),
@@ -153,22 +156,22 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
             _ => false,
         };
 
+    /// <summary>
+    /// Reads a member, with the type's comment for one that the type's own declaration holds, such as a primary
+    /// constructor.
+    /// </summary>
     private Member ReadMember(ISymbol member, DocumentationComment? typeComment)
     {
         var nodes = NodesOf(member);
         // What a type's own declaration holds has no comment of its own: its constructor takes the type's summary and
         // <param> tags, and a record's property the <param> tag of its name.
         var ofType = nodes[0] is TypeDeclarationSyntax or ParameterSyntax ? typeComment : null;
-        var comment = ofType ?? reader.Read(nodes);
+        var comment = ofType ?? reader.Read(member, nodes);
         var documentation = member switch
         {
             _ when ofType is null => null,
             IPropertySymbol => new Documentation { Summary = ofType.Take("param", member.Name) },
-            _ => new Documentation
-            {
-                Inheritdoc = ofType.Documentation.Inheritdoc,
-                Summary = ofType.Documentation.Summary,
-            },
+            _ => new Documentation { Summary = ofType.Documentation.Summary },
         };
         var method = member as IMethodSymbol;
         var parameters = method?.Parameters ?? (member as IPropertySymbol)?.Parameters ?? [];
@@ -199,6 +202,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         return entry;
     }
 
+    /// <summary>
+    /// The documentation an entry shows: the one given, or else what the comment says. It reports a declaration without
+    /// a summary, unless the comment's <c>inheritdoc</c> tag takes nothing, which has a problem of its own.
+    /// </summary>
     private Documentation Documented(
         ISymbol symbol,
         List<SyntaxNode> nodes,
@@ -207,13 +214,13 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
     )
     {
         documentation ??= comment?.Documentation ?? new Documentation();
-        if (documentation is { Summary: null, Inheritdoc: null } && nodes.Count > 0)
+        if (documentation.Summary is null && nodes.Count > 0 && comment is not { InheritsNothing: true })
         {
             // A record's property takes it from the <param> tag of its name.
             var missing = nodes[0] is ParameterSyntax ? $"<param name=\"{symbol.Name}\">" : "<summary>";
             problems.Add(
                 symbol.Locations.First(location => location.IsInSource),
-                $"{(symbol is INamedTypeSymbol ? "the public type" : "the public member")} '{TitleOf(symbol)}' has no {missing}"
+                $"{(symbol is INamedTypeSymbol ? "the public type" : "the public member")} '{References.NameOf(symbol)}' has no {missing}"
             );
         }
 
@@ -317,13 +324,11 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         {
             IMethodSymbol { MethodKind: MethodKind.Constructor } => member.ContainingType.Name,
             IMethodSymbol { MethodKind: not MethodKind.Ordinary } => member.ToDisplayString(
-                TitleFormat.WithMemberOptions(SymbolDisplayMemberOptions.None)
+                References.NameFormat.WithMemberOptions(SymbolDisplayMemberOptions.None)
             ),
             IPropertySymbol { IsIndexer: true } => "this",
             _ => member.Name,
         };
-
-    private static string TitleOf(ISymbol symbol) => symbol.ToDisplayString(TitleFormat);
 
     /// <summary>
     /// A constant's value as text: a number, a character or a string without quotes, or a word of C#.
@@ -363,7 +368,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
     /// </summary>
     private static string IdOf(ISymbol symbol) =>
         symbol.GetDocumentationCommentId()
-        ?? throw new InvalidOperationException($"{TitleOf(symbol)} has no documentation ID.");
+        ?? throw new InvalidOperationException($"{References.NameOf(symbol)} has no documentation ID.");
 
     /// <summary>
     /// The declarations of a symbol in the repository, with the one that carries the comment first. Those a source
@@ -401,6 +406,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
             node is VariableDeclaratorSyntax ? node.FirstAncestorOrSelf<BaseFieldDeclarationSyntax>() ?? node : node;
     }
 
+    /// <summary>
+    /// The lines of the declaration an entry links to, which for a primary constructor end with its parameters. It
+    /// reports a symbol that no file of the repository declares.
+    /// </summary>
     private Source SourceOf(ISymbol symbol, List<SyntaxNode> nodes)
     {
         var node = nodes[0];
@@ -409,7 +418,7 @@ internal sealed class ApiReader(Compilation compilation, Problems problems)
         {
             problems.Add(
                 path,
-                $"'{TitleOf(symbol)}' is public, and no file of the repository declares it, so its reference has no source to link"
+                $"'{References.NameOf(symbol)}' is public, and no file of the repository declares it, so its reference has no source to link"
             );
         }
 

@@ -428,6 +428,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `vendor/brand/vendoring/vendor-brand.mjs` | Brand's script that vendors a release of NCodeGroup/brand and checks the vendored files, vendored with them |
 | `consumers.json`, `schema/consumers.schema.json`, `scripts/consumers.mjs` | The NCode sites CI builds with each pull request's toolchain, the list's schema, and the script that checks the list and prints CI's matrix |
 | `scripts/brand-watch.mjs`, `.github/workflows/brand-watch.yml` | Checks NCodeGroup/brand every day and keeps one issue open while it has a release newer than the vendored one |
+| `scripts/dotnet-pages.mjs` | Makes the copy of Microsoft's map of the .NET documentation in `vendor/dotnet/` |
 | `src/snippets/` | Reads sample regions and fills `snippet=` blocks |
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
@@ -445,6 +446,7 @@ install pnpm once with `npm install --global pnpm`, and it runs that version her
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `src/styles/reference.css` | Where the brand's parts of an API reference stand on a page, loaded for a site with one only |
 | `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
+| `vendor/dotnet/` | The page of each .NET type and member on learn.microsoft.com, which the extractor links references to, and the lock that pins it |
 | `schema/site.config.schema.json` | The site configuration's schema |
 | `extractor/`, `global.json` | The .NET tool that writes a library's public API as a reference model, with its tests, and the .NET SDK that builds it |
 | `schema/api-reference.schema.json` | The reference model's schema |
@@ -510,6 +512,10 @@ where its parts stand
   ([ADR-1009](docs/decisions/1009-brands-vendoring-script-is-vendored-and-pinned-in-the-brand-lock.md)). Then
   `pnpm run build`, `pnpm run test` and `node scripts/screenshots.mjs`: a release that renames or removes a token the
   theme reads fails the tests.
+- **The .NET documentation's pages.** `pnpm run update:dotnet-pages` makes `vendor/dotnet/` again from the map
+  learn.microsoft.com serves, which takes about a minute. Run it when the extractor refuses a `cref` to a .NET type or
+  member that site documents, as after a new version of .NET, then `pnpm run test`
+  ([ADR-1047](docs/decisions/1047-a-dotnet-types-page-comes-from-a-pinned-copy-of-microsofts-map.md)).
 - **Checking an update.** `pnpm install --frozen-lockfile`, `pnpm run build`, `pnpm run browser` and `pnpm run test`,
   then the screenshots: Starlight is 0.x and a minor release may change the markup the theme styles.
 - **Releasing.** A release is a version tag on the default branch, with a GitHub release:

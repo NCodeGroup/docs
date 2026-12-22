@@ -5,14 +5,14 @@
 // The head of a page of the reference, which PageTitle.astro (src/components/overrides/) shows in the place of a
 // page's title and description: the name with its kind, the summary's first paragraph as the lead, and the facts.
 import { escapeHtml } from '../../html.mjs';
-import { kindOf, marks } from '../../reference/markup.mjs';
+import { breakableHtml, kindOf, marks } from '../../reference/markup.mjs';
 import { guides } from '../../reference/pages.mjs';
 import { sitePath } from '../text';
 import { markup, packagePage, sourceOf } from './reference';
 
 const { page } = Astro.props;
 const { description } = Astro.locals.starlightRoute.entry.data;
-const link = (href, text) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+const link = (href, text) => `<a href="${escapeHtml(href)}">${breakableHtml(text)}</a>`;
 const type = page.kind === 'type' ? page.type : undefined;
 const kinds = {
   index: '',
@@ -34,7 +34,7 @@ const facts =
         ];
 ---
 
-<h1 id="_top">{page.name}{kinds[page.kind] && <>{' '}<span class="refkind">{kinds[page.kind]}</span></>}{type && <Fragment set:html={marks(type)} />}</h1>
+<h1 id="_top"><Fragment set:html={breakableHtml(page.name)} />{kinds[page.kind] && <>{' '}<span class="refkind">{kinds[page.kind]}</span></>}{type && <Fragment set:html={marks(type)} />}</h1>
 {page.kind === 'index' && <p class="ncode-lead">{description}</p>}
 {first?.kind === 'paragraph' && <p class="ncode-lead" set:html={markup.inlines(first.content)} />}
 {facts.length > 0 && (

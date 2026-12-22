@@ -5,7 +5,7 @@
 // A member of a type or of an extension block: its heading, with the link to its source lines, then its summary, its
 // declaration, what its markers mean and its parts. An extension block holds several kinds of member, so there `kind`
 // names each one's.
-import { kindOf, marks, meaning } from '../../reference/markup.mjs';
+import { breakableHtml, kindOf, marks, meaning } from '../../reference/markup.mjs';
 import Blocks from './Blocks.astro';
 import Declaration from './Declaration.astro';
 import Parts from './Parts.astro';
@@ -15,7 +15,7 @@ const { entry, kind = false } = Astro.props;
 const { member, name, id } = entry;
 ---
 
-<h3 class="refmember" id={id}><span>{name}{kind && <>{' '}<span class="refkind">{kindOf(member)}</span></>}<Fragment set:html={marks(member)} /></span><a class="refmember__source" href={sourceOf(member.source)} aria-label={`Source of ${name}`}>Source</a></h3>
+<h3 class="refmember" id={id}><span><Fragment set:html={breakableHtml(name)} />{kind && <>{' '}<span class="refkind">{kindOf(member)}</span></>}<Fragment set:html={marks(member)} /></span><a class="refmember__source" href={sourceOf(member.source)} aria-label={`Source of ${name}`}>Source</a></h3>
 <Blocks blocks={member.documentation.summary} />
 <Declaration declaration={member.declaration} />
 <Blocks blocks={meaning(member)} />

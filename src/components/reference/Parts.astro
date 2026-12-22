@@ -6,6 +6,7 @@
 // doesn't have is left out. The order is the brand's (its guidelines, "An API Reference Page"), with the type
 // parameters before the parameters, as C# writes them, and the remarks before the example, as on a type's page.
 import { escapeHtml } from '../../html.mjs';
+import { breakableHtml } from '../../reference/markup.mjs';
 import { seeAlso } from '../../reference/pages.mjs';
 import Blocks from './Blocks.astro';
 import NameTable from './NameTable.astro';
@@ -16,10 +17,12 @@ const { entry, own = true } = Astro.props;
 const { documentation = {} } = entry;
 const parameterRows = (parameters) =>
   parameters.map(({ name, modifier, type, documentation: blocks }) => ({
-    name: `<code>${escapeHtml(name)}</code>`,
+    name: `<code>${breakableHtml(name)}</code>`,
     middle: `${modifier ? `${escapeHtml(modifier)} ` : ''}${markup.type(type)}`,
     blocks,
   }));
+/** A table of exceptions has two columns, so the name of a common one, `ArgumentOutOfRangeException`, has room to stay whole. */
+const EXCEPTION_NAME = 28;
 const valueTitle = ['property', 'indexer'].includes(entry.kind) ? 'Property value' : 'Value';
 const results = [
   { title: valueTitle, result: entry.value },
@@ -32,7 +35,7 @@ const links = own ? seeAlso(documentation) : [];
 
 {own && entry.typeParameters && (<>
   <h4 class="refpart">Type parameters</h4>
-  <NameTable columns={['Name', 'Description']} rows={entry.typeParameters.map(({ name, documentation: blocks }) => ({ name: `<code>${escapeHtml(name)}</code>`, blocks }))} />
+  <NameTable columns={['Name', 'Description']} rows={entry.typeParameters.map(({ name, documentation: blocks }) => ({ name: `<code>${breakableHtml(name)}</code>`, blocks }))} />
 </>)}
 {entry.parameters && (<>
   <h4 class="refpart">Parameters</h4>
@@ -45,7 +48,7 @@ const links = own ? seeAlso(documentation) : [];
 </>))}
 {documentation.exceptions && (<>
   <h4 class="refpart">Exceptions</h4>
-  <NameTable columns={['Exception', 'Thrown when']} rows={documentation.exceptions.map(({ target, documentation: blocks }) => ({ name: markup.symbol(target), blocks }))} />
+  <NameTable columns={['Exception', 'Thrown when']} rows={documentation.exceptions.map(({ target, documentation: blocks }) => ({ name: markup.symbol(target, EXCEPTION_NAME), blocks }))} />
 </>)}
 {own && documentation.remarks && (<>
   <h4 class="refpart">Remarks</h4>

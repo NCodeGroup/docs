@@ -1,6 +1,6 @@
 # 1042. A site turns its API reference on in its configuration, and the reference's pages stand under /reference/api/
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1052)
 - **Date:** 2026-12-21
 - **Deciders:** NCode Group
 - **Amends:** 1026

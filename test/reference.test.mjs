@@ -10,7 +10,16 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { listPages, resolveLibrary } from '../src/library.mjs';
 import { sourceUrl } from '../src/links/source-links.mjs';
-import { calledOn, dotnetPage, kindOf, marks, meaning, plainText, referenceMarkup } from '../src/reference/markup.mjs';
+import {
+  breakableHtml,
+  calledOn,
+  dotnetPage,
+  kindOf,
+  marks,
+  meaning,
+  plainText,
+  referenceMarkup,
+} from '../src/reference/markup.mjs';
 import { MODEL_VERSION, readReference } from '../src/reference/model.mjs';
 import { memberName, namedType, referencePages } from '../src/reference/pages.mjs';
 import { fixture, fixtureModel, root, work } from './helpers.mjs';
@@ -63,10 +72,32 @@ describe("the API reference's pages", () => {
       label: 'API',
       items: [
         { label: 'Overview', link: '/reference/api/' },
-        { label: 'Global namespace', link: '/reference/api/global/' },
-        { label: 'Made.Up', link: '/reference/api/made-up/' },
+        {
+          label: 'Global namespace',
+          link: '/reference/api/global/',
+          attrs: { title: 'Global namespace', 'data-wraps': true },
+        },
+        { label: 'Made.\u200bUp', link: '/reference/api/made-up/', attrs: { title: 'Made.Up', 'data-wraps': true } },
       ],
     });
+  });
+
+  it('are named under the outermost namespace above them, one that only starts with the same letters aside', () => {
+    const model = madeUpModel();
+    const names = ['Made.Up', 'Made.Up.In', 'Made.Up.In.Boxes', 'Made.Upper', 'Other.Boxes', ''];
+    model.packages = [{ ...model.packages[0], namespaces: names.map((name) => ({ name, types: [] })) }];
+    assert.deepEqual(
+      referencePages(model).navigation.items.map(({ label, attrs }) => [label.replaceAll('\u200b', ''), attrs?.title]),
+      [
+        ['Overview', undefined],
+        ['Global namespace', 'Global namespace'],
+        ['Made.Up', 'Made.Up'],
+        ['In', 'Made.Up.In'],
+        ['In.Boxes', 'Made.Up.In.Boxes'],
+        ['Made.Upper', 'Made.Upper'],
+        ['Other.Boxes', 'Other.Boxes'],
+      ],
+    );
   });
 
   it('list the packages on the index and the kinds of type on a namespace, which packages may share', () => {
@@ -323,6 +354,22 @@ describe('the markup of the API reference', () => {
     );
     assert.equal(markup.symbol({ id: 'M:Other.Run', name: 'Other.Run()' }), '<code>Other.Run()</code>');
     assert.equal(markup.inlines([{ kind: 'see', target: key }]), '<a href="/Base/key/"><code>Key</code></a>');
+  });
+
+  it('breaks a name too long for a narrow column between its words, and keeps a shorter one whole', () => {
+    const broken = (words, whole) => breakableHtml(words, whole).replaceAll('<wbr>', '|');
+    assert.equal(broken('Vault.Rent(int, out Span<byte>)'), 'Vault.Rent(int, out Span&lt;byte&gt;)');
+    assert.equal(broken('AddKeyProvider(IConfiguration)'), 'Add|Key|Provider(|IConfiguration)');
+    assert.equal(broken('IXMLHttpRequestFactory'), 'IXML|Http|Request|Factory');
+    assert.equal(broken('Set the option Keys:Remote_Providers:Main1'), 'Set the option Keys:|Remote_|Providers:|Main1');
+    assert.equal(broken('0123456789abcdef0123456789abcdef'), '0123456789abcdef0123|456789abcdef');
+    assert.equal(broken('ArgumentOutOfRangeException', 28), 'ArgumentOutOfRangeException');
+  });
+
+  it('breaks a type of several names between them too, when it is long', () => {
+    const line = [named('Dictionary', 'T:Key'), text('<'), named('ContainerName', 'T:Key'), text('>')];
+    const link = (name) => `<a href="/Base/key/">${name}</a>`;
+    assert.equal(markup.type(line), `${link('Dictionary')}&lt;<wbr>${link('ContainerName')}&gt;`);
   });
 
   it('refuses a part of a sentence it does not know', () => {

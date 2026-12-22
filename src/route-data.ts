@@ -14,6 +14,7 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { site } from 'virtual:ncode-docs/site';
 import { checkLanding, isLandingEntry } from './landing.mjs';
 import { addBase, withBase } from './links/base-links.mjs';
+import { WRAPS_ATTRIBUTE } from './reference/pages.mjs';
 
 const base = import.meta.env.BASE_URL;
 /** Frontmatter links that already have the base: the dev server renders a page, and so runs this, more than once. */
@@ -60,6 +61,10 @@ export const onRequest = defineRouteMiddleware((context) => {
     }
     const link = pagination[side];
     if (link) link.href = withBase(base, link.href);
+    // The API reference's navigation shortens a namespace's label under its parent's; alone, the link needs all of it,
+    // which the entry's title holds. A page's frontmatter can set `data-wraps` with no title: its link keeps its label.
+    const title = link?.attrs?.[WRAPS_ATTRIBUTE] ? link.attrs.title : undefined;
+    if (link && typeof title === 'string' && title !== '') pagination[side] = { ...link, label: title };
   }
   route.editUrl = undefined;
   route.lastUpdated = undefined;

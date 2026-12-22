@@ -4,7 +4,7 @@
 
 // A list of names, each with its summary: the types of a namespace, the members other types declare for a type, and
 // the namespaces of a package. An entry is `{ href, name, entry?, from?, blocks?, text? }`; `entry` gives its markers.
-import { marks } from '../../reference/markup.mjs';
+import { breakableHtml, marks } from '../../reference/markup.mjs';
 import Blocks from './Blocks.astro';
 
 const { entries } = Astro.props;
@@ -13,7 +13,7 @@ const { entries } = Astro.props;
 <dl class="reflist wide not-content">
   {entries.map(({ href, name, entry, from, blocks, text }) => (
     <div class="reflist__entry">
-      <dt class="reflist__name"><a href={href}>{name}</a>{entry && <Fragment set:html={marks(entry)} />}{from && <span class="reflist__from">{from}</span>}</dt>
+      <dt class="reflist__name"><a href={href}><Fragment set:html={breakableHtml(name)} /></a>{entry && <Fragment set:html={marks(entry)} />}{from && <span class="reflist__from" set:html={breakableHtml(from)} />}</dt>
       <dd class="reflist__summary">{text}<Blocks blocks={blocks} inside /></dd>
     </div>
   ))}

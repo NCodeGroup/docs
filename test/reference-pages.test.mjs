@@ -11,8 +11,9 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
-import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
-import { madeUpModel, paragraph } from './made-up-reference.mjs';
+import { WRAPS_ATTRIBUTE } from '../src/reference/pages.mjs';
+import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, root, serve, visit } from './helpers.mjs';
+import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
 const BASE = '/Fixture/';
 const VAULT = 'reference/api/ncode-fixture/vault/';
@@ -31,9 +32,8 @@ try {
   missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
 
-/** Writes the made-up model, once `change` has edited it, and gives its file. */
-function modelFile(name, change = () => {}) {
-  const model = madeUpModel();
+/** Writes a model, the made-up one by default, once `change` has edited it, and gives its file. */
+function modelFile(name, change = () => {}, model = madeUpModel()) {
   change(model);
   const file = join(copyOfFixture(`${name}-model`), 'model.json');
   writeFileSync(file, JSON.stringify(model));
@@ -308,7 +308,10 @@ describe('an API reference of what the fixture has none of', () => {
       html,
       /<h4 class="refpart">Property value<\/h4> ?<p><code>T<\/code>: the value there\.<\/p> ?<p>It may be null\.<\/p>/,
     );
-    assert.match(html, /<li><a href="https:\/\/example\.test\/boxes">https:\/\/example\.test\/boxes<\/a><\/li>/);
+    assert.match(
+      html,
+      /<li><a href="https:\/\/example\.test\/boxes">https:\/\/<wbr>example\.<wbr>test\/<wbr>boxes<\/a><\/li>/,
+    );
     assert.match(
       html,
       /<li><a href="https:\/\/learn\.microsoft\.com\/dotnet\/api\/system\.lazy-1"><code>Lazy&lt;T&gt;<\/code><\/a><\/li>/,
@@ -335,6 +338,85 @@ describe('an API reference of what the fixture has none of', () => {
   });
 });
 
+describe('an API reference of long names', () => {
+  let out;
+  before(() => {
+    const model = modelFile('reference-long-names', undefined, longNamesModel());
+    const result = build('reference-long-names', { args: ['--reference', model] });
+    assert.equal(result.code, 0, result.output);
+    out = result.out;
+  });
+  const at = (path) => flat(read(out, `reference/api/${path}/`));
+
+  it('fits its column at every width, or wraps inside it', { skip: missing ?? false }, async () => {
+    const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).filter(({ name }) => name.startsWith('/'));
+    assert.equal(pages.length, 7);
+    assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
+  });
+
+  it('breaks a long name between its words, in a heading, a list and a table', () => {
+    const name =
+      'Add<wbr>Remote<wbr>Container<wbr>Provider<wbr>If<wbr>It<wbr>Is<wbr>Configured<wbr>And<wbr>Reachable(<wbr>IConfiguration)';
+    const registration = at('made-up-remoteproviders-configuration/defaultregistration');
+    assert.ok(registration.includes(`<span>${name} <span class="refkind">method</span></span>`));
+    assert.ok(at('made-up/containerregistrationbuilder').includes(`">${name}</a><span class="reflist__from">`));
+    const protector = at('another-library-remoteproviders-facades/icontainermaterialprotector');
+    assert.match(protector, /<th scope="row"><code>protected<wbr>Container<wbr>Destination<\/code><\/th>/);
+    assert.match(protector, /<code>ArgumentOutOfRangeException<\/code>/);
+    assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
+  });
+
+  it('labels a namespace under another with the rest of its name, and the link to the next page with all of it', () => {
+    const html = at('made-up/containerregistrationbuilder');
+    const path = '/Fixture/reference/api/made-up-remoteproviders-configuration/';
+    assert.ok(
+      html.includes(`<a href="${path}" title="Made.Up.RemoteProviders.Configuration" data-wraps`),
+      'the entry has no title',
+    );
+    assert.match(html, /> ?<span>RemoteProviders\.\u200bConfiguration<\/span>/);
+    assert.match(html, /> ?<span>Another\.\u200bLibrary\.\u200bRemoteProviders\.\u200bFacades<\/span>/);
+    const next = at('made-up');
+    const link = next.slice(next.indexOf('rel="next"'));
+    assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
+  });
+
+  it("styles a namespace's entry by the attribute that marks it", () => {
+    const css = readFileSync(join(root, 'src/styles/reference.css'), 'utf8');
+    assert.ok(
+      css.includes(`.sidebar-content a[${WRAPS_ATTRIBUTE}] > span {`),
+      `src/styles/reference.css has no rule for a[${WRAPS_ATTRIBUTE}], the attribute src/reference/pages.mjs names`,
+    );
+  });
+
+  it("starts a namespace's label where every entry of its group starts, on each line but the first further in", {
+    skip: missing ?? false,
+  }, async () => {
+    const site = await serve(out, BASE);
+    const browser = await chromium.launch();
+    try {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/`);
+      const starts = await tab.evaluate(() => {
+        const lines = (href) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(`.sidebar-content a[href$="${href}"] > span`));
+          return [...new Set([...range.getClientRects()].map(({ left }) => Math.round(left)))];
+        };
+        return {
+          overview: lines('/reference/api/'),
+          wrapped: lines('/reference/api/another-library-remoteproviders-facades/'),
+        };
+      });
+      assert.equal(starts.overview.length, 1);
+      assert.equal(starts.wrapped[0], starts.overview[0]);
+      assert.ok(starts.wrapped[1] > starts.wrapped[0], JSON.stringify(starts));
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
+});
+
 describe('a site with an API reference', () => {
   /** Builds a copy of the fixture with one more page, and the fixture's own reference. */
   const withPage = (name, body) => {
@@ -352,6 +434,38 @@ describe('a site with an API reference', () => {
     assert.match(
       read(result.out, 'guides/linked/'),
       /href="\/Fixture\/reference\/api\/ncode-fixture\/vault\/#maxlength"/,
+    );
+  });
+
+  it('keeps the label of a previous or next page whose frontmatter marks data-wraps and gives no title', () => {
+    const library = copyOfFixture('reference-page-wraps');
+    for (const [path, attrs] of [
+      ['concepts/how-sealing-works', 'data-wraps: true'],
+      ['reference/at-a-glance', "data-wraps: true\n    title: ''"],
+    ]) {
+      const file = join(library, `docs/site/${path}.mdx`);
+      const marked = `---\nsidebar:\n  attrs:\n    ${attrs}\n`;
+      writeFileSync(file, readFileSync(file, 'utf8').replace('---\n', marked));
+    }
+    const result = build('reference-page-wraps', { library });
+    assert.equal(result.code, 0, result.output);
+    const label = (path, rel) => {
+      const html = flat(read(result.out, path));
+      return /<span class="link-title">([^<]*)<\/span>/.exec(html.slice(html.indexOf(`rel="${rel}"`)))?.[1];
+    };
+    assert.deepEqual(
+      {
+        previousWithoutTitle: label('reference/at-a-glance/', 'prev'),
+        nextWithoutTitle: label('guides/ban-apis/', 'next'),
+        previousWithEmptyTitle: label('reference/behaviour/', 'prev'),
+        nextWithEmptyTitle: label('concepts/how-sealing-works/', 'next'),
+      },
+      {
+        previousWithoutTitle: 'How sealing works',
+        nextWithoutTitle: 'How sealing works',
+        previousWithEmptyTitle: 'API at a glance',
+        nextWithEmptyTitle: 'API at a glance',
+      },
     );
   });
 

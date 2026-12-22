@@ -5,7 +5,7 @@
 // What stands on a type's page under its head, section by section as src/reference/pages.mjs lists them.
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
 import { escapeHtml } from '../../html.mjs';
-import { calledOn, marks, meaning } from '../../reference/markup.mjs';
+import { breakableHtml, calledOn, marks, meaning } from '../../reference/markup.mjs';
 import { seeAlso } from '../../reference/pages.mjs';
 import { sitePath } from '../text';
 import Blocks from './Blocks.astro';
@@ -21,7 +21,7 @@ const { type, sections } = page;
 const { summary = [], remarks, examples } = type.documentation;
 // The head shows the summary's first paragraph.
 const more = summary[0]?.kind === 'paragraph' ? summary.slice(1) : summary;
-const code = (text) => `<code>${escapeHtml(text)}</code>`;
+const code = (text) => `<code>${breakableHtml(text)}</code>`;
 const valueRow = ({ id, name, member }) => ({
   id,
   name: `${code(name)}${marks(member)}`,
@@ -65,7 +65,7 @@ const receiverRow = ({ receiver, page: known }) => ({
     {section.members.map((entry) => <Member entry={entry} kind />)}
   </>)}
   {section.part === 'extensions' && (<>
-    <p>Other types declare these members for <code>{page.name}</code>.</p>
+    <p>Other types declare these members for <code set:html={breakableHtml(page.name)} />.</p>
     <NameList entries={section.entries.map(({ from, member, name, path }) => ({ href: sitePath(path), name, entry: member, from: from.name, blocks: member.documentation.summary }))} />
   </>)}
   {section.part === 'seeAlso' && <ul>{seeAlso(type.documentation).map((link) => <li set:html={markup.seeAlso(link)} />)}</ul>}

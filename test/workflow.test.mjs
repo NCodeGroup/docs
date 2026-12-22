@@ -122,6 +122,8 @@ describe('the site workflow and the pnpm settings', () => {
       /^ {4}uses: \.\/\.github\/workflows\/site\.yml\n {4}with:\n {6}library-path: fixture\n$/m,
     );
     assert.doesNotMatch(fixtureSite, /deploy: /);
+    // CodeQL reports cache poisoning in site.yml where a workflow of this repository calls it on this event.
+    assert.doesNotMatch(fixtureSite, /^ *workflow_dispatch:/m);
     assert.match(fixtureSite, /reference\/api\/ncode-fixture\/vault\/index\.html/);
     const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
     assert.doesNotMatch(ci, /: write$|workflows\/site\.yml\n/m);

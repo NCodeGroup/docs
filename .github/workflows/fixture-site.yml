@@ -6,6 +6,9 @@ name: Fixture site
 #
 # It is a workflow of its own because site.yml's jobs ask for Pages and OIDC permissions, and GitHub fails a run of a
 # workflow whose caller grants less than its jobs ask for: tag-release.yml calls ci.yml with contents: read alone.
+#
+# It has no workflow_dispatch trigger: site.yml checks out the commit its toolchain-ref input names, and CodeQL reports
+# cache poisoning where a caller runs such a job by hand, whatever the job's cache settings say.
 on:
   push:
     branches: [main]
@@ -13,7 +16,6 @@ on:
     types: [opened, synchronize, reopened]
   merge_group:
     types: [checks_requested]
-  workflow_dispatch:
 
 permissions: {}
 

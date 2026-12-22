@@ -23,7 +23,8 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         "summary, remarks, example, param, typeparam, returns, value, exception, seealso and inheritdoc, "
         + "and in them para, code, list, c, see, paramref, typeparamref, a, b, strong, i, em and br";
 
-    private readonly Inheritance inheritance = new(compilation);
+    /// <summary>Finds what a comment's <c>inheritdoc</c> tag takes.</summary>
+    private Inheritance Inheritance { get; } = new(compilation);
 
     /// <summary>The inheritdoc tag whose documentation this reads, which its problems name.</summary>
     private (Location At, string From)? Inherited { get; init; }
@@ -60,9 +61,9 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
         List<XmlNodeSyntax> nodes = malformed.Count > 0 ? [] : [.. comments.SelectMany(comment => comment.Content)];
         var read = ReadTags(nodes);
         var tags = nodes.Select(Tag.From).OfType<Tag>().Where(tag => tag.Name == "inheritdoc").ToList();
-        if (tags is [var tag, ..])
+        if (tags is [var tag, ..] && !TryInherit(read, symbol, tag))
         {
-            read.InheritsNothing = !TryInherit(read, symbol, tag);
+            read.InheritNothing();
         }
 
         foreach (var second in tags.Skip(1))
@@ -82,7 +83,7 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
             return false;
         }
 
-        var result = inheritance.Read(symbol, named, tag["path"], comment.Keys);
+        var result = Inheritance.Read(symbol, named, tag["path"], comment.Keys);
         if (result.Content is not { } content)
         {
             Report(tag.Location, $"<inheritdoc> {result.Problem}");
@@ -247,17 +248,16 @@ internal sealed partial class DocumentationReader(Problems problems, Compilation
             }
         }
 
-        var comment = new DocumentationComment
-        {
-            Documentation = new Documentation
+        var comment = new DocumentationComment(
+            new Documentation
             {
                 Summary = OrNull(ContentOf("summary")),
                 Remarks = OrNull(ContentOf("remarks")),
                 Examples = OrNull(examples),
                 Exceptions = OrNull(exceptions),
                 SeeAlso = OrNull(seeAlso),
-            },
-        };
+            }
+        );
         foreach (var (tag, name, location, content) in parts)
         {
             if (!comment.TryAdd(tag, name, location, content))

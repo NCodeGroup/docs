@@ -16,6 +16,8 @@ namespace NCode.Docs.Extractor;
 internal sealed class ApiReader(Compilation compilation, Problems problems, References references)
 {
     private readonly Declarations declarations = new(compilation);
+
+    /// <summary>Reads the comment of each declaration, and keeps what it names to resolve.</summary>
     private readonly DocumentationReader reader = new(problems, compilation, references);
 
     /// <summary>Whether a reader of the package can use a symbol.</summary>
@@ -55,6 +57,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
                 )),
         ];
 
+    /// <summary>
+    /// Reads a type with its members. The tags no entry took are reported last, because a primary constructor and a
+    /// record's properties take theirs from the type's comment.
+    /// </summary>
     private TypeEntry ReadType(INamedTypeSymbol type)
     {
         var nodes = NodesOf(type);
@@ -150,6 +156,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
             _ => false,
         };
 
+    /// <summary>
+    /// Reads a member, with the type's comment for one that the type's own declaration holds, such as a primary
+    /// constructor.
+    /// </summary>
     private Member ReadMember(ISymbol member, DocumentationComment? typeComment)
     {
         var nodes = NodesOf(member);
@@ -192,6 +202,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
         return entry;
     }
 
+    /// <summary>
+    /// The documentation an entry shows: the one given, or else what the comment says. It reports a declaration without
+    /// a summary, unless the comment's <c>inheritdoc</c> tag takes nothing, which has a problem of its own.
+    /// </summary>
     private Documentation Documented(
         ISymbol symbol,
         List<SyntaxNode> nodes,
@@ -392,6 +406,10 @@ internal sealed class ApiReader(Compilation compilation, Problems problems, Refe
             node is VariableDeclaratorSyntax ? node.FirstAncestorOrSelf<BaseFieldDeclarationSyntax>() ?? node : node;
     }
 
+    /// <summary>
+    /// The lines of the declaration an entry links to, which for a primary constructor end with its parameters. It
+    /// reports a symbol that no file of the repository declares.
+    /// </summary>
     private Source SourceOf(ISymbol symbol, List<SyntaxNode> nodes)
     {
         var node = nodes[0];

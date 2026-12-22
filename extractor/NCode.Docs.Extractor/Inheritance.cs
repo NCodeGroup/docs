@@ -22,7 +22,12 @@ internal sealed class Inheritance(Compilation compilation)
     /// <param name="named">The symbol the tag's <c>cref</c> names, or null without one.</param>
     /// <param name="path">The tag's <c>path</c>, or null.</param>
     /// <param name="has">The keys of the tags the declaration's own comment has, as <see cref="KeyOf"/> gives them.</param>
-    public InheritedDocumentation Read(ISymbol symbol, ISymbol? named, string? path, IReadOnlySet<string> has)
+    public InheritedDocumentation Read(
+        ISymbol symbol,
+        ISymbol? named,
+        string? path,
+        IReadOnlySet<(string Tag, string? Name)> has
+    )
     {
         if ((named ?? CandidateOf(symbol)) is not { } candidate)
         {
@@ -65,18 +70,23 @@ internal sealed class Inheritance(Compilation compilation)
             : new InheritedDocumentation(from, Lacking(selected, has), null);
     }
 
-    /// <summary>What tells one tag of a comment from the others of its name.</summary>
-    public static string KeyOf(string tag, string? name = null) => name is null ? tag : $"{tag} {name}";
+    /// <summary>
+    /// What tells one tag of a comment from the others: the tag, and the name of what it documents or links to, or null
+    /// for a tag that names nothing, such as <c>summary</c>.
+    /// </summary>
+    public static (string Tag, string? Name) KeyOf(string tag, string? name = null) => (tag, name);
 
-    /// <summary>The key of a tag as the compiler writes it, named by what the tag documents or links to.</summary>
-    private static string KeyOf(XElement tag) =>
+    /// <summary>
+    /// The key of a tag as the compiler writes it, whose name is its <c>name</c>, <c>cref</c> or <c>href</c>.
+    /// </summary>
+    private static (string Tag, string? Name) KeyOf(XElement tag) =>
         KeyOf(
             tag.Name.LocalName,
             ((string?)tag.Attribute("name") ?? (string?)tag.Attribute("cref") ?? (string?)tag.Attribute("href"))
         );
 
     /// <summary>The tags a comment lacks.</summary>
-    private static XElement Lacking(XElement content, IReadOnlySet<string> has) =>
+    private static XElement Lacking(XElement content, IReadOnlySet<(string Tag, string? Name)> has) =>
         new(content.Name, content.Nodes().Where(node => node is not XElement tag || !has.Contains(KeyOf(tag))));
 
     /// <summary>The tags a path selects, from the root of the member's comment, or null when it selects none.</summary>

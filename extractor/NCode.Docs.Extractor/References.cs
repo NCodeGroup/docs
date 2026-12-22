@@ -21,8 +21,11 @@ internal sealed class References
             SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeModifiers
         );
 
-    private readonly List<(Target Target, Action<string> Report)> targets = [];
-    private readonly List<(string Receiver, string Block)> receivers = [];
+    /// <summary>Each target to resolve, with what hears of a problem with it.</summary>
+    private List<(Target Target, Action<string> Report)> Targets { get; } = [];
+
+    /// <summary>The ID of each extension block with that of its receiver's type.</summary>
+    private List<(string Receiver, string Block)> Receivers { get; } = [];
 
     /// <summary>A symbol as text names it, such as <c>Vault.Rent(int, out Span&lt;byte&gt;)</c>.</summary>
     public static string NameOf(ISymbol symbol) =>
@@ -49,21 +52,21 @@ internal sealed class References
     }
 
     /// <summary>Keeps a target to resolve; <paramref name="report"/> hears what is wrong with it.</summary>
-    public void Add(Target target, Action<string> report) => targets.Add((target, report));
+    public void Add(Target target, Action<string> report) => Targets.Add((target, report));
 
     /// <summary>Keeps the receiver of an extension block, unless it is no type of its own, such as an array.</summary>
     public void AddReceiver(ITypeSymbol receiver, string block)
     {
         if (receiver.OriginalDefinition is INamedTypeSymbol type && type.GetDocumentationCommentId() is { } id)
         {
-            receivers.Add((id, block));
+            Receivers.Add((id, block));
         }
     }
 
     /// <summary>The model of the packages, with each reference resolved.</summary>
     public ReferenceModel Resolve(IReadOnlyList<Package> packages)
     {
-        var blocks = receivers.Distinct().ToLookup(item => item.Receiver, item => item.Block);
+        var blocks = Receivers.Distinct().ToLookup(item => item.Receiver, item => item.Block);
         packages =
         [
             .. packages.Select(package =>
@@ -95,7 +98,7 @@ internal sealed class References
             .Select(item => $"N:{item.Name}")
             .Concat(types.SelectMany(EntriesOf))
             .ToHashSet();
-        foreach (var (target, report) in targets)
+        foreach (var (target, report) in Targets)
         {
             if (!entries.Contains(target.Id) && DotnetPages.Of(target.Id) is null)
             {
@@ -106,7 +109,7 @@ internal sealed class References
         }
 
         // What a declaration names can be a type of another package, which has no page here or there.
-        var links = targets
+        var links = Targets
             .Select(item => item.Target.Id)
             .Concat(types.SelectMany(PartsOf).Select(part => part.Id).OfType<string>())
             .Where(id => !entries.Contains(id))

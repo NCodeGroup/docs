@@ -1,6 +1,6 @@
 # 1043. The build fails an undocumented member, a reference to nothing and a public type the model lacks
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1046)
 - **Date:** 2026-12-21
 - **Deciders:** NCode Group
 

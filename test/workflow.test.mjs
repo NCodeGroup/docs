@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { root } from './helpers.mjs';
@@ -133,6 +135,31 @@ describe('the site workflow and the pnpm settings', () => {
     assert.match(fixtureSite, /reference\/api\/ncode-fixture\/vault\/index\.html/);
     const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
     assert.doesNotMatch(ci, /: write$|workflows\/site\.yml\n/m);
+  });
+
+  it('fail the fixture whose uploaded site lacks a page of the reference, naming the page', (t) => {
+    if (spawnSync('bash', ['--version']).status !== 0) return t.skip('there is no bash on PATH');
+    // The loop of the job's script, run as GitHub runs a step, on a listing of the site's files the test writes.
+    const loop = /^ {10}for page in [^\n]+\n[\s\S]*?^ {10}done$/m.exec(fixtureSite)?.[0];
+    assert.ok(loop, '.github/workflows/fixture-site.yml has no loop over the pages');
+    const folder = mkdtempSync(join(tmpdir(), 'ncode-fixture-site-'));
+    t.after(() => rmSync(folder, { recursive: true, force: true }));
+    const look = (...files) => {
+      writeFileSync(join(folder, 'files.txt'), files.map((file) => `${file}\n`).join(''));
+      const { status, stdout } = spawnSync('bash', ['-e', '-c', loop], { cwd: folder, encoding: 'utf8' });
+      return { status, stdout };
+    };
+    const lacks = (page) => ({
+      status: 1,
+      stdout: `::error::The site site.yml built from fixture/ has no ${page}.\n`,
+    });
+    const index = 'reference/api/index.html';
+    const type = 'reference/api/ncode-fixture/vault/index.html';
+    // tar --list prints each file of the artifact after ./
+    assert.deepEqual(look('./index.html', `./${index}`, `./${type}`), { status: 0, stdout: '' });
+    assert.deepEqual(look('./index.html', `./${type}`), lacks(index));
+    assert.deepEqual(look('./index.html', `./${index}`), lacks(type));
+    assert.deepEqual(look(index, type), lacks(index));
   });
 
   it("check the layout in the runner's Google Chrome, installing no browser through playwright or npx", () => {

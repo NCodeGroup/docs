@@ -10,7 +10,7 @@ import { escapeHtml } from '../../html.mjs';
 import { siteAbsolute } from '../../links/base-links.mjs';
 import { recordLink, textLinkHtml } from '../../links/decision-titles.mjs';
 import { sourceUrl } from '../../links/source-links.mjs';
-import { referenceMarkup } from '../../reference/markup.mjs';
+import { breakableHtml, referenceMarkup } from '../../reference/markup.mjs';
 import { referencePages } from '../../reference/pages.mjs';
 import { sitePath } from '../text';
 
@@ -46,7 +46,7 @@ export const markup = referenceMarkup({
       root: site.root,
       href,
       target: escapeHtml(siteAbsolute(href) ? sitePath(href) : href),
-      text: text ?? escapeHtml(titleOf(href)),
+      text: text ?? breakableHtml(titleOf(href)),
       whole,
       where: `The link ${href} of the library's documentation`,
     }),

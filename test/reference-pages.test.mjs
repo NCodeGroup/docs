@@ -307,7 +307,10 @@ describe('an API reference of what the fixture has none of', () => {
       html,
       /<h4 class="refpart">Property value<\/h4> ?<p><code>T<\/code>: the value there\.<\/p> ?<p>It may be null\.<\/p>/,
     );
-    assert.match(html, /<li><a href="https:\/\/example\.test\/boxes">https:\/\/example\.test\/boxes<\/a><\/li>/);
+    assert.match(
+      html,
+      /<li><a href="https:\/\/example\.test\/boxes">https:\/\/<wbr>example\.<wbr>test\/<wbr>boxes<\/a><\/li>/,
+    );
     assert.match(
       html,
       /<li><a href="https:\/\/learn\.microsoft\.com\/dotnet\/api\/system\.lazy-1"><code>Lazy&lt;T&gt;<\/code><\/a><\/li>/,
@@ -348,6 +351,18 @@ describe('an API reference of long names', () => {
     const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).filter(({ name }) => name.startsWith('/'));
     assert.equal(pages.length, 7);
     assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
+  });
+
+  it('breaks a long name between its words, in a heading, a list and a table', () => {
+    const name =
+      'Add<wbr>Remote<wbr>Container<wbr>Provider<wbr>If<wbr>It<wbr>Is<wbr>Configured<wbr>And<wbr>Reachable(<wbr>IConfiguration)';
+    const registration = at('made-up-remoteproviders-configuration/defaultregistration');
+    assert.ok(registration.includes(`<span>${name} <span class="refkind">method</span></span>`));
+    assert.ok(at('made-up/containerregistrationbuilder').includes(`">${name}</a><span class="reflist__from">`));
+    const protector = at('another-library-remoteproviders-facades/icontainermaterialprotector');
+    assert.match(protector, /<th scope="row"><code>protected<wbr>Container<wbr>Destination<\/code><\/th>/);
+    assert.match(protector, /<code>ArgumentOutOfRangeException<\/code>/);
+    assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
   });
 });
 

@@ -5,7 +5,17 @@
 // and refuses to write over a site.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -153,14 +163,12 @@ describe('the starter site new writes', () => {
 
   it('writes the library starter, filled with the names its folder gives', () => {
     const folder = folderFor('Widgets');
-    const { files } = writeStarter(folder);
+    const { files, projects } = writeStarter(folder);
     assert.deepEqual(files, [
       '.github/workflows/docs.yml',
       'build/site.mjs',
-      'docs/site/_components/data/api-map.json',
       'docs/site/guides/first-guide.mdx',
       'docs/site/index.mdx',
-      'docs/site/reference/api-map.mdx',
       'docs/site/site.config.json',
       'docs/site/start/quick-start.mdx',
     ]);
@@ -171,15 +179,24 @@ describe('the starter site new writes', () => {
     assert.equal(config.repository.url, 'https://github.com/NCodeGroup/Widgets');
     assert.equal(config.site.url, 'https://widgets.ncode.io');
     assert.equal(config.kind, undefined);
+    // The reference shows the project package.project names by default, and fills the group Reference (ADR-1044).
+    assert.deepEqual(config.apiReference, { projects: ['src/NCode.Widgets/NCode.Widgets.csproj'] });
+    assert.deepEqual(projects, config.apiReference.projects);
+    assert.deepEqual(config.sidebar.at(-1), { label: 'Reference', items: [] });
     assert.ok(readFileSync(join(folder, 'build', 'site.mjs')).equals(readFileSync(join(fixture, 'build', 'site.mjs'))));
     const texts = textOf(folder);
     for (const text of Object.values(texts)) assert.doesNotMatch(text, /\{\{(product|package|repository|siteUrl)\}\}/);
     assert.match(texts['docs/site/start/quick-start.mdx'], /^dotnet add package NCode\.Widgets$/m);
   });
 
-  it('writes the product starter, with a package only when one is given', () => {
+  it('writes the product starter, with a package only when one is given, and an API map', () => {
     const gadgets = folderFor('Gadgets');
-    assert.equal(writeStarter(gadgets, { kind: 'product' }).kind, 'product');
+    const product = writeStarter(gadgets, { kind: 'product' });
+    assert.equal(product.kind, 'product');
+    assert.deepEqual(product.projects, []);
+    assert.ok(product.files.includes('docs/site/_components/data/api-map.json'));
+    assert.ok(product.files.includes('docs/site/reference/api-map.mdx'));
+    assert.equal(configOf(gadgets).apiReference, undefined);
     const plain = configOf(gadgets);
     assert.equal(plain.kind, 'product');
     assert.equal(plain.title, 'Gadgets');
@@ -285,6 +302,7 @@ describe('the site new command', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Wrote the starter of a library site/);
     assert.match(result.stdout, /build\/site\.mjs/);
+    assert.match(result.stdout, /The site's API reference is read from src\/NCode\.Typed\/NCode\.Typed\.csproj/);
     assert.equal(existsSync(join(folder, 'docs', 'site', 'site.config.json')), true);
   });
 
@@ -341,16 +359,34 @@ describe('the site new command', () => {
   });
 });
 
-for (const [kind, name, args] of [
-  ['library', 'Sprockets', []],
-  ['product', 'Widgetry', ['--kind', 'product']],
+/** Writes the project the library starter's reference names: the fixture's own, which documents its public API. */
+function writeProject(folder, name) {
+  const from = join(fixture, 'src', 'NCode.Fixture');
+  const project = join(folder, 'src', name);
+  mkdirSync(project, { recursive: true });
+  for (const file of readdirSync(from)) {
+    if (file.endsWith('.csproj')) copyFileSync(join(from, file), join(project, `${name}.csproj`));
+    // The page of the fixture that explains a vault is no page of a new site.
+    else if (file.endsWith('.cs'))
+      writeFileSync(
+        join(project, file),
+        readFileSync(join(from, file), 'utf8').replace('/concepts/how-sealing-works/', '/guides/first-guide/'),
+      );
+    else if (file.endsWith('.txt')) copyFileSync(join(from, file), join(project, file));
+  }
+}
+
+for (const [kind, name, args, pages] of [
+  ['library', 'Sprockets', [], ['reference/api/index.html', 'reference/api/ncode-fixture/vault/index.html']],
+  ['product', 'Widgetry', ['--kind', 'product'], ['reference/api-map/index.html']],
 ]) {
   describe(`a ${kind} site`, () => {
     const folder = join(work, 'starter', name);
     rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     mkdirSync(folder, { recursive: true });
+    if (kind === 'library') writeProject(folder, `NCode.${name}`);
     const written = run(['new', folder, ...args]);
-    const result = written.status === 0 ? build(`starter-${kind}`, { library: folder }) : undefined;
+    const result = written.status === 0 ? build(`starter-${kind}`, { library: folder, extract: true }) : undefined;
 
     it('writes the launcher byte for byte and the workflow pinned to the release', () => {
       assert.equal(written.status, 0, written.stderr);
@@ -363,14 +399,9 @@ for (const [kind, name, args] of [
       );
     });
 
-    it('builds as written', () => {
+    it('builds, with its reference pages', () => {
       assert.equal(result?.code, 0, result?.output);
-      for (const page of [
-        'index.html',
-        'start/quick-start/index.html',
-        'guides/first-guide/index.html',
-        'reference/api-map/index.html',
-      ])
+      for (const page of ['index.html', 'start/quick-start/index.html', 'guides/first-guide/index.html', ...pages])
         assert.equal(existsSync(join(result.out, ...page.split('/'))), true, page);
     });
 

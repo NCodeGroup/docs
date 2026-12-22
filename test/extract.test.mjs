@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { resolveLibrary } from '../src/library.mjs';
-import { referenceSdks, sdkOf } from '../src/reference/extract.mjs';
+import { checkSdks, referenceSdks, sdkOf } from '../src/reference/extract.mjs';
 import { build, copyOfFixture, copyWithApiMap, failingBuild, fixtureModel, root } from './helpers.mjs';
 
 const TOOLCHAIN_SDK = join(root, 'global.json');
@@ -181,6 +181,27 @@ describe('the .NET SDKs a reference needs', () => {
     assert.throws(() => referenceSdks(libraryWith('none')), message);
     assert.throws(() => referenceSdks(libraryWith('no-version', '{ "msbuild-sdks": {} }')), message);
     assert.throws(() => referenceSdks(libraryWith('not-json', 'sdk')), /global\.json is not valid JSON/);
+  });
+
+  it("stop the build when the toolchain's global.json names none, naming that file", () => {
+    const { root: folder } = libraryWith('toolchain-no-version', '{ "msbuild-sdks": {} }');
+    assert.throws(
+      () => referenceSdks(libraryWith('pinned', toolchain), folder),
+      (error) => error.message.startsWith(`${join(folder, 'global.json')} names no .NET SDK`),
+    );
+  });
+
+  it('are each named when both are missing', () => {
+    const library = libraryWith('both-missing', '{ "sdk": { "version": "99.0.100" } }');
+    assert.throws(
+      () => checkSdks(library, noDotnet),
+      ({ message }) => {
+        assert.equal(message.match(/The site's API reference needs the \.NET SDK/g).length, 2, message);
+        assert.ok(message.includes(`${join(library.root, 'global.json')} asks for and which loads`), message);
+        assert.ok(message.includes(`${TOOLCHAIN_SDK} asks for and which builds the toolchain's extractor`), message);
+        return true;
+      },
+    );
   });
 
   it('are printed for the workflows by scripts/reference-sdks.mjs', () => {

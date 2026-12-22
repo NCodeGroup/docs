@@ -16,6 +16,8 @@ const EXTRACTOR = 'extractor/NCode.Docs.Extractor';
  * after five minutes, so this ends only what hangs elsewhere.
  */
 const LIMIT = 15 * 60_000;
+/** How much dotnet may print, in bytes, before it is stopped: far more than the errors of a large library. */
+const OUTPUT_LIMIT = 64 * 1024 * 1024;
 
 /**
  * The global.json dotnet reads for a folder, the nearest one from the folder up, and the SDK it asks for.
@@ -46,18 +48,23 @@ export function sdkOf(folder) {
  * The SDKs a site's API reference needs: the one that loads the library's projects, and the one that builds the
  * extractor when it is another.
  * @param {{ root: string, configName: string, config: { apiReference?: object } }} library
+ * @param {string} [toolchain] The toolchain's folder, whose global.json names the extractor's SDK.
  * @returns {{ library?: ReturnType<typeof sdkOf>, extractor?: ReturnType<typeof sdkOf> }} Neither, for a site that
  *   turns no reference on.
- * @throws {Error} When no global.json names the library's SDK.
+ * @throws {Error} When no global.json names the library's SDK, or the toolchain's names none.
  */
-export function referenceSdks(library) {
+export function referenceSdks(library, toolchain = toolchainRoot) {
   if (!library.config.apiReference) return {};
   const own = sdkOf(library.root);
   if (!own)
     throw new Error(
       `${library.configName} turns the API reference on with "apiReference", and no global.json names the .NET SDK that loads the library's projects: write one at the repository's root, with that SDK as its sdk.version.`,
     );
-  const tool = sdkOf(toolchainRoot);
+  const tool = sdkOf(toolchain);
+  if (!tool)
+    throw new Error(
+      `${join(toolchain, 'global.json')} names no .NET SDK, and the toolchain's extractor is built with the one it names: give it an sdk.version.`,
+    );
   const same = own.version === tool.version && own.rollForward === tool.rollForward;
   return { library: own, extractor: same ? undefined : tool };
 }
@@ -75,20 +82,22 @@ function dotnet(args, cwd, environment) {
     cwd,
     env,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: OUTPUT_LIMIT,
     timeout: LIMIT,
   });
   return { error, ok: !error && status === 0, output: `${stdout ?? ''}${stderr ?? ''}`.trim() };
 }
 
 /**
- * Stops the command when dotnet or an SDK the reference needs is missing, naming the version its global.json asks for.
+ * Stops the command when dotnet or an SDK the reference needs is missing, naming each missing SDK's version and the
+ * global.json that asks for it, so a machine that lacks both learns so at once.
  * @param {Parameters<typeof referenceSdks>[0]} library
  * @param {Record<string, string | undefined>} environment
  * @throws {Error}
  */
 export function checkSdks(library, environment) {
   const sdks = referenceSdks(library);
+  const missing = [];
   for (const [sdk, folder, use] of [
     [sdks.library, library.root, "loads the library's projects"],
     [sdks.extractor, toolchainRoot, "builds the toolchain's extractor"],
@@ -99,10 +108,11 @@ export function checkSdks(library, environment) {
     const asked = `${sdk.version}${sdk.rollForward ? ` (rollForward ${sdk.rollForward})` : ''}`;
     const found =
       error?.code === 'ENOENT' ? 'there is no dotnet on PATH' : `dotnet finds none here:\n${error?.message ?? output}`;
-    throw new Error(
+    missing.push(
       `The site's API reference needs the .NET SDK ${asked}, which ${sdk.file} asks for and which ${use}. Install it from https://dotnet.microsoft.com/download: ${found}`,
     );
   }
+  if (missing.length > 0) throw new Error(missing.join('\n\n'));
 }
 
 /**

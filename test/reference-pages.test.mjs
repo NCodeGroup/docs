@@ -378,6 +378,34 @@ describe('an API reference of long names', () => {
     const link = next.slice(next.indexOf('rel="next"'));
     assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
   });
+
+  it("starts a namespace's label where every entry of its group starts, on each line but the first further in", {
+    skip: missing ?? false,
+  }, async () => {
+    const site = await serve(out, BASE);
+    const browser = await chromium.launch();
+    try {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/`);
+      const starts = await tab.evaluate(() => {
+        const lines = (href) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(`.sidebar-content a[href$="${href}"] > span`));
+          return [...new Set([...range.getClientRects()].map(({ left }) => Math.round(left)))];
+        };
+        return {
+          overview: lines('/reference/api/'),
+          wrapped: lines('/reference/api/another-library-remoteproviders-facades/'),
+        };
+      });
+      assert.equal(starts.overview.length, 1);
+      assert.equal(starts.wrapped[0], starts.overview[0]);
+      assert.ok(starts.wrapped[1] > starts.wrapped[0], JSON.stringify(starts));
+    } finally {
+      await browser.close();
+      await site.close();
+    }
+  });
 });
 
 describe('a site with an API reference', () => {

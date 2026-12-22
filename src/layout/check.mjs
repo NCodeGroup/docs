@@ -173,14 +173,15 @@ function measure(inline) {
 
 // This function runs in the page, not in Node: the browser takes its source text, so it uses only browser globals.
 // Each label of the navigation that takes more than one line, with its text and its number of lines. A collapsed group
-// is opened first, so the labels it holds are measured too.
+// is opened first, so the labels it holds are measured too. An entry marked `data-wraps`, which only a namespace of the
+// API reference is (src/reference/pages.mjs), may take several, since a library can't give it a shorter label (ADR-1052).
 function measureSidebar() {
   const sidebar = document.getElementById('starlight__sidebar');
   if (!sidebar) return [];
   for (const group of sidebar.querySelectorAll('details:not([open])')) group.open = true;
   const wrapped = [];
   for (const label of sidebar.querySelectorAll(
-    'a > span:first-child, summary .group-label > .large, .ncode-section__name',
+    'a:not([data-wraps]) > span:first-child, summary .group-label > .large, .ncode-section__name',
   )) {
     const range = document.createRange();
     range.selectNodeContents(label);

@@ -139,7 +139,7 @@ jobs:
       # layout check has passed, so a run whose failed jobs are re-run holds one github-pages artifact for the deploy
       # job (ADR-1030). Kept a week, so a pull request's build can be downloaded and browsed while it is reviewed.
       - name: Upload the site
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/
           retention-days: 7
@@ -147,7 +147,7 @@ jobs:
       # downloaded and browsed, and the run never holds a second github-pages artifact (ADR-1030).
       - name: Upload the site that failed the layout check
         if: failure() && steps.layout.outcome == 'failure'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           name: site-failing-layout-check-${{ github.run_attempt }}
           path: site/

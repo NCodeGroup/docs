@@ -1,6 +1,6 @@
 # 1017. Each site command runs Astro in a folder of its own, so one toolchain checkout builds several sites at once
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1054)
 - **Date:** 2026-11-19
 - **Deciders:** NCode Group
 

@@ -173,6 +173,8 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       reported: `<div class="wide" style="width: 700px">${word}${word}</div>`,
       // No text is past the window.
       box: `</div><div style="width: 700px; height: 10px">`,
+      // Its box leaves the column and holds no text, so the element is reported and the page is not.
+      empty: `<div class="bar" style="width: 700px; height: 10px"></div>`,
     };
     for (const [name, body] of Object.entries(bodies)) {
       mkdirSync(join(folder, name), { recursive: true });
@@ -205,6 +207,9 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     assert.equal(of('reported').length, 5);
     for (const line of of('reported'))
       assert.match(line, /^\d+ div\.wide Addresses extends 400 px past the content column$/);
+    assert.equal(of('empty').length, 5);
+    for (const line of of('empty'))
+      assert.match(line, /^\d+ div\.bar Addresses extends 400 px past the content column$/);
     assert.deepEqual(of('box'), [
       '390 the page undefined scrolls 310 px sideways',
       '375 the page undefined scrolls 325 px sideways',

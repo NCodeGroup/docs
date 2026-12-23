@@ -632,6 +632,9 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   font-stretch: var(--nc-type-minor-stretch);
   letter-spacing: var(--nc-type-minor-tracking);
 }
+/* The title is a flex row, whose parts are never narrower than their longest word unless the word may break: its code
+   does, so a type's long name fits a phone. The same holds for a card's title, below. */
+.starlight-aside__title code { overflow-wrap: anywhere; }
 .starlight-aside__title svg { width: 1rem; height: 1rem; color: var(--alert-mark); }
 .starlight-aside__content a { color: var(--nc-color-primary-text); }
 
@@ -770,6 +773,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 }
 .card .title {
   justify-content: space-between;
+  overflow-wrap: anywhere;
   color: var(--nc-color-text);
   font: var(--nc-type-minor);
   font-stretch: var(--nc-type-minor-stretch);

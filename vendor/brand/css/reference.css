@@ -1,4 +1,4 @@
-/* NCode Brand 0.29.0: css/reference.css, copied by build.mjs from src/css/reference.css; edit that file. Apache-2.0. */
+/* NCode Brand 0.31.0: css/reference.css, copied by build.mjs from src/css/reference.css; edit that file. Apache-2.0. */
 /*
  * API reference pages: the parts of a page that documents a .NET API (docs/decisions/1033).
  *
@@ -97,6 +97,147 @@
    heading in sentence case, nearer the part it names than the part before it. */
 .refpart { margin-top: var(--nc-space-6); font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); color: var(--nc-color-text); }
 .refpart + * { margin-top: var(--nc-space-3); }
+
+/*
+ * The navigation of a reference (docs/decisions/1034): the scope of the rail, the filter and the tree in it, and the
+ * breadcrumb above a page's title. They stand on the sheet in the navigation's type roles, and work with no script:
+ * a branch of the tree is a details element, and a renderer that has no script writes no filter.
+ */
+
+/* The icons these parts hold, drawn as css/base.css draws an icon, which a page on Starlight doesn't load. */
+.refglyph, .reftree__twist, .refscope__back svg, .reffilter__box svg {
+  flex: none; width: 1rem; height: 1rem;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: butt; stroke-linejoin: miter;
+  overflow: visible;
+}
+
+/* The kind of a type, drawn before its name: each kind has a shape of its own, and its title says it in a word. */
+.refglyph { display: inline-block; vertical-align: -0.1875em; }
+
+/* Where the reader is, and the way out: the link back to the guides, over the name of the reference. */
+.refscope { margin: 0; }
+.refscope__back {
+  display: inline-flex; align-items: center; gap: var(--nc-space-3); min-height: 1.75rem;
+  font: var(--nc-type-nav); font-stretch: var(--nc-type-nav-stretch); letter-spacing: var(--nc-type-nav-tracking);
+  color: var(--nc-color-text-secondary); text-decoration: none;
+}
+.refscope__back:hover { color: var(--nc-color-text); }
+.refscope__title { margin: var(--nc-space-4) 0 0; font: var(--nc-type-minor); font-stretch: var(--nc-type-minor-stretch); letter-spacing: var(--nc-type-minor-tracking); color: var(--nc-color-text); }
+
+/* The filter: a field with the filter's icon at its start and, at its end, the key that focuses it while the field is
+   empty, or the key that clears it while it holds text. The note under it counts what matches. */
+.reffilter { margin: var(--nc-space-4) 0 0; }
+.reffilter[hidden] { display: none; }
+.reffilter__box { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem; align-items: center; color: var(--nc-color-text-secondary); }
+.reffilter__box > * { grid-row: 1; }
+.reffilter__box > svg { grid-column: 1; justify-self: center; pointer-events: none; }
+.reffilter__field {
+  grid-column: 1 / -1; width: 100%; min-width: 0; min-height: var(--nc-control-md); margin: 0; padding: 0 2.25rem;
+  border: var(--nc-border-hair) solid var(--nc-color-border-strong); border-radius: var(--nc-radius-control);
+  background: var(--nc-color-well); color: var(--nc-color-text);
+  font: var(--nc-type-nav); font-stretch: var(--nc-type-nav-stretch); letter-spacing: var(--nc-type-nav-tracking);
+  -webkit-appearance: none; appearance: none;
+}
+.reffilter__field::placeholder { color: var(--nc-color-text-muted); opacity: 1; }
+.reffilter__field::-webkit-search-cancel-button { display: none; }
+.reffilter__field:hover { border-color: var(--nc-color-text-secondary); }
+.reffilter__key {
+  grid-column: 3; justify-self: center; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0;
+  border: var(--nc-border-hair) solid var(--nc-color-border-strong); border-radius: var(--nc-radius-plate);
+  background: none; color: var(--nc-color-text-secondary);
+  font-family: var(--nc-font-mono); font-size: var(--nc-text-2xs); line-height: 1; pointer-events: none;
+}
+.reffilter__clear {
+  grid-column: 3; justify-self: center; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin: 0; padding: 0;
+  border: 0; border-radius: var(--nc-radius-control); background: none; color: var(--nc-color-text-secondary); cursor: pointer;
+}
+.reffilter__clear:hover { color: var(--nc-color-text); }
+.reffilter__field:placeholder-shown ~ .reffilter__clear { display: none; }
+.reffilter__field:not(:placeholder-shown) ~ .reffilter__key { display: none; }
+.reffilter__note { margin: 0; font-size: var(--nc-text-sm); line-height: 1.45; color: var(--nc-color-text-secondary); overflow-wrap: anywhere; }
+.reffilter__note:not(:empty) { margin-top: var(--nc-space-3); }
+
+/*
+ * The tree: a list whose namespaces are details elements and whose types are links. It starts one step before the
+ * rail's text, so a row's ground has room and its icon lines up with the heading. A branch's rows stand on a hairline
+ * under the branch's own chevron.
+ */
+.reftree, .reftree__list { margin: 0; padding: 0; list-style: none; }
+.reftree { margin: var(--nc-space-4) calc(var(--nc-space-3) * -1) 0; }
+.reftree__list { margin-inline-start: 1rem; border-inline-start: var(--nc-border-hair) solid var(--nc-color-border); }
+.reftree__row, .reftree__link {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 1rem minmax(0, 1fr); column-gap: var(--nc-space-3); align-items: center;
+  min-height: 1.75rem; margin-inline-start: calc(var(--nc-border-hair) * -1); padding: 0 var(--nc-space-3);
+  border-inline-start: var(--nc-border-hair) solid transparent;
+  border-start-end-radius: var(--nc-radius-control); border-end-end-radius: var(--nc-radius-control);
+  font: var(--nc-type-nav); font-stretch: var(--nc-type-nav-stretch); letter-spacing: var(--nc-type-nav-tracking);
+  color: var(--nc-color-text-secondary); text-decoration: none; list-style: none; cursor: pointer;
+}
+.reftree__row::-webkit-details-marker { display: none; }
+/* One svg holds both chevrons, and the branch shows the one of its state, so nothing turns. */
+.reftree__branch[open] > .reftree__row .reftree__shut { display: none; }
+.reftree__branch:not([open]) > .reftree__row .reftree__open { display: none; }
+/* The namespaces that hold the page being read: the text's own ink at weight 600, open or closed. */
+.reftree__row--trail { font-weight: var(--nc-weight-semibold); color: var(--nc-color-text); }
+/* The page being read: the brand as text at weight 500, with its stretch of the hairline in the same color. */
+.reftree__link[aria-current="page"] { border-inline-start-color: var(--nc-color-primary-text); font: var(--nc-type-nav-current); font-stretch: var(--nc-type-nav-current-stretch); letter-spacing: var(--nc-type-nav-current-tracking); color: var(--nc-color-primary-text); }
+.reftree__row:hover, .reftree__link:hover, .reftree__row:focus-visible, .reftree__link:focus-visible { z-index: 1; background: var(--nc-color-surface-sunken); }
+.reftree__row:hover, .reftree__link:not([aria-current="page"]):hover { color: var(--nc-color-text); }
+
+/*
+ * A label is one line, cut with an ellipsis where the rail ends. It holds the whole name, which a hovered or focused
+ * row lets out in place, on the row's own ground, over whole rows under it: no row moves. A script that hears Escape
+ * puts .reftree--cut on the tree, which cuts the name again.
+ */
+.reftree__label { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reftree:not(.reftree--cut) .reftree__row:hover > .reftree__label,
+.reftree:not(.reftree--cut) .reftree__link:hover > .reftree__label,
+.reftree:not(.reftree--cut) .reftree__row:focus-visible > .reftree__label,
+.reftree:not(.reftree--cut) .reftree__link:focus-visible > .reftree__label {
+  position: absolute; inset-block-start: 0; inset-inline: 0; grid-column: auto;
+  padding: 0 var(--nc-space-3) 0 calc(1rem + var(--nc-space-3) * 2); line-height: 1.75rem;
+  border-start-end-radius: var(--nc-radius-control); border-end-end-radius: var(--nc-radius-control);
+  background: var(--nc-color-surface-sunken); overflow: visible; white-space: normal; overflow-wrap: anywhere;
+}
+/* The row's icon stands over the name it lets out. */
+.reftree__row > svg, .reftree__link > svg { position: relative; z-index: 1; grid-column: 1; }
+/* The part of a name that matches the filter: the wash of a selected option, at weight 600. */
+.reftree__match { background: var(--nc-color-primary-subtle); color: inherit; font-weight: var(--nc-weight-semibold); }
+
+/* The breadcrumb: the path to the page, above its title. It wraps between its names, and a long name breaks. */
+.refpath { margin: 0 0 var(--nc-space-4); font: var(--nc-type-nav); font-stretch: var(--nc-type-nav-stretch); letter-spacing: var(--nc-type-nav-tracking); color: var(--nc-color-text-secondary); }
+.refpath__list { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.refpath__item { min-width: 0; padding-block: 0.125rem; overflow-wrap: anywhere; }
+/* The slash is drawn, not read: the second content gives it an empty text for a screen reader. The first is the
+   fallback: a browser that doesn't know that form drops the second and draws the first, whose slash it reads. */
+.refpath__item + .refpath__item::before { content: "/"; content: "/" / ""; margin-inline: var(--nc-space-3); color: var(--nc-color-text-muted); }
+.refpath__link { color: var(--nc-color-text-secondary); text-decoration: none; }
+.refpath__link:hover { color: var(--nc-color-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.refpath [aria-current="page"] { color: var(--nc-color-text); }
+
+/* The focus ring of css/base.css, stated for a surface that draws another. A row whose name is let out gives its ring
+   to the name, so the ring holds all of it. */
+.refscope__back:focus-visible, .reffilter__field:focus-visible, .reffilter__clear:focus-visible, .reftree__row:focus-visible, .reftree__link:focus-visible, .refpath__link:focus-visible,
+.reftree:not(.reftree--cut) .reftree__row:focus-visible > .reftree__label, .reftree:not(.reftree--cut) .reftree__link:focus-visible > .reftree__label { outline: var(--nc-focus-width) solid var(--nc-color-focus); outline-offset: 0; }
+.reftree:not(.reftree--cut) .reftree__row:focus-visible, .reftree:not(.reftree--cut) .reftree__link:focus-visible { outline: none; }
+
+/* Forced colors paint a transparent edge, so only the page being read keeps its stretch of the line there. */
+@media (forced-colors: active) {
+  .reftree__row, .reftree__link { border-inline-start-color: Canvas; }
+}
+
+/* At 960 pixels and below the rail is a sheet that a finger works: its rows are 40 pixels high and its field 44, at the
+   16 pixels a phone doesn't zoom to, with no hint of a key. */
+@media (max-width: 60rem) {
+  .refscope__back, .reftree__row, .reftree__link { min-height: 2.5rem; }
+  .reftree:not(.reftree--cut) .reftree__row:hover > .reftree__label,
+  .reftree:not(.reftree--cut) .reftree__link:hover > .reftree__label,
+  .reftree:not(.reftree--cut) .reftree__row:focus-visible > .reftree__label,
+  .reftree:not(.reftree--cut) .reftree__link:focus-visible > .reftree__label { line-height: 2.5rem; }
+  .reffilter__field { min-height: var(--nc-control-lg); font-size: var(--nc-text-base); }
+  .reffilter__clear { width: 2.25rem; height: 2.25rem; }
+  .reffilter__field:placeholder-shown ~ .reffilter__key { display: none; }
+}
 
 @media (max-width: 40rem) {
   .reflist__entry { grid-template-columns: minmax(0, 1fr); }

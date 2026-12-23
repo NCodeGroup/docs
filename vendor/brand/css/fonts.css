@@ -1,13 +1,13 @@
-/* NCode Brand 0.29.0: css/fonts.css, copied by build.mjs from src/css/fonts.css; edit that file. Apache-2.0. */
+/* NCode Brand 0.31.0: css/fonts.css, copied by build.mjs from src/css/fonts.css; edit that file. Apache-2.0. */
 /*
  * Instrument: the two typefaces. Only @font-face rules live here, so the loading can be swapped in one place. The
  * files are in ../fonts/: keep css/ and fonts/ side by side, as a release has them.
  *
  * Instrument Sans (variable: weight 400-700, width 75-100; roman and italic) — Copyright 2022 The Instrument Sans
  *   Project Authors, SIL Open Font License 1.1 (../fonts/OFL-Instrument-Sans.txt). From
- *   @fontsource-variable/instrument-sans 5.3.0.
+ *   @fontsource-variable/instrument-sans 5.3.1.
  * Martian Mono (variable: weight 100-800, width 75-112.5) — Copyright 2020 The Martian Mono Project Authors,
- *   SIL Open Font License 1.1 (../fonts/OFL-Martian-Mono.txt). From @fontsource-variable/martian-mono 5.3.0.
+ *   SIL Open Font License 1.1 (../fonts/OFL-Martian-Mono.txt). From @fontsource-variable/martian-mono 5.3.1.
  *
  * The NCode wordmark is Inter Display, as outlines inside the logo files: no Inter file is loaded.
  */

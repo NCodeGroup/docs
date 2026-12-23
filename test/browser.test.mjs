@@ -23,12 +23,12 @@ import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
 import { build, copyOfFixture, copyWithApiMap, root, serve, visit } from './helpers.mjs';
 
+// Only to see whether the browser starts, so it is closed at once. A run whose name filter matches no test runs no
+// hook, and a browser left open here would keep that run from ending (test/name-filter.test.mjs).
+let probe;
 let missing;
 try {
-  // Only to see whether the browser starts, so it is closed at once. A run whose name filter matches no test runs no
-  // hook, and a browser left open here would keep that run from ending (test/name-filter.test.mjs).
-  const probe = await chromium.launch();
-  await probe.close();
+  probe = await chromium.launch();
 } catch (error) {
   if (process.env.DOCS_REQUIRE_BROWSER)
     throw new Error(
@@ -36,6 +36,8 @@ try {
     );
   missing = `the browser did not start, and "pnpm run browser" installs it: ${error.message.split('\n')[0]}`;
 }
+// Outside the try, so a close that fails shows its own error instead of passing for a browser that did not start.
+await probe?.close();
 
 /** The colour of the pixel at `x`, `y` of the page's window, as [red, green, blue], read from a screenshot. */
 async function pixel(page, x, y) {

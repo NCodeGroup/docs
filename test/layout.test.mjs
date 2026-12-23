@@ -211,6 +211,40 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     ]);
   });
 
+  it('passes a callout and a card whose titles hold a long word', async () => {
+    const library = copyOfFixture('layout-titles');
+    writeFileSync(
+      join(library, 'docs', 'site', 'guides', 'long-titles.mdx'),
+      [
+        '---',
+        'title: Long titles',
+        '---',
+        '',
+        "import { Card } from '@ncodegroup/docs/components';",
+        '',
+        ':::caution[Never read a buffer from `SecureMemoryPool<T>.SharedOrRentedBuffer` after disposing it]',
+        'Another caller may hold it.',
+        ':::',
+        '',
+        '<Card title="SecureMemoryPool.SharedOrRentedBuffer">A card.</Card>',
+        '',
+      ].join('\n'),
+    );
+    const result = build('layout-titles', { library });
+    assert.equal(result.code, 0, result.output);
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      pages: [{ name: 'docs/site/guides/long-titles.mdx', path: 'guides/long-titles/' }],
+      browser: executable,
+    });
+    assert.deepEqual(
+      problems.map(({ width, element }) => `${element} at ${width} px`),
+      [],
+      `a title's long word runs out of its box:\n${layoutMessage(problems)}`,
+    );
+  });
+
   it('finds the browser the environment names, else the one the toolchain installs', async () => {
     assert.equal(await findBrowser({ DOCS_BROWSER: 'a', CHROME_BIN: 'b' }), 'a');
     assert.equal(await findBrowser({ CHROME_BIN: 'b' }), 'b');

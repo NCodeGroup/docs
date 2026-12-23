@@ -295,6 +295,23 @@ describe('one checkout of the toolchain', () => {
     assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), 'the site of the build before');
   });
 
+  it('stops with a message when the site cannot be copied to the output folder', () => {
+    // A regular file where the output folder should be makes the copy fail after a build that passed: writeOutput
+    // cannot make a folder there, and the command says so instead of ending with a stack trace.
+    const out = join(work, 'runs-file-out');
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(work, { recursive: true });
+    writeFileSync(out, 'a file, not a folder');
+    try {
+      const result = build('runs-file-out', { library: copyOfFixture('runs-file-out'), args: ['--out', out] });
+      assert.equal(result.code, 1, result.output);
+      assert.ok(result.output.includes(`The site is built, and could not be copied to ${out}`), result.output);
+      assert.equal(readFileSync(out, 'utf8'), 'a file, not a folder');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
   it("builds into a folder beside the toolchain whose path starts with the toolchain's", () => {
     const out = `${root.replace(/[\\/]+$/, '')}-test-output-${process.pid}`;
     try {

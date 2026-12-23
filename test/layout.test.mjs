@@ -156,6 +156,61 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     }
   });
 
+  it('fails a page that scrolls sideways on a phone, naming the text that reaches farthest, unless its element is named already', async () => {
+    const folder = join(work, 'layout-sideways');
+    rmSync(folder, { recursive: true, force: true });
+    const word = 'x'.repeat(60);
+    const page = (body) => `<!doctype html><style>
+      * { margin: 0; font: 16px monospace; }
+      .sl-container { width: 300px; }
+    </style><main><div class="sl-container"><h2>Addresses</h2>${body}</div></main>`;
+    const bodies = {
+      // The word runs out of a box that keeps its place, and a shorter one after it runs out less far.
+      word: `<p class="address">${word}</p><p>${'x'.repeat(45)}</p>`,
+      breaks: `<p style="overflow-wrap: anywhere">${word}</p>`,
+      scrolls: `<div data-scrolls style="overflow-x: auto">${word}</div>`,
+      // Its box leaves the column, so the element is reported for that alone.
+      reported: `<div class="wide" style="width: 700px">${word}${word}</div>`,
+      // No text is past the window.
+      box: `</div><div style="width: 700px; height: 10px">`,
+    };
+    for (const [name, body] of Object.entries(bodies)) {
+      mkdirSync(join(folder, name), { recursive: true });
+      writeFileSync(join(folder, name, 'index.html'), page(body));
+    }
+    const problems = await checkLayout({
+      out: folder,
+      base: BASE,
+      pages: Object.keys(bodies).map((name) => ({ name, path: `${name}/` })),
+      browser: executable,
+    });
+    const of = (name) =>
+      problems
+        .filter((problem) => problem.page === name)
+        .map(({ width, element, heading, problem }) => `${width} ${element} ${heading} ${problem}`);
+    const found = of('word').map(
+      (line) =>
+        /^(\d+) p\.address Addresses makes the page scroll (\d+) px sideways: its text is wider than its box, so let a long word in it break, or shorten it$/.exec(
+          line,
+        ) ?? assert.fail(line),
+    );
+    assert.deepEqual(
+      found.map(([, width]) => width),
+      ['390', '375'],
+    );
+    // The word is as wide in both windows, so it runs 15 px farther past the narrower one.
+    assert.equal(found[1][2] - found[0][2], 15);
+    assert.deepEqual(of('breaks'), []);
+    assert.deepEqual(of('scrolls'), []);
+    assert.equal(of('reported').length, 5);
+    for (const line of of('reported'))
+      assert.match(line, /^\d+ div\.wide Addresses extends 400 px past the content column$/);
+    assert.deepEqual(of('box'), [
+      '390 the page undefined scrolls 310 px sideways',
+      '375 the page undefined scrolls 325 px sideways',
+    ]);
+  });
+
   it('finds the browser the environment names, else the one the toolchain installs', async () => {
     assert.equal(await findBrowser({ DOCS_BROWSER: 'a', CHROME_BIN: 'b' }), 'a');
     assert.equal(await findBrowser({ CHROME_BIN: 'b' }), 'b');
@@ -495,7 +550,7 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
         );
       }
       const at = (width) => problems.filter((problem) => problem.width === width).map((problem) => problem.element);
-      for (const width of [1440, 1280, 1024, 390]) assert.deepEqual(at(width), ['div.too-wide', 'div.hides']);
+      for (const width of [1440, 1280, 1024, 390, 375]) assert.deepEqual(at(width), ['div.too-wide', 'div.hides']);
     });
 
     it('passes the fixture from the command line', () => {

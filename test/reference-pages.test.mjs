@@ -159,6 +159,43 @@ describe("the fixture's API reference", () => {
     assert.doesNotMatch(html, /Edit this page|Edit page/);
   });
 
+  it('opens a page of a namespace or a type with its breadcrumb, above its title: package, namespace and type', () => {
+    const crumb = (path) => {
+      const html = flat(read(out, path));
+      const start = html.indexOf('<nav class="refpath"');
+      assert.ok(start < 0 || start < html.indexOf('<h1 id="_top">'), `the breadcrumb of ${path} is under its title`);
+      return start < 0 ? undefined : html.slice(start, html.indexOf('</nav>', start) + '</nav>'.length);
+    };
+    const nav = (items) =>
+      `<nav class="refpath" aria-label="Breadcrumb"><ol class="refpath__list">${items.map((item) => `<li class="refpath__item">${item}</li>`).join('')}</ol></nav>`;
+    const link = (path, name) => `<a class="refpath__link" href="/Fixture/reference/api/${path}">${name}</a>`;
+    assert.equal(
+      crumb(VAULT),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')} <span class="refkind">package</span>`,
+        link('ncode-fixture/', 'NCode.Fixture'),
+        '<span aria-current="page">Vault</span>',
+      ]),
+    );
+    // A namespace that two packages declare names both, and a type names its own.
+    assert.equal(
+      crumb('reference/api/ncode-fixture-streams/'),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')}, ${link('#ncode-fixture-streams', 'NCode.Fixture.Streams')} <span class="refkind">packages</span>`,
+        '<span aria-current="page">NCode.Fixture.Streams</span>',
+      ]),
+    );
+    assert.equal(
+      crumb('reference/api/ncode-fixture-streams/vaultstreammode/'),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')} <span class="refkind">package</span>`,
+        link('ncode-fixture-streams/', 'NCode.Fixture.Streams'),
+        '<span aria-current="page">VaultStreamMode</span>',
+      ]),
+    );
+    assert.equal(crumb('reference/api/'), undefined);
+  });
+
   it("writes a declaration as the brand's quiet listing, each type it names a link", () => {
     const html = read(out, VAULT);
     assert.match(

@@ -148,6 +148,7 @@ export function referencePages(model) {
         namespaces.set(namespace.name, {
           kind: 'namespace',
           name: namespace.name === '' ? 'Global namespace' : namespace.name,
+          global: namespace.name === '',
           path: `${REFERENCE_PATH}${addressOf(namespace.name) || 'global'}/`,
           packages: [],
           types: [],

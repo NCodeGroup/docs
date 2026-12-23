@@ -11,6 +11,8 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
+import { referencePages } from '../src/reference/pages.mjs';
+import { filterIndex } from '../src/reference/tree.mjs';
 import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
 import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
@@ -194,6 +196,12 @@ describe("the fixture's API reference", () => {
       ]),
     );
     assert.equal(crumb('reference/api/'), undefined);
+  });
+
+  it("writes beside its pages the index its rail's filter searches", () => {
+    const written = JSON.parse(readFileSync(join(out, 'reference/api/filter.json'), 'utf8'));
+    assert.deepEqual(written, filterIndex(referencePages(JSON.parse(readFileSync(fixtureModel, 'utf8'))).pages));
+    assert.ok(written.types.some(({ name }) => name === 'VaultFrame'));
   });
 
   it("writes a declaration as the brand's quiet listing, each type it names a link", () => {

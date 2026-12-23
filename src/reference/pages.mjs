@@ -11,6 +11,8 @@
 export const REFERENCE_FOLDER = 'reference/api';
 /** The address of the reference's index, from the site's root. */
 export const REFERENCE_PATH = `/${REFERENCE_FOLDER}/`;
+/** The address of the index the rail's filter searches (src/reference/tree.mjs), beside the reference's pages. */
+export const FILTER_PATH = `${REFERENCE_PATH}filter.json`;
 
 /** The sections of a namespace's page: each heading, and the kinds of type under it. */
 const TYPE_SECTIONS = [

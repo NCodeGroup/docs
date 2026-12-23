@@ -11,7 +11,7 @@
 //   @site/assets/<file>         the library's own images, <content folder>/_assets/
 import { join } from 'node:path';
 import { mountPath, toolchainRoot } from './library.mjs';
-import { REFERENCE_PATH } from './reference/pages.mjs';
+import { FILTER_PATH, REFERENCE_PATH } from './reference/pages.mjs';
 
 const VIRTUAL = 'virtual:ncode-docs/site';
 const VIRTUAL_REFERENCE = 'virtual:ncode-docs/reference';
@@ -44,6 +44,8 @@ export function ncodeSite(site, { mountFolder, reference }) {
             pattern: `${REFERENCE_PATH}[...page]`,
             entrypoint: join(toolchainRoot, 'src', 'pages', 'reference.astro'),
           });
+          // The index the filter of the reference's rail searches, beside its pages (ADR-1056).
+          injectRoute({ pattern: FILTER_PATH, entrypoint: join(toolchainRoot, 'src', 'pages', 'reference-filter.ts') });
         }
         updateConfig({
           vite: {

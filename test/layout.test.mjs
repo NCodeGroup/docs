@@ -498,6 +498,40 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     );
   });
 
+  it("fails a label of the API reference's tree that takes more than one line, or that its focused row cuts", async () => {
+    const result = build('layout-tree-label');
+    assert.equal(result.code, 0, result.output);
+    const path = 'reference/api/ncode-fixture-streams-framing/vaultframe/';
+    const file = join(result.out, path, 'index.html');
+    // A short name made to wrap, and a long one that its focused row keeps cut.
+    const broken = [
+      '.reftree__link[href$="/vaultframe/"] > .reftree__label { white-space: normal; overflow-wrap: anywhere; }',
+      '.reftree__link[href$="/vaultframe/"] > .reftree__label { width: 2rem; }',
+      '.reftree .reftree__link:focus-visible > .reftree__label { position: static !important; white-space: nowrap !important; overflow: hidden !important; }',
+    ];
+    writeFileSync(file, readFileSync(file, 'utf8').replace('</head>', `<style>${broken.join('\n')}</style></head>`));
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      browser: executable,
+      pages: [{ name: `/${path}`, path }],
+    });
+    assert.deepEqual(
+      problems.map(({ page, width, element }) => `${page} ${width} ${element}`),
+      [1440, 1280, 1024].flatMap((width) => [
+        `/${path} ${width} reference label "PinnedVaultFrameWrittenToStreamNotificationHandler"`,
+        `/${path} ${width} reference label "VaultFrame"`,
+      ]),
+    );
+    for (const [at, { problem }] of problems.entries())
+      assert.match(
+        problem,
+        at % 2 === 0
+          ? /^is cut, and its row does not show all of it when it has the focus: /
+          : /^takes \d+ lines in the API reference's tree, where a label stays on one line \(ADR-1056\)$/,
+      );
+  });
+
   describe('on a built site', () => {
     before(() => {
       const result = build('layout');

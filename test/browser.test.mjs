@@ -23,10 +23,12 @@ import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
 import { build, copyOfFixture, copyWithApiMap, root, serve, visit } from './helpers.mjs';
 
-let browser;
 let missing;
 try {
-  browser = await chromium.launch();
+  // Only to see whether the browser starts, so it is closed at once. A run whose name filter matches no test runs no
+  // hook, and a browser left open here would keep that run from ending (test/name-filter.test.mjs).
+  const probe = await chromium.launch();
+  await probe.close();
 } catch (error) {
   if (process.env.DOCS_REQUIRE_BROWSER)
     throw new Error(
@@ -46,9 +48,10 @@ async function pixel(page, x, y) {
   }, png.toString('base64'));
 }
 
-describe('the built site in a browser', { skip: browser ? false : missing }, () => {
+describe('the built site in a browser', { skip: missing ?? false }, () => {
   const BASE = '/Fixture/';
   let site;
+  let browser;
   let page;
   /** A page in a phone's window, 390 by 844. */
   let phone;
@@ -60,6 +63,7 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
     const result = build('browser');
     assert.equal(result.code, 0, result.output);
     site = await serve(result.out, BASE);
+    browser = await chromium.launch();
     page = await browser.newPage();
     page.on('request', (request) => requested.push(request.url()));
     page.on('pageerror', (error) => errors.push(error.message));

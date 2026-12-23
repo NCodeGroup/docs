@@ -17,6 +17,14 @@
       "source": "css/reference.css",
       "sha256": "45095e6b8d07f0ce1dfe8069544b3f2a6f5872595273666237011bb0fe67bede"
     },
+    "icons/sprite.svg": {
+      "source": "icons/sprite.svg",
+      "sha256": "db8bc7ad26db4edc06d725f1bd6fa806508f66d6b5f9439fed03a621dd2171c8"
+    },
+    "icons/LICENSE-Lucide.txt": {
+      "source": "icons/LICENSE-Lucide.txt",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
     "fonts/instrument-sans-latin-wdth-normal.woff2": {
       "source": "fonts/instrument-sans-latin-wdth-normal.woff2",
       "sha256": "8b74e9bc6e415d564a5ffd32125c92ffd50b1635043e77543cb871e0a3cfcaf2"

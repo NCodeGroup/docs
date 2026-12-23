@@ -43,8 +43,8 @@ whose last group ends with one entry, `API reference`, that leads to the referen
 4. Every page stays reachable from every other: the link back leads to the landing page, the entry leads to the
    index, and the index and the tree lead to each page of the reference.
 5. The third and fourth decisions of ADR-1052 are withdrawn: the navigation has no entry for a namespace, so no label
-   leaves out the start of a namespace's name, and none wraps or carries `data-wraps`. Its first two decisions, the
-   breaks inside a long name in a page's text, stand. This amends ADR-1052.
+   leaves out the start of a namespace's name or wraps. Its first two decisions, the breaks inside a long name in a
+   page's text, stand. This amends ADR-1052.
 
 ## Options considered
 
@@ -60,7 +60,6 @@ whose last group ends with one entry, `API reference`, that leads to the referen
 
 - No page of the reference but its index is an entry of the navigation, so Starlight gives it no link to a previous
   or a next page: the tree leads from page to page.
-- A link to a previous or next page keeps the label of its entry, which is never a shortened name.
 - A product with a reference shows its list of sections on a page of the reference too, below 50rem.
 
 ## References

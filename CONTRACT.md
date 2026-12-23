@@ -845,8 +845,11 @@ commands that write one output folder cannot run at once: the second stops with 
 to name another folder with `--out`. A command writes nothing to the library but, for a site with `apiReference`, the
 `bin/` and `obj/` folders that .NET keeps beside each project it loads.
 
-The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, such as
-`../docs-site` beside a toolchain at `../docs`.
+The built site goes to `dist/` in this toolchain unless `--out` names another folder, which may be anywhere, on any
+filesystem, such as `../docs-site` beside a toolchain at `../docs`. A build writes the site in its run's folder and
+copies it there once it is built, in place of everything the folder holds but `.git`, so a build that fails leaves the
+folder as it was
+([ADR-1054](docs/decisions/1054-a-build-writes-the-site-in-its-runs-folder-and-copies-it-to-the-output-folder.md)).
 
 The dev server (`pnpm run dev`) follows edits to pages, sample files, the files pages include and the reference model;
 a file a page starts including, a page a `requiredHeadings` rule starts covering, and the library's code and its XML

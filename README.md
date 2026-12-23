@@ -384,7 +384,8 @@ are needed. `dev` reads the code once, as it starts: run it again to see a chang
 
 `pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
-`--out` folder.
+`--out` folder, which may be on any filesystem. A build that fails leaves that folder as it was
+([ADR-1054](docs/decisions/1054-a-build-writes-the-site-in-its-runs-folder-and-copies-it-to-the-output-folder.md)).
 
 `pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does.
 It uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`

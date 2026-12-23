@@ -4,13 +4,24 @@
 // The run folders and output locks of the site script.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { runsDirectory, toolchainRoot } from '../src/library.mjs';
-import { isRunning, lockOutput, outputLock, removeStaleRuns, startRun } from '../src/runs.mjs';
-import { build, copyOfFixture, fixture, root, withFixtureModel, work } from './helpers.mjs';
+import { isRunning, lockOutput, outputLock, removeStaleRuns, startRun, writeOutput } from '../src/runs.mjs';
+import { build, copyOfFixture, fixture, page, root, withFixtureModel, withLinks, work } from './helpers.mjs';
 
 const GONE = 2 ** 30;
 const cleanup = [];
@@ -104,6 +115,47 @@ describe('a run of the site script', () => {
     assert.equal(readFileSync(file, 'utf8'), '');
   });
 
+  /** A folder of the tests that holds the files named, each with its own path as its text. */
+  function folderOf(name, files) {
+    const folder = join(work, name);
+    rmSync(folder, { recursive: true, force: true });
+    remember(folder);
+    for (const file of files) {
+      mkdirSync(dirname(join(folder, file)), { recursive: true });
+      writeFileSync(join(folder, file), `${name}/${file}`);
+    }
+    return folder;
+  }
+  const filesOf = (folder) =>
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
+      .sort();
+
+  it('writes a site in place of what its output folder holds, and keeps the .git there', () => {
+    const site = folderOf('written-site', ['index.html', 'guides/one/index.html']);
+    const out = folderOf('written-out', ['.git/HEAD', 'index.html', 'old/index.html']);
+    writeOutput(site, out);
+    const written = ['written-out/.git/HEAD', 'written-site/guides/one/index.html', 'written-site/index.html'];
+    assert.deepEqual(filesOf(out), written);
+    // The run's folder is removed when the command ends, not here.
+    assert.equal(existsSync(join(site, 'index.html')), true);
+    const missing = join(out, 'a', 'b');
+    writeOutput(site, missing);
+    assert.deepEqual(filesOf(missing), written.slice(1));
+  });
+
+  it('writes a site through a link to its output folder', withLinks, () => {
+    const site = folderOf('linked-site', ['index.html']);
+    const out = folderOf('linked-out', ['old.html']);
+    const link = join(work, 'linked-out-link');
+    remember(link);
+    rmSync(link, { force: true });
+    symlinkSync(out, link, 'dir');
+    writeOutput(site, link);
+    assert.deepEqual(filesOf(out), ['linked-site/index.html']);
+  });
+
   it('locks one file for the spellings of a folder that its file system treats as one', () => {
     const caseless = process.platform === 'win32' || process.platform === 'darwin';
     const upper = outputLock(join(work, 'Out'));
@@ -147,6 +199,12 @@ function runFoldersOf(pid) {
     return [];
   }
 }
+
+// A folder on another filesystem than the toolchain's: Linux keeps shared memory on one of its own, and the temporary
+// folder of any system can be on one.
+const elsewhere = ['/dev/shm', tmpdir()].find(
+  (folder) => existsSync(folder) && statSync(folder).dev !== statSync(root).dev,
+);
 
 describe('one checkout of the toolchain', () => {
   it('builds two libraries at once', async () => {
@@ -208,6 +266,55 @@ describe('one checkout of the toolchain', () => {
       assert.doesNotMatch(result.output, /Mounted/);
     } finally {
       rmSync(file, { force: true });
+    }
+  });
+
+  // This is the only test that runs the copy across filesystems, so a skip on CI would hide a break of it: on CI the
+  // test fails when the runner has no such folder, and only a machine outside CI skips it.
+  it('builds into a folder on another filesystem', {
+    skip:
+      elsewhere || process.env.CI
+        ? false
+        : 'needs a folder on another filesystem than the toolchain, and this machine has none',
+  }, () => {
+    assert.ok(elsewhere, 'CI must have a folder on another filesystem than the toolchain, such as /dev/shm');
+    const folder = mkdtempSync(join(elsewhere, 'ncode-docs-'));
+    try {
+      const result = build('runs-elsewhere', { args: ['--out', join(folder, 'site')] });
+      assert.equal(result.code, 0, `the build into ${folder} failed:\n${result.output}`);
+      assert.ok(existsSync(join(folder, 'site', 'index.html')), `${folder} holds no site`);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('leaves the output folder as it was when a build fails', () => {
+    const out = join(work, 'runs-failing-out');
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'index.html'), 'the site of the build before');
+    const library = copyOfFixture('runs-failing');
+    writeFileSync(join(library, 'docs', 'site', 'guides', 'broken.md'), page('[Nowhere](/guides/no-such-page/)'));
+    const result = build('runs-failing', { library, args: ['--out', out] });
+    assert.notEqual(result.code, 0, result.output);
+    assert.deepEqual(readdirSync(out), ['index.html']);
+    assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), 'the site of the build before');
+  });
+
+  it('stops with a message when the site cannot be copied to the output folder', () => {
+    // A regular file where the output folder should be makes the copy fail after a build that passed: writeOutput
+    // cannot make a folder there, and the command says so instead of ending with a stack trace.
+    const out = join(work, 'runs-file-out');
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(work, { recursive: true });
+    writeFileSync(out, 'a file, not a folder');
+    try {
+      const result = build('runs-file-out', { library: copyOfFixture('runs-file-out'), args: ['--out', out] });
+      assert.equal(result.code, 1, result.output);
+      assert.ok(result.output.includes(`The site is built, and could not be copied to ${out}`), result.output);
+      assert.equal(readFileSync(out, 'utf8'), 'a file, not a folder');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
     }
   });
 

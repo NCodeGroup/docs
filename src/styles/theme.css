@@ -632,6 +632,9 @@ main:has(h1[data-numbered]) .sl-markdown-content > .sl-heading-wrapper.level-h2:
   font-stretch: var(--nc-type-minor-stretch);
   letter-spacing: var(--nc-type-minor-tracking);
 }
+/* The title is a flex row, whose parts are never narrower than their longest word unless the word may break: its code
+   does, so a type's long name fits a phone. The same holds for a card's title, below. */
+.starlight-aside__title code { overflow-wrap: anywhere; }
 .starlight-aside__title svg { width: 1rem; height: 1rem; color: var(--alert-mark); }
 .starlight-aside__content a { color: var(--nc-color-primary-text); }
 
@@ -770,6 +773,7 @@ starlight-tabs [role='tabpanel'] { margin-top: var(--nc-space-5); }
 }
 .card .title {
   justify-content: space-between;
+  overflow-wrap: anywhere;
   color: var(--nc-color-text);
   font: var(--nc-type-minor);
   font-stretch: var(--nc-type-minor-stretch);
@@ -955,7 +959,8 @@ footer .meta a:hover { color: var(--nc-color-text); }
   background: var(--nc-color-surface);
 }
 .ncode-api-map tr:target { border-color: var(--nc-color-primary-text); }
-.ncode-api-map :is(th, td) { display: block; min-width: 0; padding: 0; border: 0; text-align: start; }
+/* A cell's text breaks inside a word that is wider than the cell, such as a URL, and so do its code and its links. */
+.ncode-api-map :is(th, td) { display: block; min-width: 0; padding: 0; border: 0; text-align: start; overflow-wrap: anywhere; }
 .ncode-api-map tbody th,
 .ncode-api-map :is([data-label='Signature'], [data-label='What it does']) { grid-column: 1 / -1; }
 .ncode-api-map tbody th { font: var(--nc-type-minor); }
@@ -967,10 +972,10 @@ footer .meta a:hover { color: var(--nc-color-text); }
   font: var(--nc-type-index);
 }
 /* Off the brand's scale: 0.84em is the size section 1 gives a value in a sentence. */
-.ncode-api-map code { font-family: var(--nc-font-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+.ncode-api-map code { font-family: var(--nc-font-mono); font-size: 0.84em; }
 .ncode-api-map__signature { display: block; margin-bottom: var(--nc-space-1); }
 /* Off the brand's scale: the 0.2em offset is the one section 1 gives a link in running text. */
-.ncode-api-map a { color: var(--nc-color-primary-text); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.ncode-api-map a { color: var(--nc-color-primary-text); text-underline-offset: 0.2em; }
 .ncode-api-map a:focus-visible {
   outline: var(--nc-focus-width) solid var(--nc-color-focus);
   outline-offset: var(--nc-focus-gap);

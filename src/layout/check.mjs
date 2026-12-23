@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The layout check (ADR-1013): it loads each built page in a Chromium-based browser at a few widths and reports
-// an element that leaves its content column or hides content sideways, an inline component marked data-inline that
-// stands apart from its sentence (ADR-1018), and a label of the navigation that takes more than one line (ADR-1034).
+// an element that leaves its content column or hides content sideways, a page that scrolls sideways (ADR-1053), an
+// inline component marked data-inline that stands apart from its sentence (ADR-1018), and a label of the navigation
+// that takes more than one line (ADR-1034).
 // This file finds the browser, lists the pages to load, measures each page at each width and words the message.
 import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,8 +13,8 @@ import { REFERENCE_FOLDER, WRAPS_ATTRIBUTE } from '../reference/pages.mjs';
 import { launchBrowser } from './browser.mjs';
 import { serve } from './serve.mjs';
 
-/** The widths, in px, that each page is loaded at: a wide screen, a laptop, a tablet and a phone. */
-export const WIDTHS = [1440, 1280, 1024, 390];
+/** The widths, in px, that each page is loaded at: a wide screen, a laptop, a tablet and two phones. */
+export const WIDTHS = [1440, 1280, 1024, 390, 375];
 
 /** The width, in px, from which the navigation is a rail beside the page (50rem), where each label fits on one line. */
 const RAIL_WIDTH = 800;
@@ -70,6 +71,8 @@ export function sitePages(library, out) {
 // This function runs in the page, not in Node: the browser takes its source text, so it uses only browser globals.
 function measure(inline) {
   const found = [];
+  // The elements reported for leaving their column.
+  const outside = [];
   const headings = [...document.querySelectorAll('main :is(h1, h2, h3, h4, h5, h6)')];
   const describe = (element) =>
     element.localName +
@@ -120,6 +123,7 @@ function measure(inline) {
       const past = Math.round(Math.max(box.right - column.right, column.left - box.left));
       const hidden = element.scrollWidth - element.clientWidth;
       if (past > 1) {
+        outside.push(element);
         const { element: label, advice } = report(element);
         found.push({
           element: label,
@@ -142,6 +146,37 @@ function measure(inline) {
   };
   for (const container of document.querySelectorAll('main .sl-container')) {
     visit(container, container.getBoundingClientRect());
+  }
+  // A word too wide for its box, such as a URL, leaves the box where it was and runs out of it, so no element above is
+  // reported, and on a phone it runs past the window and the page scrolls sideways (ADR-1053). The page is reported
+  // once, with the text that reaches farthest, unless an element reported above holds that text.
+  const { scrollWidth, clientWidth } = document.documentElement;
+  if (scrollWidth - clientWidth > 1) {
+    const clipped = (element) => {
+      for (let box = element; box && box !== document.body; box = box.parentElement) {
+        if (getComputedStyle(box).overflowX !== 'visible') return true;
+      }
+      return false;
+    };
+    let farthest;
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(texts.currentNode);
+      const { right } = range.getBoundingClientRect();
+      const element = texts.currentNode.parentElement;
+      if (right > (farthest?.right ?? clientWidth) && !clipped(element)) farthest = { element, right };
+    }
+    const sideways = `${scrollWidth - clientWidth} px sideways`;
+    if (farthest && !outside.some((element) => element.contains(farthest.element))) {
+      found.push({
+        element: describe(farthest.element),
+        heading: under(farthest.element),
+        problem: `makes the page scroll ${sideways}: its text is wider than its box, so let a long word in it break, or shorten it`,
+      });
+    } else if (!farthest && outside.length === 0) {
+      found.push({ element: 'the page', problem: `scrolls ${sideways}` });
+    }
   }
   if (inline) {
     for (const element of document.querySelectorAll('main [data-inline]')) {
@@ -265,6 +300,6 @@ export function layoutMessage(problems) {
       `  ${page} at ${width} px: ${element}${heading === undefined ? '' : `, under "${heading}"`}, ${problem}`,
   );
   const last =
-    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line: give its entry a shorter "label" in site.config.json, or a page that an autogenerated group lists a shorter sidebar.label in its frontmatter (sections 2 and 3).';
+    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. A page never scrolls sideways, so a long word, such as a URL, breaks inside its box (section 8). Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line: give its entry a shorter "label" in site.config.json, or a page that an autogenerated group lists a shorter sidebar.label in its frontmatter (sections 2 and 3).';
   return [first, ...lines, last].join('\n');
 }

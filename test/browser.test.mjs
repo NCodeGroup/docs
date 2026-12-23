@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { WIDTHS } from '../src/layout/check.mjs';
-import { build, copyOfFixture, root, serve, visit } from './helpers.mjs';
+import { build, copyOfFixture, copyWithApiMap, root, serve, visit } from './helpers.mjs';
 
 let browser;
 let missing;
@@ -707,6 +707,40 @@ describe('the built site in a browser', { skip: browser ? false : missing }, () 
         `the text starts at ${without.left} px with no index and at ${withIndex.left} px with one`,
       );
     });
+  });
+
+  it('breaks a long word of an API map card inside its cell at 1440 and 375 px', async () => {
+    const library = copyWithApiMap('browser-api-map');
+    const file = join(library, 'docs', 'site', '_components', 'data', 'api-map.json');
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    const entry = map.entries.find(({ id }) => id === 'vault-rent');
+    entry.summary = `Rents a buffer, as https://example.test/${'longaddress'.repeat(12)} shows.`;
+    entry.throws = `${'Unbreakable'.repeat(6)} when the length is negative.`;
+    writeFileSync(file, JSON.stringify(map, null, 2));
+    const result = build('browser-api-map', { library });
+    assert.equal(result.code, 0, result.output);
+    const mapped = await serve(result.out, BASE);
+    const tab = await browser.newPage();
+    try {
+      const wide = [];
+      for (const width of [1440, 375]) {
+        await tab.setViewportSize({ width, height: 900 });
+        await visit(tab, `${mapped.origin}${BASE}reference/api-map/`);
+        await tab.evaluate(() => document.fonts.ready);
+        const cells = await tab.evaluate(() =>
+          [...document.querySelectorAll('.ncode-api-map tbody :is(th, td)')].map((cell) => ({
+            label: `${cell.closest('tr').id}, ${cell.dataset.label}`,
+            past: cell.scrollWidth - cell.clientWidth,
+          })),
+        );
+        assert.ok(cells.length > 0, 'the page has an API map');
+        for (const { label, past } of cells) if (past > 0) wide.push(`${label}: ${past} px at ${width} px`);
+      }
+      assert.deepEqual(wide, [], `text runs out of an API map cell: ${wide.join('; ')}`);
+    } finally {
+      await tab.close();
+      await mapped.close();
+    }
   });
 
   it('asks no other origin for anything', () => {

@@ -3,7 +3,8 @@
 
 // The folders scripts/site.mjs runs Astro in (ADR-1017). Each command gets one under .runs/, a small Astro
 // project around the mounted content, so one checkout builds several sites at once. It is removed when its
-// command ends, and the next run removes one whose process is gone. A build or preview locks its output folder.
+// command ends, and the next run removes one whose process is gone. A build or preview locks its output folder, and
+// copies the site there once it is built (ADR-1054).
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -72,6 +73,20 @@ export function startRun() {
   writeFileSync(join(run, 'src', 'content.config.ts'), reExport('{ collections }', join('src', 'content.config.ts')));
   cpSync(join(toolchainRoot, 'src', 'content', 'i18n'), join(run, 'src', 'content', 'i18n'), { recursive: true });
   return run;
+}
+
+/**
+ * Copies a built site into an output folder in place of everything the folder holds but `.git`, which Astro keeps too.
+ * A copy, not a rename, so the folder may be on another filesystem than the run's (ADR-1054).
+ * @param {string} site The folder of the run that Astro built the site in.
+ * @param {string} out The output folder, made when it is not there. It may be a link to a folder.
+ */
+export function writeOutput(site, out) {
+  mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(out)) {
+    if (name !== '.git') rmSync(join(out, name), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+  for (const name of readdirSync(site)) cpSync(join(site, name), join(out, name), { recursive: true });
 }
 
 /**

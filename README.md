@@ -189,10 +189,10 @@ jobs:
 ```
 
 Every pull request builds the site, so a page that does not build fails its check. The build job then loads every page
-in the runner's Google Chrome at 1440, 1280, 1024 and 390 px, and fails when an element leaves its page's content column
-or hides part of its content sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8). For a site with `apiReference`,
-the job first installs the .NET SDK the library's `global.json` names, and this repository's own when that is another
-one
+in the runner's Google Chrome at 1440, 1280, 1024, 390 and 375 px, and fails when an element leaves its page's content
+column or hides part of its content sideways, or a page scrolls sideways ([CONTRACT.md](CONTRACT.md), sections 7 and 8).
+For a site with `apiReference`, the job first installs the .NET SDK the library's `global.json` names, and this
+repository's own when that is another one
 ([ADR-1051](docs/decisions/1051-a-sites-build-runs-the-extractor-itself-and-the-workflows-install-the-sdks-it-needs.md)).
 A site that passes is kept for a week as the `github-pages` artifact, which the deploy job publishes; a site that fails
 is kept for a week as `site-failing-layout-check-<attempt>`, so it can still be browsed, and re-running the failed job
@@ -384,7 +384,8 @@ are needed. `dev` reads the code once, as it starts: run it again to see a chang
 
 `pnpm run site build ../Buffers --out <folder>` builds without serving. One checkout of the toolchain runs several
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
-`--out` folder.
+`--out` folder, which may be on any filesystem. A build that fails leaves that folder as it was
+([ADR-1054](docs/decisions/1054-a-build-writes-the-site-in-its-runs-folder-and-copies-it-to-the-output-folder.md)).
 
 `pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does.
 It uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`

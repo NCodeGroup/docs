@@ -1,6 +1,6 @@
 # 1052. Long reference names break between words, and a namespace's label may wrap
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1055, 1056)
 - **Date:** 2026-12-22
 - **Deciders:** NCode Group
 - **Amends:** 1034, 1042, 1049

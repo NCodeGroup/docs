@@ -8,7 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { root } from './helpers.mjs';
 
-// Such a run takes about a second. The rest is for a slow machine.
+// Generous, since such a run only loads the file and runs no test. The limit is here so that a run that never ends
+// fails the test instead of hanging it.
 const SECONDS = 60;
 
 describe('a run of test/browser.test.mjs with a name filter', () => {

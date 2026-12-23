@@ -145,10 +145,11 @@ jobs:
           # Such as https://buffers.ncode.io; empty unless this run deploys.
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/site.mjs build
-      # Loads every page of the built site at 1440, 1280, 1024 and 390 px, and fails on an element that leaves its
-      # content column or hides part of its content sideways (CONTRACT.md, sections 7 and 8). The browser is the
-      # Google Chrome of GitHub's Ubuntu image, which CHROME_BIN names, so nothing is installed or downloaded. Its
-      # failure stops the job before the upload below, so the deploy job never runs for a site that fails it.
+      # Loads every page of the built site at 1440, 1280, 1024, 390 and 375 px, and fails on an element that leaves its
+      # content column or hides part of its content sideways, and on a page that scrolls sideways (CONTRACT.md,
+      # sections 7 and 8). The browser is the Google Chrome of GitHub's Ubuntu image, which CHROME_BIN names, so
+      # nothing is installed or downloaded. Its failure stops the job before the upload below, so the deploy job never
+      # runs for a site that fails it.
       - name: Check the layout
         id: layout
         working-directory: toolchain

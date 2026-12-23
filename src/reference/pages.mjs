@@ -136,7 +136,7 @@ const addressOf = (name) => name.toLowerCase().replace(/[.`]/g, '-');
  * @returns {{ pages: object[], types: Map<string, object>, members: Map<string, string>, navigation: object }} `pages`
  *   holds the index, then each namespace with its types, each page with its `kind`, `path`, `name`, `sections` and
  *   `anchors`; `types` finds a type's page by its documentation ID, and `members` the address of a member, its type's
- *   page and its anchor there; `navigation` is the group the sidebar gets.
+ *   page and its anchor there; `navigation` is the entry the navigation's last group gets, which leads to the index.
  * @throws {Error} When two entries get one address, naming both.
  */
 export function referencePages(model) {
@@ -199,23 +199,10 @@ export function referencePages(model) {
   for (const page of pages) page.anchors = anchorsOf(page);
   const members = memberAddresses(types);
 
-  const navigation = { label: 'API', items: [{ label: 'Overview', link: index.path }, ...namespaceEntries(ordered)] };
+  // The site's navigation leads to the index alone: a page of the reference has the reference's own rail, whose tree
+  // holds every namespace and type (src/reference/tree.mjs, ADR-1055, ADR-1056).
+  const navigation = { label: 'API reference', link: index.path };
   return { pages, types, members, navigation };
-}
-
-/**
- * The navigation's entry for each namespace. A library can't give one a shorter label, so a namespace under another of
- * the reference's is labelled with the rest of its name after the outermost one's, whose entry stands above it, and a
- * label still too long for the rail wraps after a dot: `WRAPS_ATTRIBUTE` hands both to src/styles/reference.css and
- * the layout check, and `title` holds the whole name (ADR-1052).
- */
-function namespaceEntries(namespaces) {
-  return namespaces.map(({ name, path }) => {
-    const outermost = namespaces.find((other) => name.startsWith(`${other.name}.`));
-    const label = outermost ? name.slice(outermost.name.length + 1) : name;
-    // Starlight writes a label as text, so a line may break at a zero-width space, not at a <wbr>.
-    return { label: label.replaceAll('.', '.\u200b'), link: path, attrs: { title: name, [WRAPS_ATTRIBUTE]: true } };
-  });
 }
 
 /** The address of each member by its documentation ID, an extension block's members and an enum's values among them. */

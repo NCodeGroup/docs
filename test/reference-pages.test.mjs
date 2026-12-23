@@ -75,15 +75,17 @@ describe("the fixture's API reference", () => {
       assert.ok(existsSync(join(out, 'reference/api', path, 'index.html')), `${path} was not built`);
   });
 
-  it('stands in the navigation, in a group of its own at the end of the last group', () => {
-    const html = flat(read(out, VAULT));
-    const group = html.slice(html.indexOf('/Fixture/reference/behaviour/'));
-    const links = [...group.matchAll(/href="(\/Fixture\/reference\/api\/[^"]*)"/g)].map(([, href]) => href);
-    assert.deepEqual(links.slice(0, 3), [
+  it("is one entry at the end of the navigation's last group, which leads to its index", () => {
+    const html = flat(read(out, 'start/quick-start/'));
+    const start = html.indexOf('id="starlight__sidebar"');
+    const navigation = html.slice(start, html.indexOf('</nav>', start));
+    const links = [...navigation.matchAll(/href="(\/Fixture\/reference\/[^"]*)"/g)].map(([, href]) => href);
+    assert.deepEqual(links, [
+      '/Fixture/reference/at-a-glance/',
+      '/Fixture/reference/behaviour/',
       '/Fixture/reference/api/',
-      '/Fixture/reference/api/ncode-fixture/',
-      '/Fixture/reference/api/ncode-fixture-streams/',
     ]);
+    assert.match(navigation, /href="\/Fixture\/reference\/api\/"[^>]*> ?<span>API reference<\/span>/);
   });
 
   it('heads a type with its kind, its summary and the facts, each a link', () => {
@@ -370,54 +372,12 @@ describe('an API reference of long names', () => {
     assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
   });
 
-  it('labels a namespace under another with the rest of its name, and the link to the next page with all of it', () => {
-    const html = at('made-up/containerregistrationbuilder');
-    const path = '/Fixture/reference/api/made-up-remoteproviders-configuration/';
-    assert.ok(
-      html.includes(`<a href="${path}" title="Made.Up.RemoteProviders.Configuration" data-wraps`),
-      'the entry has no title',
-    );
-    assert.match(html, /> ?<span>RemoteProviders\.\u200bConfiguration<\/span>/);
-    assert.match(html, /> ?<span>Another\.\u200bLibrary\.\u200bRemoteProviders\.\u200bFacades<\/span>/);
-    const next = at('made-up');
-    const link = next.slice(next.indexOf('rel="next"'));
-    assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
-  });
-
   it("styles a namespace's entry by the attribute that marks it", () => {
     const css = readFileSync(join(root, 'src/styles/reference.css'), 'utf8');
     assert.ok(
       css.includes(`.sidebar-content a[${WRAPS_ATTRIBUTE}] > span {`),
       `src/styles/reference.css has no rule for a[${WRAPS_ATTRIBUTE}], the attribute src/reference/pages.mjs names`,
     );
-  });
-
-  it("starts a namespace's label where every entry of its group starts, on each line but the first further in", {
-    skip: missing ?? false,
-  }, async () => {
-    const site = await serve(out, BASE);
-    const browser = await chromium.launch();
-    try {
-      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-      await visit(tab, `${site.origin}${BASE}reference/api/`);
-      const starts = await tab.evaluate(() => {
-        const lines = (href) => {
-          const range = document.createRange();
-          range.selectNodeContents(document.querySelector(`.sidebar-content a[href$="${href}"] > span`));
-          return [...new Set([...range.getClientRects()].map(({ left }) => Math.round(left)))];
-        };
-        return {
-          overview: lines('/reference/api/'),
-          wrapped: lines('/reference/api/another-library-remoteproviders-facades/'),
-        };
-      });
-      assert.equal(starts.overview.length, 1);
-      assert.equal(starts.wrapped[0], starts.overview[0]);
-      assert.ok(starts.wrapped[1] > starts.wrapped[0], JSON.stringify(starts));
-    } finally {
-      await browser.close();
-      await site.close();
-    }
   });
 });
 

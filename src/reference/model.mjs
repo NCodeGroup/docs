@@ -26,8 +26,8 @@ const LINK_SCHEMES = new Set(['http:', 'https:', 'mailto:']);
  * @param {{ root: string, contentPath: string }} library The library the model is of.
  * @param {{ slug: string, path: string }[]} sitePages The site's own pages, from `listPages`.
  * @returns {{ path: string, model: object, navigation: object, holds: (link: string) => boolean }} `navigation` is
- *   the group the sidebar gets, and `holds` says whether a link from the site's root, without the base path, leads to
- *   a page of the reference and to an anchor the page has.
+ *   the entry the navigation's last group gets, and `holds` says whether a link from the site's root, without the base
+ *   path, leads to a page of the reference and to an anchor the page has.
  * @throws {Error} One message that lists what is wrong.
  */
 export function readReference(path, library, sitePages) {

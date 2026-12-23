@@ -142,8 +142,9 @@ for the last group of a site with `apiReference` ([CONTRACT.md](CONTRACT.md) sec
 ```
 
 Each build of the site then reads their public API and its XML documentation from the library's code, and adds an index
-of the packages at `/reference/api/`, a page for each namespace and a page for each type, in a group `API` at the end of
-the navigation. A library needs:
+of the packages at `/reference/api/`, a page for each namespace and a page for each type, and an entry `API reference`
+at the end of the navigation. On those pages the rail is the reference's own, a filter and a tree of its namespaces and
+types, and each page opens with a breadcrumb ([CONTRACT.md](CONTRACT.md) section 5). A library needs:
 
 - a `global.json` that names the .NET SDK its projects are built with, in its folder or a folder above it. The workflow
   installs that SDK, and a developer's machine has it already;

@@ -10,11 +10,13 @@ from its main checkout or any worktree (README.md, Local preview).
 
 The fixture has two packages in `src/`, whose public API the tests extract into the API reference's model
 (`test/extractor.test.mjs`): `NCode.Fixture`, with a class, a generic class, an interface, a record, an enum and the
-extension blocks of `VaultMembers`, which hold a member of each kind, and `NCode.Fixture.Streams`, whose extension block
-extends a type of `NCode.Fixture`. The site's API reference is read from both, through `apiReference` in
-`docs/site/site.config.json`, with the .NET SDK the `global.json` at this repository's root names. Each lists its
-public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, as the public API analyzer writes it, and neither
-needs a package.
+extension blocks of `VaultMembers`, which hold a member of each kind, and an enum in the namespace
+`NCode.Fixture.Streams`, which both packages declare; and `NCode.Fixture.Streams`, whose extension block extends a
+type of `NCode.Fixture`, and whose namespace `NCode.Fixture.Streams.Framing`, three levels deep, holds a struct and a
+delegate whose name is longer than the reference's rail. The site's API reference is read from both, through
+`apiReference` in `docs/site/site.config.json`, with the .NET SDK the `global.json` at this repository's root names.
+Each lists its public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, as the public API analyzer writes
+it, and neither needs a package.
 
 The fixture also has build files at its root, `Directory.Build.props` and `BannedSymbols.txt`, that
 `guides/ban-apis.mdx` includes, and its configuration requires a Checklist section on its guides `derive-a-key` and

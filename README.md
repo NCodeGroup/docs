@@ -481,7 +481,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
 | `src/brand/` | Checks the brand tokens a library's components read |
 | `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, forms a link to a source file, and checks the built pages |
-| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: runs the extractor for a site's build, checks the model, works out its pages and draws them |
+| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro`, `src/pages/reference-filter.ts` | The API reference: runs the extractor for a site's build, checks the model, works out its pages, its rail's tree and the filter's index, and draws them |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/word-breaks.mjs` | Splits a long identifier into the words a line may break between, for a table's code and the API reference's names |
@@ -489,7 +489,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
 | `src/landing.mjs`, `src/badges.mjs` | The landing page's rules, the package's badges, and the check of the built landing page for a badge drawn by hand |
 | `src/starter.mjs` | Writes a new site's starter into a library, for `pnpm run site new` |
-| `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, and the site bar and navigation of a product |
+| `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, the site bar and navigation of a product, and the navigation of a site with an API reference, which shows the reference's own rail on its pages |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `src/styles/reference.css` | Where the brand's parts of an API reference stand on a page, loaded for a site with one only |

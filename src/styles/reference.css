@@ -26,9 +26,6 @@ main:has(.refmeta) .sl-markdown-content > .sl-heading-wrapper.level-h2:first-chi
 .sl-markdown-content > .refpart { margin-top: var(--nc-space-6); }
 .sl-markdown-content > .refpart + * { margin-top: var(--nc-space-3); }
 
-/* A namespace's entry in the navigation may wrap (ADR-1052), so what wraps stands in from where the entry starts. */
-.sidebar-content a[data-wraps] > span { display: block; padding-inline-start: var(--nc-space-3); text-indent: calc(var(--nc-space-3) * -1); }
-
 /* What a cell holds besides words. */
 :is(.reftable, .reflist) p + p { margin-top: var(--nc-space-3); }
 .reflisting .expressive-code { margin: 0; }

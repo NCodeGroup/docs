@@ -11,8 +11,7 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
-import { WRAPS_ATTRIBUTE } from '../src/reference/pages.mjs';
-import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, root, serve, visit } from './helpers.mjs';
+import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
 import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
 const BASE = '/Fixture/';
@@ -371,14 +370,6 @@ describe('an API reference of long names', () => {
     assert.match(protector, /<code>ArgumentOutOfRangeException<\/code>/);
     assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
   });
-
-  it("styles a namespace's entry by the attribute that marks it", () => {
-    const css = readFileSync(join(root, 'src/styles/reference.css'), 'utf8');
-    assert.ok(
-      css.includes(`.sidebar-content a[${WRAPS_ATTRIBUTE}] > span {`),
-      `src/styles/reference.css has no rule for a[${WRAPS_ATTRIBUTE}], the attribute src/reference/pages.mjs names`,
-    );
-  });
 });
 
 describe('a site with an API reference', () => {
@@ -398,38 +389,6 @@ describe('a site with an API reference', () => {
     assert.match(
       read(result.out, 'guides/linked/'),
       /href="\/Fixture\/reference\/api\/ncode-fixture\/vault\/#maxlength"/,
-    );
-  });
-
-  it('keeps the label of a previous or next page whose frontmatter marks data-wraps and gives no title', () => {
-    const library = copyOfFixture('reference-page-wraps');
-    for (const [path, attrs] of [
-      ['concepts/how-sealing-works', 'data-wraps: true'],
-      ['reference/at-a-glance', "data-wraps: true\n    title: ''"],
-    ]) {
-      const file = join(library, `docs/site/${path}.mdx`);
-      const marked = `---\nsidebar:\n  attrs:\n    ${attrs}\n`;
-      writeFileSync(file, readFileSync(file, 'utf8').replace('---\n', marked));
-    }
-    const result = build('reference-page-wraps', { library });
-    assert.equal(result.code, 0, result.output);
-    const label = (path, rel) => {
-      const html = flat(read(result.out, path));
-      return /<span class="link-title">([^<]*)<\/span>/.exec(html.slice(html.indexOf(`rel="${rel}"`)))?.[1];
-    };
-    assert.deepEqual(
-      {
-        previousWithoutTitle: label('reference/at-a-glance/', 'prev'),
-        nextWithoutTitle: label('guides/ban-apis/', 'next'),
-        previousWithEmptyTitle: label('reference/behaviour/', 'prev'),
-        nextWithEmptyTitle: label('concepts/how-sealing-works/', 'next'),
-      },
-      {
-        previousWithoutTitle: 'How sealing works',
-        nextWithoutTitle: 'How sealing works',
-        previousWithEmptyTitle: 'API at a glance',
-        nextWithEmptyTitle: 'API at a glance',
-      },
     );
   });
 

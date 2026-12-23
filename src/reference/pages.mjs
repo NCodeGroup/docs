@@ -11,11 +11,6 @@
 export const REFERENCE_FOLDER = 'reference/api';
 /** The address of the reference's index, from the site's root. */
 export const REFERENCE_PATH = `/${REFERENCE_FOLDER}/`;
-/**
- * The attribute that marks a namespace's entry in the navigation, whose label may wrap (ADR-1052). A stylesheet can't
- * import it, so src/styles/reference.css repeats it, and test/reference-pages.test.mjs holds that copy to this one.
- */
-export const WRAPS_ATTRIBUTE = 'data-wraps';
 
 /** The sections of a namespace's page: each heading, and the kinds of type under it. */
 const TYPE_SECTIONS = [

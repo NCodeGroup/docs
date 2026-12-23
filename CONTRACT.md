@@ -688,8 +688,8 @@ reads calmly when it keeps to these:
 - No "You'll use …" line under a guide's title.
 - A short sidebar: every label fits on one line, while page titles may stay long, and a long run of guides may sit in
   a nested group with `"collapsed": true`. A library's top-level groups stay open, as section 2's `sidebar` says. The
-  layout check (section 8) fails a label that takes more than one line, but for a namespace of the API reference, whose
-  label the toolchain writes (section 5).
+  layout check (section 8) fails a label that takes more than one line. A label of the API reference's tree, which the
+  toolchain writes, ends in an ellipsis when it is too long for the rail (section 5).
 - Pitfalls as a list, not packed bullets: `<Pitfalls>` around a Markdown list, each entry a bold title, then one line
   each for *You write*, *What happens:* and *Write instead:*, with italic labels. A pitfall that has a heading of its
   own uses the same labels, each starting its own paragraph.

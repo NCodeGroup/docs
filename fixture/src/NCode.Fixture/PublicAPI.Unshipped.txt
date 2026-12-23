@@ -1,6 +1,9 @@
 #nullable enable
 NCode.Fixture.BoundedVaultLedger
 NCode.Fixture.BoundedVaultLedger.BoundedVaultLedger(int capacity) -> void
+NCode.Fixture.Streams.VaultStreamMode
+NCode.Fixture.Streams.VaultStreamMode.Copy = 0 -> NCode.Fixture.Streams.VaultStreamMode
+NCode.Fixture.Streams.VaultStreamMode.Pinned = 1 -> NCode.Fixture.Streams.VaultStreamMode
 NCode.Fixture.VaultLedger
 NCode.Fixture.VaultLedger.Find(string? label = null) -> NCode.Fixture.SealReceipt?
 NCode.Fixture.VaultLedger.Kept -> System.EventHandler<NCode.Fixture.SealReceipt!>?

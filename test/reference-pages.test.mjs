@@ -66,7 +66,11 @@ describe("the fixture's API reference", () => {
       'ncode-fixture/vaultmembers/',
       'ncode-fixture/vaultstates/',
       'ncode-fixture-streams/',
+      'ncode-fixture-streams/vaultstreammode/',
       'ncode-fixture-streams/vaultstreams/',
+      'ncode-fixture-streams-framing/',
+      'ncode-fixture-streams-framing/pinnedvaultframewrittentostreamnotificationhandler/',
+      'ncode-fixture-streams-framing/vaultframe/',
     ])
       assert.ok(existsSync(join(out, 'reference/api', path, 'index.html')), `${path} was not built`);
   });

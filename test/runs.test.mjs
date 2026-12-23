@@ -4,7 +4,17 @@
 // The run folders and output locks of the site script.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -148,6 +158,12 @@ function runFoldersOf(pid) {
   }
 }
 
+// A folder on another filesystem than the toolchain's: Linux keeps shared memory on one of its own, and the temporary
+// folder of any system can be on one.
+const elsewhere = ['/dev/shm', tmpdir()].find(
+  (folder) => existsSync(folder) && statSync(folder).dev !== statSync(root).dev,
+);
+
 describe('one checkout of the toolchain', () => {
   it('builds two libraries at once', async () => {
     const other = copyOfFixture('runs-other');
@@ -208,6 +224,19 @@ describe('one checkout of the toolchain', () => {
       assert.doesNotMatch(result.output, /Mounted/);
     } finally {
       rmSync(file, { force: true });
+    }
+  });
+
+  it('builds into a folder on another filesystem', {
+    skip: elsewhere ? false : 'needs a folder on another filesystem than the toolchain, and this machine has none',
+  }, () => {
+    const folder = mkdtempSync(join(elsewhere, 'ncode-docs-'));
+    try {
+      const result = build('runs-elsewhere', { args: ['--out', join(folder, 'site')] });
+      assert.equal(result.code, 0, `the build into ${folder} failed:\n${result.output}`);
+      assert.ok(existsSync(join(folder, 'site', 'index.html')), `${folder} holds no site`);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
     }
   });
 

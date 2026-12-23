@@ -85,6 +85,59 @@ describe("the fixture's API reference", () => {
       '/Fixture/reference/api/',
     ]);
     assert.match(navigation, /href="\/Fixture\/reference\/api\/"[^>]*> ?<span>API reference<\/span>/);
+    assert.ok(!html.includes('class="ncode-rail"'), "a guide's page shows the reference's rail");
+  });
+
+  it('shows on its pages its own rail in the place of the navigation: the way back, its name and its tree', () => {
+    const html = flat(read(out, VAULT));
+    const start = html.indexOf('id="starlight__sidebar"');
+    const rail = html.slice(start, html.indexOf('</nav>', html.indexOf('class="ncode-rail"')));
+    assert.ok(!rail.includes('class="top-level'), "the rail holds the site's navigation");
+    assert.ok(
+      rail.includes(
+        '<a class="refscope__back" href="/Fixture/"><svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>Guides and concepts</a>',
+      ),
+    );
+    assert.ok(rail.includes('<h2 class="refscope__title" id="ncode-reference-title">API reference</h2>'));
+    // The branches that hold the page are open and marked, and the rest closed.
+    assert.match(
+      rail,
+      /<details class="reftree__branch" open> ?<summary class="reftree__row reftree__row--trail">(?:(?!<\/summary>).)*<span class="reftree__label">NCode\.Fixture<\/span>/,
+    );
+    assert.match(
+      rail,
+      /<details class="reftree__branch"> ?<summary class="reftree__row">(?:(?!<\/summary>).)*<span class="reftree__label">Streams<\/span>/,
+    );
+    assert.ok(
+      rail.includes(
+        '<a class="reftree__link" href="/Fixture/reference/api/ncode-fixture/vault/" aria-current="page"><svg class="refglyph" role="img" aria-label="class"><title>class</title><use href="#i-kind-class"></use></svg><span class="reftree__label">Vault</span></a>',
+      ),
+    );
+    // The page holds the symbols of the brand's sprite that the rail draws, and no other.
+    for (const name of [
+      'arrow-left',
+      'chevron-down',
+      'chevron-right',
+      'close',
+      'funnel',
+      'kind-class',
+      'kind-struct',
+      'kind-interface',
+      'kind-record',
+      'kind-enum',
+      'kind-delegate',
+      'kind-extensions',
+    ])
+      assert.ok(rail.includes(`<symbol id="i-${name}"`), `the rail lacks the symbol i-${name}`);
+    assert.equal(rail.split('<symbol ').length - 1, 12);
+  });
+
+  it("keeps each branch's state under a number after those of the navigation's groups", () => {
+    const restores = (html) =>
+      [...html.matchAll(/<sl-sidebar-restore data-index="(\d+)"/g)].map(([, index]) => Number(index));
+    const groups = restores(read(out, 'start/quick-start/'));
+    assert.deepEqual(groups, [...groups.keys()]);
+    assert.deepEqual(restores(read(out, VAULT)), [groups.length, groups.length + 1, groups.length + 2]);
   });
 
   it('heads a type with its kind, its summary and the facts, each a link', () => {
@@ -198,6 +251,39 @@ describe("the fixture's API reference", () => {
       const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out);
       assert.ok(pages.some(({ name, path }) => path === VAULT && name === `/${VAULT}`));
       assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
+    });
+
+    it('opens and closes a branch, and keeps its state from page to page', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const framing = () => tab.locator('.reftree__row > .reftree__label', { hasText: 'Framing' }).isVisible();
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      assert.equal(await framing(), false);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await framing(), true);
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture/sealreceipt/`);
+      assert.equal(await framing(), true);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await framing(), false);
+      await tab.close();
+    });
+
+    it("draws the tree's rows with the brand's parts, each name on one line, a long one cut", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const row = await tab.evaluate(() => {
+        const link = document.querySelector('.reftree__link[aria-current="page"]');
+        const label = document.querySelector('.reftree__link[href$="handler/"] > .reftree__label');
+        const glyph = link.querySelector('.refglyph').getBoundingClientRect();
+        return {
+          display: getComputedStyle(link).display,
+          glyph: [glyph.width, glyph.height],
+          lines: new Set([...label.getClientRects()].map(({ top }) => Math.round(top))).size,
+          cut: label.scrollWidth > label.clientWidth,
+          ellipsis: getComputedStyle(label).textOverflow,
+        };
+      });
+      assert.deepEqual(row, { display: 'grid', glyph: [16, 16], lines: 1, cut: true, ellipsis: 'ellipsis' });
+      await tab.close();
     });
 
     it('starts each part one bleed before the text, and what the part holds at the text', async () => {

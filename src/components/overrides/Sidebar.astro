@@ -14,12 +14,13 @@ import { site } from 'virtual:ncode-docs/site';
 import { groupIndexKey, groupsBefore, sections } from '../../sections';
 
 const { sidebar } = Astro.locals.starlightRoute;
+const reference = Astro.locals.ncodeReference;
 const all = site.kind === 'product' ? sections(sidebar) : [];
 const current = all.find((section) => section.current);
 // SidebarPersister saves each group's open state under the group's render index and keys the store by the whole
 // sidebar. A group keeps the index it has in the whole navigation, so the saved state of a group never lands on
 // another section's group.
-if (current) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBefore(sidebar, current);
+if (current && !reference) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBefore(sidebar, current);
 ---
 
 {all.length > 0 && (
@@ -29,7 +30,9 @@ if (current) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBef
 )}
 
 {
-  current ? (
+  reference ? (
+    <reference.Rail page={reference.page} />
+  ) : current ? (
     <div class="ncode-section">
       <p class="ncode-section__name">{current.label}</p>
       <SidebarPersister>

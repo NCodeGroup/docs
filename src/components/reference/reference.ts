@@ -12,9 +12,28 @@ import { recordLink, textLinkHtml } from '../../links/decision-titles.mjs';
 import { sourceUrl } from '../../links/source-links.mjs';
 import { breakableHtml, referenceMarkup } from '../../reference/markup.mjs';
 import { referencePages } from '../../reference/pages.mjs';
+import { referenceTree } from '../../reference/tree.mjs';
+import sprite from '../../../vendor/brand/icons/sprite.svg?raw';
 import { sitePath } from '../text';
 
 export const { pages, types, members } = referencePages(model);
+/** The tree of namespaces and types that the rail of each page of the reference shows (ADR-1056). */
+export const tree = referenceTree(pages);
+
+/** The brand's icons the rail draws: the chevrons, the link back, the filter's and each kind's mark. */
+const RAIL_ICONS = new Set([
+  'arrow-left',
+  'chevron-down',
+  'chevron-right',
+  'close',
+  'funnel',
+  ...['class', 'struct', 'interface', 'record', 'enum', 'delegate', 'extensions'].map((kind) => `kind-${kind}`),
+]);
+/** The symbols of the brand's sprite, vendor/brand/icons/sprite.svg, that the rail draws, each `i-<name>`. */
+export const railIcons = [...sprite.matchAll(/<symbol id="i-([\w-]+)"[\s\S]*?<\/symbol>/g)]
+  .filter(([, name]) => RAIL_ICONS.has(name))
+  .map(([symbol]) => symbol)
+  .join('');
 
 const records = recordLink(site.repository.url);
 

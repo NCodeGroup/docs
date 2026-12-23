@@ -1,0 +1,33 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The rail of a page of the API reference (ADR-1055, ADR-1056): the link back to the site's guides and concepts, the
+// reference's name and the tree of its namespaces and types, in the markup of the brand's css/reference.css, which
+// draws them (NCodeGroup/brand ADR-1034). src/components/overrides/Sidebar.astro shows it in the place of the site's
+// navigation, from Astro.locals, where src/pages/reference.astro hands it over, so a site without a reference loads
+// nothing of it. The icons it draws are symbols of the brand's sprite, held once at its start.
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import { countGroups, groupIndexKey } from '../../sections';
+import { sitePath } from '../text';
+import Branch from './Branch.astro';
+import { railIcons, tree } from './reference';
+
+const { page } = Astro.props;
+// A branch keeps its open state as a group of the navigation does, under a number after those of the navigation's
+// groups, so the state of a branch never lands on a group of a guide's page.
+(Astro.locals as Record<symbol, number>)[groupIndexKey] = countGroups(Astro.locals.starlightRoute.sidebar);
+---
+
+<nav class="ncode-rail" aria-labelledby="ncode-reference-title">
+  <svg aria-hidden="true" focusable="false" style="position: absolute; width: 0; height: 0; overflow: hidden" set:html={railIcons} />
+  <div class="refscope">
+    <a class="refscope__back" href={sitePath('/')}><svg aria-hidden="true"><use href="#i-arrow-left" /></svg>Guides and concepts</a>
+    <h2 class="refscope__title" id="ncode-reference-title">API reference</h2>
+  </div>
+  <SidebarPersister>
+    <ul class="reftree">
+      <Branch nodes={tree} current={page.path} />
+    </ul>
+  </SidebarPersister>
+</nav>

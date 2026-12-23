@@ -42,7 +42,7 @@ function holdsCurrent(entries: Entry[]): boolean {
 }
 
 /** The groups in the entries, at any depth: each group counts itself and the groups inside it. */
-function countGroups(entries: Entry[]): number {
+export function countGroups(entries: Entry[]): number {
   return entries.reduce((total, entry) => total + (entry.type === 'group' ? 1 + countGroups(entry.entries) : 0), 0);
 }
 

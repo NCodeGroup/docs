@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The rail of a page of the API reference (ADR-1055, ADR-1056): the link back to the site's guides and concepts, the
-// reference's name and the tree of its namespaces and types, in the markup of the brand's css/reference.css, which
-// draws them (NCodeGroup/brand ADR-1034). src/components/overrides/Sidebar.astro shows it in the place of the site's
-// navigation, from Astro.locals, where src/pages/reference.astro hands it over, so a site without a reference loads
-// nothing of it. The icons it draws are symbols of the brand's sprite, held once at its start.
+// reference's name, the filter and the tree of its namespaces and types, in the markup of the brand's
+// css/reference.css, which draws them (NCodeGroup/brand ADR-1034). src/components/overrides/Sidebar.astro shows it in
+// the place of the site's navigation, from Astro.locals, where src/pages/reference.astro hands it over, so a site
+// without a reference loads nothing of it. The icons it draws are symbols of the brand's sprite, held once at its
+// start. The filter needs its script, ./filter.ts, so it is hidden until the script runs.
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import { FILTER_PATH } from '../../reference/pages.mjs';
 import { countGroups, groupIndexKey } from '../../sections';
 import { sitePath } from '../text';
 import Branch from './Branch.astro';
@@ -25,9 +27,22 @@ const { page } = Astro.props;
     <a class="refscope__back" href={sitePath('/')}><svg aria-hidden="true"><use href="#i-arrow-left" /></svg>Guides and concepts</a>
     <h2 class="refscope__title" id="ncode-reference-title">API reference</h2>
   </div>
+  <div class="reffilter" hidden data-index={sitePath(FILTER_PATH)} data-base={sitePath('/')}>
+    <div class="reffilter__box">
+      <input class="reffilter__field" type="search" aria-label="Filter the reference" aria-keyshortcuts="/" aria-describedby="ncode-filter-note" placeholder="Filter" autocomplete="off" spellcheck="false" />
+      <svg aria-hidden="true"><use href="#i-funnel" /></svg>
+      <kbd class="reffilter__key" aria-hidden="true">/</kbd>
+      <button class="reffilter__clear" type="button" aria-label="Clear the filter"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+    </div>
+    <p class="reffilter__note" id="ncode-filter-note" role="status"></p>
+  </div>
   <SidebarPersister>
     <ul class="reftree">
       <Branch nodes={tree} current={page.path} />
     </ul>
   </SidebarPersister>
 </nav>
+
+<script>
+  import './filter';
+</script>

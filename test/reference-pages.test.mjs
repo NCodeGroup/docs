@@ -331,6 +331,73 @@ describe("the fixture's API reference", () => {
       await tab.close();
     });
 
+    it('narrows the tree by a type and by a member as the reader types, and gives it back once cleared', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      const field = tab.locator('.reffilter__field');
+      const note = tab.locator('.reffilter__note');
+      const shown = () =>
+        tab
+          .locator('.reftree .reftree__label')
+          .evaluateAll((labels) => labels.filter((label) => label.checkVisibility()).map((label) => label.textContent));
+      const focused = () => field.evaluate((element) => element === document.activeElement);
+      const everything = await shown();
+      // `/` focuses the field, which the script shows.
+      await tab.keyboard.press('/');
+      assert.equal(await focused(), true);
+      await field.fill('VaultStreamMode');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
+      assert.deepEqual(await shown(), ['NCode.Fixture', 'Streams', 'VaultStreamMode']);
+      assert.equal(await note.textContent(), '1 type matches “VaultStreamMode”.');
+      assert.equal(await tab.locator('.reftree__match').textContent(), 'VaultStreamMode');
+      await field.fill('maxlength');
+      assert.deepEqual(await shown(), ['NCode.Fixture', 'Vault', 'Vault.MaxLength']);
+      assert.equal(await note.textContent(), '1 member matches “maxlength”.');
+      await field.fill('zeroize');
+      assert.equal(await tab.locator('.reftree').isVisible(), false);
+      assert.equal(
+        await note.textContent(),
+        'No type or member matches “zeroize”. Clear the filter to see every type.',
+      );
+      await tab.locator('.reffilter__clear').click();
+      assert.deepEqual(await shown(), everything);
+      assert.equal(await note.textContent(), '');
+      assert.equal(await focused(), true);
+      await tab.close();
+    });
+
+    it('cuts a name that its focused row lets out again on Escape, until the focus leaves the row', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const cut = () => tab.locator('.reftree').evaluate((tree) => tree.classList.contains('reftree--cut'));
+      await tab.locator('.reftree__link[href$="handler/"]').focus();
+      await tab.keyboard.press('Escape');
+      assert.equal(await cut(), true);
+      await tab.keyboard.press('Tab');
+      assert.equal(await cut(), false);
+      await tab.close();
+    });
+
+    it("leads from a member that matches to its anchor on its type's page", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture/sealreceipt/`);
+      await tab.locator('.reffilter__field').fill('maxlength');
+      await tab.locator('.reftree__link', { hasText: 'Vault.MaxLength' }).click();
+      await tab.waitForURL(/\/reference\/api\/ncode-fixture\/vault\/#maxlength$/);
+      assert.equal(await tab.evaluate(() => document.getElementById('maxlength') !== null), true);
+      await tab.close();
+    });
+
+    it('opens and closes the tree without a script, and hides the filter, which needs one', async () => {
+      const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+      const tab = await context.newPage();
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      assert.equal(await tab.locator('.reffilter').isVisible(), false);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await tab.locator('.reftree__row > .reftree__label', { hasText: 'Framing' }).isVisible(), true);
+      await context.close();
+    });
+
     it('starts each part one bleed before the text, and what the part holds at the text', async () => {
       for (const [width, height] of [
         [1440, 900],

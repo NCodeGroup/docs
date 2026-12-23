@@ -418,37 +418,41 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
 .sidebar-content .top-level > li > details > summary .caret { display: none; }
 .sidebar-content .top-level > li + li { margin-top: var(--nc-space-6); }
 
+/* The rules from here to the end of this section draw Starlight's navigation. The rail of a page of the API reference,
+   .ncode-rail, holds the brand's parts, which css/reference.css draws (ADR-1056), so :where() leaves it out and keeps
+   each rule's specificity. */
+
 /* A group's list stands on a hairline. */
-.sidebar-content details > ul {
+.sidebar-content details:where(:not(.ncode-rail *)) > ul {
   margin: 0;
   padding: 0;
   border-inline-start: var(--nc-border-hair) solid var(--nc-color-border);
 }
-.sidebar-content ul ul li { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
+.sidebar-content ul ul li:where(:not(.ncode-rail *)) { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
 
 /* A group inside a group is an entry that opens, a step in: the nav role, as high as an entry, with its caret.
    Starlight sets a group's name large and bold on the parts inside the summary, so they take the summary's role. */
-.sidebar-content details details > summary {
+.sidebar-content details details:where(:not(.ncode-rail *)) > summary {
   padding: 0.375rem 0 0.375rem var(--nc-space-5);
   color: var(--nc-color-text-secondary);
   font: var(--nc-type-nav);
   font-stretch: var(--nc-type-nav-stretch);
   letter-spacing: var(--nc-type-nav-tracking);
 }
-.sidebar-content details details > summary :is(.large, .group-label) {
+.sidebar-content details details:where(:not(.ncode-rail *)) > summary :is(.large, .group-label) {
   padding: 0;
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
 }
-.sidebar-content details details > summary:hover { color: var(--nc-color-text); }
-.sidebar-content details details > ul { margin-inline-start: var(--nc-space-5); }
+.sidebar-content details details:where(:not(.ncode-rail *)) > summary:hover { color: var(--nc-color-text); }
+.sidebar-content details details:where(:not(.ncode-rail *)) > ul { margin-inline-start: var(--nc-space-5); }
 
 /* An entry is a word on the hairline; the brand's colour on the line and the word, and the nav-current role's weight,
    tell the current one. */
 /* Off the brand's scale: the 0.375rem padding is 6 px, between --nc-space-2 and --nc-space-3, as the brand's own
    .navgroup__link draws it. */
-.sidebar-content a {
+.sidebar-content a:where(:not(.ncode-rail *)) {
   display: block;
   min-height: var(--nc-control-sm);
   margin-inline-start: calc(var(--nc-border-hair) * -1);
@@ -463,29 +467,29 @@ starlight-theme-select select { padding: 0 var(--nc-space-2); margin-inline: 0; 
   letter-spacing: var(--nc-type-nav-tracking);
   transition: color var(--nc-dur-quick) var(--nc-ease-out);
 }
-.sidebar-content a:hover,
-.sidebar-content a:focus { background: none; color: var(--nc-color-text); }
+.sidebar-content a:where(:not(.ncode-rail *)):hover,
+.sidebar-content a:where(:not(.ncode-rail *)):focus { background: none; color: var(--nc-color-text); }
 
-.sidebar-content a[aria-current='page'],
-.sidebar-content a[aria-current='page']:hover,
-.sidebar-content a[aria-current='page']:focus {
+.sidebar-content a:where(:not(.ncode-rail *))[aria-current='page'],
+.sidebar-content a:where(:not(.ncode-rail *))[aria-current='page']:hover,
+.sidebar-content a:where(:not(.ncode-rail *))[aria-current='page']:focus {
   border-inline-start-color: var(--nc-color-primary-text);
   background: none;
   box-shadow: none;
   color: var(--nc-color-primary-text);
 }
-.sidebar-content a[aria-current='page'] {
+.sidebar-content a:where(:not(.ncode-rail *))[aria-current='page'] {
   font: var(--nc-type-nav-current);
   font-stretch: var(--nc-type-nav-current-stretch);
   letter-spacing: var(--nc-type-nav-current-tracking);
 }
-.sidebar-content a[aria-current='page']::after { content: none; }
+.sidebar-content a:where(:not(.ncode-rail *))[aria-current='page']::after { content: none; }
 
 @media (max-width: 49.99rem) {
   /* Below 50rem the navigation is a menu over the page: an entry is as high as a control on a phone. */
   /* The current entry's role sets its size too, so it is named here to stay the size of the others. */
-  .sidebar-content a,
-  .sidebar-content a[aria-current='page'] {
+  .sidebar-content a:where(:not(.ncode-rail *)),
+  .sidebar-content a:where(:not(.ncode-rail *))[aria-current='page'] {
     display: flex;
     align-items: center;
     min-height: var(--nc-control-lg);

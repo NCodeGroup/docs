@@ -67,7 +67,7 @@
       }
     },
     "apiReference": {
-      "description": "Turns the site's API reference on: the build reads the public API and the XML documentation of these projects and adds a page for each namespace and type under /reference/api/, and a group API at the end of the navigation. Its site has no API map. Left out, the site has no reference.",
+      "description": "Turns the site's API reference on: the build reads the public API and the XML documentation of these projects and adds a page for each namespace and type under /reference/api/, and an entry API reference at the end of the navigation, which leads to its index. Its site has no API map. Left out, the site has no reference.",
       "type": "object",
       "additionalProperties": false,
       "required": ["projects"],
@@ -225,7 +225,7 @@
       "properties": {
         "label": { "description": "The group's engraved label.", "type": "string", "minLength": 1 },
         "items": {
-          "description": "The group's entries, one or more. The last group of a site with apiReference may have none, since the toolchain adds the API reference to it.",
+          "description": "The group's entries, one or more. The last group of a site with apiReference may have none, since the toolchain adds the entry API reference to it.",
           "type": "array",
           "items": { "$ref": "#/$defs/item" }
         },

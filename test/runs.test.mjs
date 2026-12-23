@@ -12,15 +12,16 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { runsDirectory, toolchainRoot } from '../src/library.mjs';
-import { isRunning, lockOutput, outputLock, removeStaleRuns, startRun } from '../src/runs.mjs';
-import { build, copyOfFixture, fixture, root, withFixtureModel, work } from './helpers.mjs';
+import { isRunning, lockOutput, outputLock, removeStaleRuns, startRun, writeOutput } from '../src/runs.mjs';
+import { build, copyOfFixture, fixture, page, root, withFixtureModel, withLinks, work } from './helpers.mjs';
 
 const GONE = 2 ** 30;
 const cleanup = [];
@@ -112,6 +113,47 @@ describe('a run of the site script', () => {
       ),
     );
     assert.equal(readFileSync(file, 'utf8'), '');
+  });
+
+  /** A folder of the tests that holds the files named, each with its own path as its text. */
+  function folderOf(name, files) {
+    const folder = join(work, name);
+    rmSync(folder, { recursive: true, force: true });
+    remember(folder);
+    for (const file of files) {
+      mkdirSync(dirname(join(folder, file)), { recursive: true });
+      writeFileSync(join(folder, file), `${name}/${file}`);
+    }
+    return folder;
+  }
+  const filesOf = (folder) =>
+    readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
+      .sort();
+
+  it('writes a site in place of what its output folder holds, and keeps the .git there', () => {
+    const site = folderOf('written-site', ['index.html', 'guides/one/index.html']);
+    const out = folderOf('written-out', ['.git/HEAD', 'index.html', 'old/index.html']);
+    writeOutput(site, out);
+    const written = ['written-out/.git/HEAD', 'written-site/guides/one/index.html', 'written-site/index.html'];
+    assert.deepEqual(filesOf(out), written);
+    // The run's folder is removed when the command ends, not here.
+    assert.equal(existsSync(join(site, 'index.html')), true);
+    const missing = join(out, 'a', 'b');
+    writeOutput(site, missing);
+    assert.deepEqual(filesOf(missing), written.slice(1));
+  });
+
+  it('writes a site through a link to its output folder', withLinks, () => {
+    const site = folderOf('linked-site', ['index.html']);
+    const out = folderOf('linked-out', ['old.html']);
+    const link = join(work, 'linked-out-link');
+    remember(link);
+    rmSync(link, { force: true });
+    symlinkSync(out, link, 'dir');
+    writeOutput(site, link);
+    assert.deepEqual(filesOf(out), ['linked-site/index.html']);
   });
 
   it('locks one file for the spellings of a folder that its file system treats as one', () => {
@@ -238,6 +280,19 @@ describe('one checkout of the toolchain', () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+
+  it('leaves the output folder as it was when a build fails', () => {
+    const out = join(work, 'runs-failing-out');
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, 'index.html'), 'the site of the build before');
+    const library = copyOfFixture('runs-failing');
+    writeFileSync(join(library, 'docs', 'site', 'guides', 'broken.md'), page('[Nowhere](/guides/no-such-page/)'));
+    const result = build('runs-failing', { library, args: ['--out', out] });
+    assert.notEqual(result.code, 0, result.output);
+    assert.deepEqual(readdirSync(out), ['index.html']);
+    assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), 'the site of the build before');
   });
 
   it("builds into a folder beside the toolchain whose path starts with the toolchain's", () => {

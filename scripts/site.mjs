@@ -25,11 +25,12 @@
 // What it does: checks the library's site.config.json, makes a folder of its own for the command under
 // .runs/ (src/runs.mjs; it is removed when the command ends), mounts the content folder into that
 // folder (a copy at src/content/docs/, see mount() below), and runs Astro there with the library named
-// in the environment. For a site whose configuration names projects in apiReference, build, dev and preview
-// first have the extractor write the reference model into the run's folder (src/reference/extract.mjs), which
-// needs the .NET SDK the library's global.json names. build, dev, preview and check write nothing to the
-// library but the bin/ and obj/ folders .NET keeps beside those projects, and nothing of the library stays in
-// this repository.
+// in the environment. A build writes the site in that folder too, and copies it to the output folder once it is
+// built, so a build that fails leaves the output folder as it was (ADR-1054). For a site whose configuration
+// names projects in apiReference, build, dev and preview first have the extractor write the reference model into
+// the run's folder (src/reference/extract.mjs), which needs the .NET SDK the library's global.json names. build,
+// dev, preview and check write nothing to the library but the bin/ and obj/ folders .NET keeps beside those
+// projects, and nothing of the library stays in this repository.
 //
 // new writes a new site's starter into the library (src/starter.mjs): docs/site/, build/site.mjs and
 // .github/workflows/docs.yml. It is the one command that writes to the library.
@@ -48,7 +49,7 @@ import {
   siteBase,
   toolchainRoot,
 } from '../src/library.mjs';
-import { lockOutput, startRun } from '../src/runs.mjs';
+import { lockOutput, startRun, writeOutput } from '../src/runs.mjs';
 import { checkComponentTokens } from '../src/brand/tokens.mjs';
 import { resolveHeadingRules } from '../src/headings/required-headings.mjs';
 import { checkLayout, findBrowser, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
@@ -175,8 +176,8 @@ function runAstro(args, environment, run) {
     );
     process.exit(1);
   }
-  // Astro resolves --config from its root, the run's folder, and builds prerendered pages in the run's
-  // .astro/ when the output folder is outside it, where they find the toolchain's packages.
+  // Astro resolves --config from its root, the run's folder. It builds prerendered pages in its output folder, which
+  // for a build is in the run's folder too, so they find the toolchain's packages.
   const config = relative(run, join(toolchainRoot, 'astro.config.mjs'));
   const child = spawn(process.execPath, [astro, ...args, '--config', config], {
     cwd: run,
@@ -352,15 +353,25 @@ async function main() {
   }
 
   // A full build every time: Astro's content cache is keyed by a page's own text, and a sample
-  // lives in another file. --force clears it.
-  const built = await finished(runAstro(['build', '--force'], environment, run));
+  // lives in another file. --force clears it. Astro renames files from the run's folder into its output folder, which
+  // fails across filesystems, so it builds beside them and the site is copied from there (ADR-1054).
+  const site = join(run, 'dist');
+  const built = await finished(runAstro(['build', '--force'], { ...environment, DOCS_OUT: site }, run));
   if (built !== 0) {
     // Astro and its plugins name the file they read, which is the mounted copy.
     console.error(
       `\nThe build of ${library.root} failed. In the messages above, a path under ${mountPath}/ is the same path under ${library.contentPath}/ in the library.`,
     );
   }
-  if (built !== 0 || command === 'build') return built;
+  if (built !== 0) return built;
+  try {
+    writeOutput(site, out);
+  } catch (error) {
+    console.error(`The site is built, and could not be copied to ${out}: ${error.message}`);
+    return 1;
+  }
+  console.log(`Wrote the site to ${out}`);
+  if (command === 'build') return 0;
   return finished(runAstro(['preview', '--ignore-lock', ...port], environment, run));
 }
 

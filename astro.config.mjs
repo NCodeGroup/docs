@@ -73,7 +73,8 @@ const landing = pages.find((page) => page.slug === LANDING_SLUG);
 // The site's API map, which <ApiMap /> draws: a wrong data file stops the build here, before any page renders.
 const apiMap = readApiMap(library, pages);
 // The API reference's model, when DOCS_REFERENCE names one: the site gets a page for each namespace and type it holds,
-// and a group for them at the end of the navigation (ADR-1042). A model the pages can't be drawn from stops the build.
+// and an entry for its index at the end of the navigation's last group (ADR-1042, ADR-1055). A model the pages can't be
+// drawn from stops the build.
 const reference = process.env.DOCS_REFERENCE ? readReference(process.env.DOCS_REFERENCE, library, pages) : undefined;
 const sidebar = reference
   ? config.sidebar.with(-1, { ...config.sidebar.at(-1), items: [...config.sidebar.at(-1).items, reference.navigation] })
@@ -184,12 +185,9 @@ export default defineConfig({
         PageTitle: fromToolchain('src/components/overrides/PageTitle.astro'),
         Hero: fromToolchain('src/components/overrides/Hero.astro'),
         TwoColumnContent: fromToolchain('src/components/overrides/TwoColumnContent.astro'),
-        ...(product
-          ? {
-              Header: fromToolchain('src/components/overrides/Header.astro'),
-              Sidebar: fromToolchain('src/components/overrides/Sidebar.astro'),
-            }
-          : {}),
+        ...(product ? { Header: fromToolchain('src/components/overrides/Header.astro') } : {}),
+        // A page of the API reference shows the reference's own rail in the place of the navigation (ADR-1055).
+        ...(product || reference ? { Sidebar: fromToolchain('src/components/overrides/Sidebar.astro') } : {}),
       },
       routeMiddleware: fromToolchain('src/route-data.ts'),
       // The middleware sets both from the library's repository; see src/route-data.ts.

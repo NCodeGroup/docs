@@ -269,9 +269,15 @@ describe('one checkout of the toolchain', () => {
     }
   });
 
+  // This is the only test that runs the copy across filesystems, so a skip on CI would hide a break of it: on CI the
+  // test fails when the runner has no such folder, and only a machine outside CI skips it.
   it('builds into a folder on another filesystem', {
-    skip: elsewhere ? false : 'needs a folder on another filesystem than the toolchain, and this machine has none',
+    skip:
+      elsewhere || process.env.CI
+        ? false
+        : 'needs a folder on another filesystem than the toolchain, and this machine has none',
   }, () => {
+    assert.ok(elsewhere, 'CI must have a folder on another filesystem than the toolchain, such as /dev/shm');
     const folder = mkdtempSync(join(elsewhere, 'ncode-docs-'));
     try {
       const result = build('runs-elsewhere', { args: ['--out', join(folder, 'site')] });

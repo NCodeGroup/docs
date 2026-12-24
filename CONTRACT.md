@@ -140,6 +140,9 @@ bar has no room, the menu lists the sections above the entries. A page no sectio
 the 404 page marks no section. Each section needs a page, by its slug, a site-absolute `link` or a folder of pages with
 `autogenerate`.
 
+On a page of the API reference, which a site with `apiReference` has, the rail is the reference's own, on a library and
+on a product alike (section 5).
+
 ### `package`
 
 ```json

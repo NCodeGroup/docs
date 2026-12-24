@@ -14,23 +14,35 @@ public sealed class LibraryTests : IDisposable
     private const string Source = "namespace N;\n/// <summary>x</summary>\npublic class A;\n";
 
     /// <summary>
-    /// A shell command that writes to a file, again and again, and never ends: cmd's on Windows, sh's elsewhere.
+    /// A cmd command that writes to a file, again and again, and never ends.
     /// </summary>
-    private static string Stall(bool windows) =>
-        windows
-            ? "for /l %%i in (0,0,1) do @(echo x>>alive & ping -n 2 127.0.0.1 >nul)"
-            : "while :; do echo x >> alive; sleep 0.1; done";
+    private const string WindowsStall = "for /l %%i in (0,0,1) do @(echo x>>alive & ping -n 2 127.0.0.1 >nul)";
 
-    /// <summary>A project whose restore runs <see cref="Stall"/>, and so never ends.</summary>
-    private static string StalledProject(bool windows) =>
-        $"""
+    /// <summary>
+    /// An sh command that writes to a file, again and again, and never ends.
+    /// </summary>
+    private const string ShellStall = "while :; do echo x >> alive; sleep 0.1; done";
+
+    /// <summary>
+    /// The never-ending command of the platform the tests run on.
+    /// </summary>
+    private static readonly string PlatformStall = OperatingSystem.IsWindows() ? WindowsStall : ShellStall;
+
+    /// <summary>
+    /// A project whose restore runs the command, and so never ends.
+    /// </summary>
+    private static string StalledProject(string stall)
+    {
+        var command = SecurityElement.Escape(stall);
+        return $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
               <Target Name="Stall" BeforeTargets="Restore">
-                <Exec Command="{SecurityElement.Escape(Stall(windows))}" />
+                <Exec Command="{command}" />
               </Target>
             </Project>
             """;
+    }
 
     private static readonly string[] Projects = ["--project", "src/L/L.csproj"];
 
@@ -179,20 +191,23 @@ public sealed class LibraryTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void StalledProject_IsWellFormedXmlOnEveryPlatform(bool windows)
+    [InlineData(WindowsStall)]
+    [InlineData(ShellStall)]
+    public void StalledProject_IsWellFormedXmlForEveryPlatformsCommand(string stall)
     {
         // CI runs on Linux alone, so it reads the project of Windows' command too.
-        var project = XDocument.Parse(StalledProject(windows));
+        var xml = StalledProject(stall);
+        var project = XDocument.Parse(xml);
 
-        Assert.Equal(Stall(windows), project.Descendants("Exec").Single().Attribute("Command")?.Value);
+        var actual = project.Descendants("Exec").Single().Attribute("Command")?.Value;
+        Assert.Equal(stall, actual);
     }
 
     [Fact]
     public async Task CommandOverItsLimit_IsAProblemThatNamesTheProjectAndTheCommand()
     {
-        Write("L.csproj", StalledProject(OperatingSystem.IsWindows()));
+        var project = StalledProject(PlatformStall);
+        Write("L.csproj", project);
         var problems = new Problems(root);
         var library = new Library(root, problems) { CommandLimit = TimeSpan.FromSeconds(1) };
 
@@ -205,7 +220,8 @@ public sealed class LibraryTests : IDisposable
     [Fact]
     public async Task CancelledCommand_EndsWithEveryProcessItStarted()
     {
-        Write("L.csproj", StalledProject(OperatingSystem.IsWindows()));
+        var project = StalledProject(PlatformStall);
+        Write("L.csproj", project);
         var alive = new FileInfo(Path.Combine(root, "src", "L", "alive"));
         var problems = new Problems(root);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);

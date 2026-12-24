@@ -366,6 +366,34 @@ describe("the fixture's API reference", () => {
       await tab.close();
     });
 
+    it('says when the filter cannot load its index, logs why, and loads it on the next try', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const logged = tab
+        .waitForEvent('console', {
+          predicate: (message) =>
+            message.type() === 'error' && message.text().startsWith("The filter's index did not load:"),
+          timeout: 5000,
+        })
+        .then(
+          () => true,
+          () => false,
+        );
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      // Set after the visit, so it runs before the route the visit sets, which lets the site's own requests through.
+      await tab.route('**/reference/api/filter.json', (route) => route.fulfill({ status: 500 }));
+      const field = tab.locator('.reffilter__field');
+      const note = tab.locator('.reffilter__note');
+      await field.fill('VaultStreamMode');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
+      assert.equal(await note.textContent(), 'The filter could not load its index: reload the page to try again.');
+      assert.equal(await logged, true, 'the filter does not log why its index did not load');
+      await tab.unroute('**/reference/api/filter.json');
+      await field.fill('maxlength');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent.includes('maxlength'));
+      assert.equal(await note.textContent(), '1 member matches “maxlength”.');
+      await tab.close();
+    });
+
     it('cuts a name that its focused row lets out again on Escape, until the focus leaves the row', async () => {
       const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);

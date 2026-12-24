@@ -385,7 +385,7 @@ describe("the fixture's API reference", () => {
       const note = tab.locator('.reffilter__note');
       await field.fill('VaultStreamMode');
       await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
-      assert.equal(await note.textContent(), 'The filter could not load its index: reload the page to try again.');
+      assert.equal(await note.textContent(), 'The filter could not load its index: type to try again.');
       assert.equal(await logged, true, 'the filter does not log why its index did not load');
       await tab.unroute('**/reference/api/filter.json');
       await field.fill('maxlength');

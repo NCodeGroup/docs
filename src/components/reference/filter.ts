@@ -122,7 +122,7 @@ if (filter && tree) {
         (error: unknown) => {
           loading = false;
           console.error("The filter's index did not load:", error);
-          note.textContent = 'The filter could not load its index: reload the page to try again.';
+          note.textContent = 'The filter could not load its index: type to try again.';
         },
       );
   };

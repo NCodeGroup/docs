@@ -5,7 +5,8 @@
 // their import aliases:
 //
 //   virtual:ncode-docs/site          the settings components and the route middleware read
-//   virtual:ncode-docs/reference     the API reference's model, which its pages alone read (src/pages/reference.astro)
+//   virtual:ncode-docs/reference     the API reference's model, which its pages and its filter's index alone read
+//                                    (src/pages/reference.astro, src/pages/reference-filter.ts)
 //   @ncodegroup/docs/components      the components every NCode site shares (src/components/index.ts)
 //   @site/components/<file>     the library's own components, <content folder>/_components/
 //   @site/assets/<file>         the library's own images, <content folder>/_assets/

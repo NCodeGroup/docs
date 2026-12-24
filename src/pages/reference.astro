@@ -4,8 +4,9 @@
 
 // Every page of a site's API reference (ADR-1042): its index, a page for each namespace and a page for each type. The
 // route is the toolchain's own, which src/integration.mjs injects for a site with a reference, and each page goes
-// through StarlightPage, as src/pages/404.astro does, so it has the site's frame, navigation and search. The head is
-// handed to PageTitle.astro and the middleware through Astro.locals, since StarlightPage takes a title that is text.
+// through StarlightPage, as src/pages/404.astro does, so it has the site's frame and search. The head is handed to
+// PageTitle.astro and the middleware, and the rail, which stands in the place of the navigation, to Sidebar.astro
+// (ADR-1055), through Astro.locals, since StarlightPage takes a title that is text and no rail of its own.
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { site } from 'virtual:ncode-docs/site';

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Deciders:** NCode Group
-- **Amends:** 1026, 1052
+- **Amends:** 1024, 1026, 1052
 
 ## Context
 
@@ -39,7 +39,8 @@ whose last group ends with one entry, `API reference`, that leads to the referen
 3. The section scopes the rail as a product's sections do: `src/components/overrides/Sidebar.astro`, the override of
    Starlight's sidebar for a product and for a site with a reference, shows the reference's rail on its pages, and a
    product's section or Starlight's own navigation elsewhere. A branch of the tree keeps the state a reader gives it
-   as a group of the navigation does, through Starlight's `SidebarPersister`.
+   as a group of the navigation does, through Starlight's `SidebarPersister`. This amends ADR-1024, whose third
+   decision registers the override for a product only.
 4. Every page stays reachable from every other: the link back leads to the landing page, the entry leads to the
    index, and the index and the tree lead to each page of the reference.
 5. The third and fourth decisions of ADR-1052 are withdrawn: the navigation has no entry for a namespace, so no label

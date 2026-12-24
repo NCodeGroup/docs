@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Deciders:** NCode Group
-- **Amends:** 1034, 1042, 1052
+- **Amends:** 1031, 1034, 1042, 1052
 
 ## Context
 
@@ -47,7 +47,7 @@ filter of types and members and a breadcrumb, and states no style of its own for
    script, so without one it is hidden, and the tree still opens and closes.
 5. A page of a namespace or a type opens with a breadcrumb: its package, which leads to the package's section of the
    index, its namespace and its type. A namespace that several packages declare names each of them in its first
-   item. The index has none.
+   item. The index has none. This amends ADR-1031, whose sixth decision gives a page's head no breadcrumb.
 6. A label of the tree never wraps. One too long for the rail ends in an ellipsis and holds its whole name, which a
    hovered or focused row shows, and a page's heading always shows the whole name. The layout check fails a label of
    the tree that takes more than one line, and one that is cut and does not show its whole name while its row has
@@ -82,6 +82,8 @@ filter of types and members and a breadcrumb, and states no style of its own for
   `src/components/reference/filter.ts`, `src/pages/reference-filter.ts`, `src/components/reference/Head.astro`,
   `src/layout/check.mjs`, `src/styles/theme.css`
 - `CONTRACT.md` sections 5 and 8
+- [ADR-1031](1031-a-sites-frame-is-the-window-the-navigation-and-the-index-are-rails-at-its-edges-and-the-text-stands-between-them.md):
+  A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them
 - [ADR-1034](1034-the-layout-check-fails-a-navigation-label-that-takes-more-than-one-line.md): The layout check fails a
   navigation label that takes more than one line
 - [ADR-1042](1042-a-site-turns-its-api-reference-on-in-its-configuration-and-the-references-pages-stand-under-reference-api.md):

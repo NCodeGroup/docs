@@ -1,6 +1,6 @@
 # 1024. A site is laid out on one of two master pages
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1055)
 - **Date:** 2026-12-06
 - **Deciders:** NCode Group
 

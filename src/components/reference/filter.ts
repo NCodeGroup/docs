@@ -113,14 +113,18 @@ if (filter && tree) {
         if (!response.ok) throw new Error(`${response.status}`);
         return response.json();
       })
-      .then((loaded: Index) => {
-        index = loaded;
-        apply();
-      })
-      .catch(() => {
-        loading = false;
-        note.textContent = 'The filter could not load its index: reload the page to try again.';
-      });
+      .then(
+        (loaded: Index) => {
+          index = loaded;
+          apply();
+        },
+        // Only a failed load ends here: an error that apply() throws is its own, and the browser reports it as one.
+        (error: unknown) => {
+          loading = false;
+          console.error("The filter's index did not load:", error);
+          note.textContent = 'The filter could not load its index: reload the page to try again.';
+        },
+      );
   };
 
   filter.hidden = false;

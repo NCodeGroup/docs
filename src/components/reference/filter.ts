@@ -151,8 +151,11 @@ if (filter && tree) {
     if (row && !(event.relatedTarget instanceof Node && row.contains(event.relatedTarget)))
       tree.classList.remove('reftree--cut');
   };
-  tree.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') tree.classList.add('reftree--cut');
+  // The document hears Escape, so it reaches a row the pointer is on while the focus is elsewhere.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const inTree = event.target instanceof Node && tree.contains(event.target);
+    if (inTree || tree.querySelector('.reftree__row:hover, .reftree__link:hover')) tree.classList.add('reftree--cut');
   });
   tree.addEventListener('focusout', leave);
   tree.addEventListener('pointerout', leave);

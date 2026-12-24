@@ -85,9 +85,9 @@ jobs:
         if: hashFiles('package.json') != ''
         run: ./.template/Test-Coverage.ps1
 
-  # Runs the tests on a Windows runner too, so a test that fails only on Windows fails CI (#199 found eight). Lint, the
-  # build, coverage and the other checks don't depend on the platform and run in build-and-test alone. No test reads
-  # dist/, so this job builds nothing first. Nothing is cached.
+  # Runs the tests on a Windows runner too, so a test that fails only on Windows fails CI (issue #199 found eight).
+  # Lint, the build, coverage and the other checks don't depend on the platform and run in build-and-test alone. No
+  # test reads dist/, so this job builds nothing first. Nothing is cached.
   test-windows:
     name: Test on Windows
     runs-on: windows-latest

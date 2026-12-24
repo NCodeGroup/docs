@@ -85,6 +85,42 @@ jobs:
         if: hashFiles('package.json') != ''
         run: ./.template/Test-Coverage.ps1
 
+  # Runs the tests on a Windows runner too, so a test that fails only on Windows fails CI (issue #199 found eight).
+  # Lint, the build, coverage and the other checks don't depend on the platform and run in build-and-test alone. No
+  # test reads dist/, so this job builds nothing first. Nothing is cached.
+  test-windows:
+    name: Test on Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      # The .NET SDK global.json names, which the tests build and run the API reference's extractor with (ADR-1039).
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # Installs the pnpm version package.json's packageManager field names (ADR-0202).
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Downloads the Chromium build the locked playwright-core names. Windows needs no system libraries for it, so
+      # there is no --with-deps, which installs them from Ubuntu's archive.
+      - name: Install the browser the tests use
+        run: pnpm run browser
+      - name: Test
+        env:
+          # Without it the browser check is skipped where the browser does not start; with it that is a failure.
+          DOCS_REQUIRE_BROWSER: '1'
+        run: pnpm run test
+
   # Checks every Markdown file Git tracks outside a vendor/ folder, whose copies keep their source's links: each
   # relative link and heading anchor points to something that exists. The merge gate requires this job (the template's
   # ADR-0064). It runs on the runner's own Node.js, in any stack, and holds no permission beyond the workflow's

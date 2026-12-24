@@ -461,7 +461,9 @@ that a failure, and CI sets it.
 
 Node.js is the version `.node-version` names, and pnpm the version `package.json`'s `packageManager` field names:
 install pnpm once with `npm install --global pnpm`, and it runs that version here. `pnpm run build` and the tests also
-need the .NET SDK `global.json` names, or a later patch or feature band of the same major and minor version.
+need the .NET SDK `global.json` names, or a later patch or feature band of the same major and minor version. In
+PowerShell, `. ./scripts/Use-Toolchain.ps1` puts that Node.js and that SDK on `PATH`, the SDK from the user profile's
+install when the `dotnet` already on `PATH` has none that `global.json` accepts; it installs nothing.
 
 ### What is in this repository
 
@@ -476,6 +478,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `scripts/brand-watch.mjs`, `.github/workflows/brand-watch.yml` | Checks NCodeGroup/brand every day and keeps one issue open while it has a release newer than the vendored one |
 | `scripts/reference-sdks.mjs` | Prints the `global.json` files whose .NET SDKs a workflow installs for a site's API reference |
 | `scripts/dotnet-pages.mjs` | Makes the copy of Microsoft's map of the .NET documentation in `vendor/dotnet/` |
+| `scripts/Use-Toolchain.ps1` | The prelude that puts the pinned Node.js and .NET SDK on `PATH` in a PowerShell session |
 | `src/snippets/` | Reads sample regions and fills `snippet=` blocks |
 | `src/includes/` | Reads the repository files pages name and fills `file=` blocks |
 | `src/headings/` | Checks the headings `requiredHeadings` requires |

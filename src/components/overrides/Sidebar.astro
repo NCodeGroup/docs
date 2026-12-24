@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The navigation, an override registered for a product and for a site with an API reference. A page of the reference
-// shows the reference's own rail (ADR-1055). On every other page, a product shows the section being read, and below
-// 50rem, where the site bar has no room for the sections, lists them above the entries; a page that no section holds
-// shows the whole navigation, so every page stays reachable. A library shows Starlight's own navigation. The markup is
-// Starlight 0.43.3's sidebar, and src/styles/product.css lays out a product's.
+// shows the reference's own rail (ADR-1055). On every other page, a library shows Starlight's own navigation, and a
+// product the section being read, or the whole navigation on a page that no section holds, so every page stays
+// reachable. Below 50rem, where the site bar has no room for the sections, a product lists them above the rest, on a
+// page of the reference too. The markup is Starlight 0.43.3's sidebar, and src/styles/product.css lays out a product's.
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';

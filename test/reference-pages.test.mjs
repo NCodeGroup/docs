@@ -671,5 +671,12 @@ describe('a site with an API reference', () => {
     const result = build('reference-product', { library: productFixture, args: ['--reference', model] });
     assert.equal(result.code, 0, result.output);
     assert.ok(existsSync(join(result.out, 'reference/api/made-up/box-1/index.html')));
+    // Below 50rem, a page of the reference lists the product's sections above its rail, as every other page does.
+    const html = flat(read(result.out, 'reference/api/made-up/box-1/'));
+    const menu = html.indexOf('<nav class="ncode-sections ncode-sections--menu');
+    assert.ok(
+      menu >= 0 && html.indexOf('<nav class="ncode-rail"', menu) > menu,
+      'a reference page of a product lacks its sections above the rail',
+    );
   });
 });

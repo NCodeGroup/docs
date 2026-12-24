@@ -6,7 +6,8 @@
 // first focused. As the reader types, the tree keeps only the types whose names match and a row for each member
 // whose name matches, under its type, each in its branches, opened, with the match marked; when nothing matches, the
 // tree is hidden and the note says what to do; clearing the field gives the tree back as it was. `/` focuses the
-// field, and Escape cuts again a name that a hovered or focused row lets out, until the pointer or the focus leaves it.
+// field, and Escape cuts again a name that a hovered or focused row lets out, until the pointer or the focus leaves it
+// or the pointer comes into a row.
 import { filterNote, matchFilter } from '../../reference/tree.mjs';
 
 interface Index {
@@ -143,7 +144,8 @@ if (filter && tree) {
     event.preventDefault();
     field.focus();
   });
-  // A row lets its whole name out while it is hovered or focused; Escape cuts it again until the reader leaves the row.
+  // A row lets its whole name out while it is hovered or focused; Escape cuts it again until the reader leaves the row,
+  // or until the pointer comes into a row: one that enters from outside the tree leaves no row on its way.
   const rowOf = (target: EventTarget | null) =>
     target instanceof Element ? target.closest('.reftree__row, .reftree__link') : null;
   const leave = (event: FocusEvent | PointerEvent) => {
@@ -159,4 +161,5 @@ if (filter && tree) {
   });
   tree.addEventListener('focusout', leave);
   tree.addEventListener('pointerout', leave);
+  tree.addEventListener('pointerover', leave);
 }

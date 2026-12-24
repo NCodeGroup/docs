@@ -493,7 +493,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `src/styles/reference.css` | Where the brand's parts of an API reference stand on a page, loaded for a site with one only |
-| `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
+| `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme, marks and icons, vendored from a release |
 | `vendor/dotnet/` | The page of each .NET type and member on learn.microsoft.com, which the extractor links references to, and the lock that pins it |
 | `schema/site.config.schema.json` | The site configuration's schema |
 | `extractor/`, `global.json` | The .NET tool that writes a library's public API as a reference model, with its tests, and the .NET SDK that builds it |
@@ -511,9 +511,9 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 The look is NCode's design system, Instrument, from [NCodeGroup/brand](https://github.com/NCodeGroup/brand).
 `vendor/brand/` holds the files `vendor/brand/brand.lock.json` names from one of its releases, in the release's own
 folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens,
-`css/reference.css`, which draws the parts of an API reference, the syntax theme of a quiet listing, the marks, the
-favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are never edited here:
-`pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock pins.
+`css/reference.css`, which draws the parts of an API reference, the icons of its sprite, the syntax theme of a quiet
+listing, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are never edited
+here: `pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock pins.
 `src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the brand's
 public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its colour
 roles and its measures, and the Starlight properties `css/starlight.css` sets. Neither states a colour of its own or
@@ -612,7 +612,9 @@ The workflow files come from a Copier template, which owns them: never edit `.te
 
 NCode Docs is licensed under the [Apache License 2.0](LICENSE.txt). The files in `vendor/brand/` come from
 [NCodeGroup/brand](https://github.com/NCodeGroup/brand) under the same license, except the fonts in
-`vendor/brand/fonts/`, licensed under the SIL Open Font License 1.1 with their license files beside them, and the names
-NCode, NCode Group and NCode Identity and the marks in `vendor/brand/logo/`: trademarks of NCode Group, whose artwork is
-copyright NCode Group, all rights reserved, and which the Apache License 2.0 does not cover.
+`vendor/brand/fonts/`, licensed under the SIL Open Font License 1.1 with their license files beside them, the icons of
+Lucide in `vendor/brand/icons/sprite.svg`, licensed under the ISC License, or the MIT License for those Lucide derives
+from Feather, with their notices in `vendor/brand/icons/LICENSE-Lucide.txt`, and the names NCode, NCode Group and NCode
+Identity and the marks in `vendor/brand/logo/`: trademarks of NCode Group, whose artwork is copyright NCode Group, all
+rights reserved, and which the Apache License 2.0 does not cover.
 [vendor/brand/TRADEMARKS.md](vendor/brand/TRADEMARKS.md) says how they may be used.

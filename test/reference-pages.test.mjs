@@ -406,6 +406,18 @@ describe("the fixture's API reference", () => {
       await tab.close();
     });
 
+    it('cuts a name that its hovered row lets out again on Escape, until the pointer leaves the row', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const cut = () => tab.locator('.reftree').evaluate((tree) => tree.classList.contains('reftree--cut'));
+      await tab.locator('.reftree__link[href$="handler/"]').hover();
+      await tab.keyboard.press('Escape');
+      assert.equal(await cut(), true, 'Escape does not cut the name of a hovered row');
+      await tab.mouse.move(0, 0);
+      assert.equal(await cut(), false);
+      await tab.close();
+    });
+
     it("leads from a member that matches to its anchor on its type's page", async () => {
       const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture/sealreceipt/`);

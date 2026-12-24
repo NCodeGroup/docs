@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { EOL } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 import { validate } from '../src/json-schema.mjs';
@@ -52,6 +53,9 @@ function failure(name, change) {
   assert.equal(code, 1, output);
   return output;
 }
+
+/** Whether the extractor printed a whole line, which .NET ends with the platform's line break, CRLF on Windows. */
+const printsLine = (output, line) => output.includes(`${line}${EOL}`);
 
 /** Replaces text, which has to be there, in a file of a library. */
 function replace(library, file, from, to) {
@@ -198,7 +202,7 @@ describe('the extractor', () => {
         line = lineOf(library, LEDGER, from.split('\n')[0]);
         replace(library, LEDGER, from, to);
       });
-      assert.ok(output.includes(`  ${LEDGER}:${line}: ${problem}\n`), output);
+      assert.ok(printsLine(output, `  ${LEDGER}:${line}: ${problem}`), output);
     });
   }
 
@@ -208,7 +212,7 @@ describe('the extractor', () => {
       replace(library, VAULT, '    /// <summary>The number of bytes the vault holds.</summary>\n', '');
       line = lineOf(library, VAULT, 'public int Length');
     });
-    assert.ok(output.includes(`  ${VAULT}:${line}: the public member 'Vault.Length' has no <summary>\n`), output);
+    assert.ok(printsLine(output, `  ${VAULT}:${line}: the public member 'Vault.Length' has no <summary>`), output);
   });
 
   it('stops on a member of an extension block without a <summary>', () => {
@@ -219,7 +223,7 @@ describe('the extractor', () => {
       line = lineOf(library, file, 'public bool IsEmpty');
     });
     const member = 'VaultMembers.extension(Vault).IsEmpty';
-    assert.ok(output.includes(`  ${file}:${line}: the public member '${member}' has no <summary>\n`), output);
+    assert.ok(printsLine(output, `  ${file}:${line}: the public member '${member}' has no <summary>`), output);
   });
 
   it('stops on a type a PublicAPI file declares and the model lacks', () => {
@@ -231,7 +235,7 @@ describe('the extractor', () => {
       line = lineOf(library, file, 'LostVault');
     });
     const problem = "declares the public type 'NCode.Fixture.LostVault', which the reference model of";
-    assert.ok(output.includes(`  ${file}:${line}: ${problem} src/NCode.Fixture/NCode.Fixture.csproj lacks\n`), output);
+    assert.ok(printsLine(output, `  ${file}:${line}: ${problem} src/NCode.Fixture/NCode.Fixture.csproj lacks`), output);
   });
 
   it('stops on a project without a PublicAPI file', () => {

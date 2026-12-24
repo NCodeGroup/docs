@@ -100,7 +100,7 @@ flowchart LR
 CI runs the project's commands on every pull request (`.github/workflows/ci.yml`), and builds each NCode site that
 `consumers.json` lists, at the site's default branch, with the pull request's toolchain, then runs the layout check on
 it; the check `Every NCode site builds` passes only when every site does
-([ADR-1028](decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)). Its job `Test on Windows`
+([ADR-1028](decisions/1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)). CI's job `Test on Windows`
 runs `pnpm run test` on a Windows runner as well, so a test that fails only on Windows fails CI. `AGENTS.md`'s Landing
 section sets `release: tag+release`, so `.github/workflows/tag-release.yml` runs CI again on a release's commit, then
 tags and publishes the release as its pull request merges, as

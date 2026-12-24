@@ -385,7 +385,7 @@ describe("the fixture's API reference", () => {
       const note = tab.locator('.reffilter__note');
       await field.fill('VaultStreamMode');
       await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
-      assert.equal(await note.textContent(), 'The filter could not load its index: reload the page to try again.');
+      assert.equal(await note.textContent(), 'The filter could not load its index: type to try again.');
       assert.equal(await logged, true, 'the filter does not log why its index did not load');
       await tab.unroute('**/reference/api/filter.json');
       await field.fill('maxlength');
@@ -415,6 +415,23 @@ describe("the fixture's API reference", () => {
       assert.equal(await cut(), true, 'Escape does not cut the name of a hovered row');
       await tab.mouse.move(0, 0);
       assert.equal(await cut(), false);
+      await tab.close();
+    });
+
+    it('lets a name out again when the pointer reaches its row after Escape cut the names', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const cut = () => tab.locator('.reftree').evaluate((tree) => tree.classList.contains('reftree--cut'));
+      // Two clicks leave the branch as it was and the focus on its row, which a click doesn't make :focus-visible,
+      // so Escape cuts the names from inside the tree while the pointer is outside it.
+      const streams = tab.locator('.reftree__row', { hasText: 'Streams' });
+      await streams.click();
+      await streams.click();
+      await tab.mouse.move(0, 0);
+      await tab.keyboard.press('Escape');
+      assert.equal(await cut(), true, 'Escape does not cut the names of a tree that holds the focus');
+      await tab.locator('.reftree__link[href$="handler/"]').hover();
+      assert.equal(await cut(), false, 'a row the pointer reaches after Escape keeps its name cut');
       await tab.close();
     });
 

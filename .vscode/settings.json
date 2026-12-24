@@ -1,4 +1,12 @@
 {
+  "editor.defaultFormatter": "biomejs.biome",
+  "[javascript][javascriptreact][typescript][typescriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[markdown][yaml][json][jsonc][astro][css][powershell][csharp]": {
+    "editor.formatOnSave": false
+  },
+  "prettier.enable": false,
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,

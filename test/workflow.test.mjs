@@ -3,7 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -143,10 +144,12 @@ describe('the site workflow and the pnpm settings', () => {
     const loop = /^ {10}for page in [^\n]+\n[\s\S]*?^ {10}done$/m.exec(fixtureSite)?.[0];
     assert.ok(loop, '.github/workflows/fixture-site.yml has no loop over the pages');
     const folder = mkdtempSync(join(tmpdir(), 'ncode-fixture-site-'));
-    t.after(() => rmSync(folder, { recursive: true, force: true }));
+    // WSL's bash.exe, the bash on PATH on many Windows machines, holds the folder a moment after it ends.
+    t.after(() => rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
     const look = (...files) => {
       writeFileSync(join(folder, 'files.txt'), files.map((file) => `${file}\n`).join(''));
-      const { status, stdout } = spawnSync('bash', ['-e', '-c', loop], { cwd: folder, encoding: 'utf8' });
+      // On stdin, since WSL's bash.exe expands the variables of a -c script before bash runs it.
+      const { status, stdout } = spawnSync('bash', ['-e', '-s'], { cwd: folder, encoding: 'utf8', input: loop });
       return { status, stdout };
     };
     const lacks = (page) => ({

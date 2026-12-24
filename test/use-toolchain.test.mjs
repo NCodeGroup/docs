@@ -34,14 +34,18 @@ describe('the toolchain prelude', { skip }, () => {
   const run = (first, userHome) => {
     const path = [first, dirname(process.execPath), dirname(pwsh)].join(delimiter);
     const command = `. '${join(root, 'scripts', 'Use-Toolchain.ps1')}'; (Get-Command dotnet).Source; "root=$env:DOTNET_ROOT"; dotnet --version; "exit=$LASTEXITCODE"`;
-    return execFileSync(pwsh, ['-NoProfile', '-NonInteractive', '-Command', command], {
-      cwd: root,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      env: { PATH: path, HOME: userHome },
-    })
-      .trim()
-      .split(/\r?\n/);
+    let output;
+    try {
+      output = execFileSync(pwsh, ['-NoProfile', '-NonInteractive', '-Command', command], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { PATH: path, HOME: userHome },
+      });
+    } catch (error) {
+      throw new Error(`${error.message}\n${error.stderr}`, { cause: error });
+    }
+    return output.trim().split(/\r?\n/);
   };
 
   it('puts the user-profile SDK first on PATH when the dotnet on PATH fails', () => {

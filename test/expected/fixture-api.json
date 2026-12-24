@@ -1862,6 +1862,69 @@
               ]
             }
           ]
+        },
+        {
+          "name": "NCode.Fixture.Streams",
+          "types": [
+            {
+              "id": "T:NCode.Fixture.Streams.VaultStreamMode",
+              "name": "VaultStreamMode",
+              "kind": "enum",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"enum"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultStreamMode"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"How a stream reads the secret of a vault."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture/VaultStreamMode.cs","firstLine":7,"lastLine":14},
+              "members": [
+                {
+                  "id": "F:NCode.Fixture.Streams.VaultStreamMode.Copy",
+                  "name": "Copy",
+                  "kind": "enumMember",
+                  "declaration": [[{"kind":"name","text":"Copy"},{"kind":"text","text":" = "},{"kind":"literal","text":"0"}]],
+                  "constant": "0",
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"The stream copies the secret."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStreamMode.cs","firstLine":10,"lastLine":10}
+                },
+                {
+                  "id": "F:NCode.Fixture.Streams.VaultStreamMode.Pinned",
+                  "name": "Pinned",
+                  "kind": "enumMember",
+                  "declaration": [
+                    [
+                      {"kind":"name","text":"Pinned"},
+                      {"kind":"text","text":" = "},
+                      {"kind":"literal","text":"1"}
+                    ]
+                  ],
+                  "constant": "1",
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The stream reads the secret where the vault pins it."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture/VaultStreamMode.cs","firstLine":13,"lastLine":13}
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1957,6 +2020,134 @@
                       "source": {"file":"src/NCode.Fixture.Streams/VaultStreams.cs","firstLine":14,"lastLine":19}
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "NCode.Fixture.Streams.Framing",
+          "types": [
+            {
+              "id": "T:NCode.Fixture.Streams.Framing.PinnedVaultFrameWrittenToStreamNotificationHandler",
+              "name": "PinnedVaultFrameWrittenToStreamNotificationHandler",
+              "kind": "delegate",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"delegate"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"void"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"PinnedVaultFrameWrittenToStreamNotificationHandler"},
+                  {"kind":"text","text":"("},
+                  {"kind":"name","text":"VaultFrame","id":"T:NCode.Fixture.Streams.Framing.VaultFrame"},
+                  {"kind":"text","text":" frame);"}
+                ]
+              ],
+              "parameters": [
+                {
+                  "name": "frame",
+                  "type": [{"kind":"name","text":"VaultFrame","id":"T:NCode.Fixture.Streams.Framing.VaultFrame"}],
+                  "documentation": [{"kind":"paragraph","content":[{"kind":"text","text":"The frame the stream wrote."}]}]
+                }
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [
+                      {
+                        "kind": "text",
+                        "text": "Called once a stream has written a frame of the pinned secret of a vault."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture.Streams/Framing/VaultFrame.cs","firstLine":19,"lastLine":19}
+            },
+            {
+              "id": "T:NCode.Fixture.Streams.Framing.VaultFrame",
+              "name": "VaultFrame",
+              "kind": "struct",
+              "declaration": [
+                [
+                  {"kind":"keyword","text":"public"},
+                  {"kind":"text","text":" "},
+                  {"kind":"keyword","text":"readonly struct"},
+                  {"kind":"text","text":" "},
+                  {"kind":"name","text":"VaultFrame"}
+                ]
+              ],
+              "documentation": {
+                "summary": [
+                  {
+                    "kind": "paragraph",
+                    "content": [{"kind":"text","text":"A part of the secret of a vault that a stream writes at once."}]
+                  }
+                ]
+              },
+              "source": {"file":"src/NCode.Fixture.Streams/Framing/VaultFrame.cs","firstLine":7,"lastLine":15},
+              "members": [
+                {
+                  "id": "M:NCode.Fixture.Streams.Framing.VaultFrame.#ctor(System.Int32)",
+                  "name": "VaultFrame",
+                  "kind": "constructor",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"VaultFrame"},
+                      {"kind":"text","text":"("},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" length);"}
+                    ]
+                  ],
+                  "parameters": [
+                    {
+                      "name": "length",
+                      "type": [{"kind":"keyword","text":"int"}],
+                      "documentation": [
+                        {
+                          "kind": "paragraph",
+                          "content": [{"kind":"text","text":"The number of bytes the frame holds."}]
+                        }
+                      ]
+                    }
+                  ],
+                  "documentation": {
+                    "summary": [{"kind":"paragraph","content":[{"kind":"text","text":"Makes a frame of a length."}]}]
+                  },
+                  "source": {"file":"src/NCode.Fixture.Streams/Framing/VaultFrame.cs","firstLine":11,"lastLine":11}
+                },
+                {
+                  "id": "P:NCode.Fixture.Streams.Framing.VaultFrame.Length",
+                  "name": "Length",
+                  "kind": "property",
+                  "declaration": [
+                    [
+                      {"kind":"keyword","text":"public"},
+                      {"kind":"text","text":" "},
+                      {"kind":"keyword","text":"int"},
+                      {"kind":"text","text":" "},
+                      {"kind":"name","text":"Length"},
+                      {"kind":"text","text":" { "},
+                      {"kind":"keyword","text":"get"},
+                      {"kind":"text","text":"; }"}
+                    ]
+                  ],
+                  "value": {"type":[{"kind":"keyword","text":"int"}]},
+                  "documentation": {
+                    "summary": [
+                      {
+                        "kind": "paragraph",
+                        "content": [{"kind":"text","text":"The number of bytes the frame holds."}]
+                      }
+                    ]
+                  },
+                  "source": {"file":"src/NCode.Fixture.Streams/Framing/VaultFrame.cs","firstLine":14,"lastLine":14}
                 }
               ]
             }

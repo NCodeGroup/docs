@@ -3,9 +3,13 @@
 
 declare namespace App {
   interface Locals {
-    /** Set by src/pages/reference.astro for a page of the API reference: the component of its head, and the page. */
+    /**
+     * Set by src/pages/reference.astro for a page of the API reference: the components of its head and of its rail,
+     * and the page.
+     */
     ncodeReference?: {
       Head: typeof import('./components/reference/Head.astro').default;
+      Rail: typeof import('./components/reference/Rail.astro').default;
       page: { kind: 'index' | 'namespace' | 'type'; path: string; name: string };
     };
   }

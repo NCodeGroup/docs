@@ -1,6 +1,6 @@
 # 1031. A site's frame is the window: the navigation and the index are rails at its edges, and the text stands between them
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1056)
 - **Date:** 2026-12-08
 - **Deciders:** NCode Group
 - **Supersedes:** 1023

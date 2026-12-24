@@ -2,30 +2,37 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
-// The navigation of a product. An override, registered for a product only: it shows the section being
-// read, and below 50rem, where the site bar has no room for the sections, lists them above the entries.
-// A page that no section holds shows the whole navigation, so every page stays reachable.
-// The markup is Starlight 0.43.3's sidebar, and src/styles/product.css lays it out.
+// The navigation, an override registered for a product and for a site with an API reference. A page of the reference
+// shows the reference's own rail (ADR-1055). On every other page, a library shows Starlight's own navigation, and a
+// product the section being read, or the whole navigation on a page that no section holds, so every page stays
+// reachable. Below 50rem, where the site bar has no room for the sections, a product lists them above the rest, on a
+// page of the reference too. The markup is Starlight 0.43.3's sidebar, and src/styles/product.css lays out a product's.
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import { site } from 'virtual:ncode-docs/site';
 import { groupIndexKey, groupsBefore, sections } from '../../sections';
 
 const { sidebar } = Astro.locals.starlightRoute;
-const all = sections(sidebar);
+const reference = Astro.locals.ncodeReference;
+const all = site.kind === 'product' ? sections(sidebar) : [];
 const current = all.find((section) => section.current);
 // SidebarPersister saves each group's open state under the group's render index and keys the store by the whole
 // sidebar. A group keeps the index it has in the whole navigation, so the saved state of a group never lands on
 // another section's group.
-if (current) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBefore(sidebar, current);
+if (current && !reference) (Astro.locals as Record<symbol, number>)[groupIndexKey] = groupsBefore(sidebar, current);
 ---
 
-<nav class="ncode-sections ncode-sections--menu md:sl-hidden" aria-label="Sections">
-  {all.map(({ href, label, current }) => <a href={href} aria-current={current ? 'true' : undefined}>{label}</a>)}
-</nav>
+{all.length > 0 && (
+  <nav class="ncode-sections ncode-sections--menu md:sl-hidden" aria-label="Sections">
+    {all.map(({ href, label, current }) => <a href={href} aria-current={current ? 'true' : undefined}>{label}</a>)}
+  </nav>
+)}
 
 {
-  current ? (
+  reference ? (
+    <reference.Rail page={reference.page} />
+  ) : current ? (
     <div class="ncode-section">
       <p class="ncode-section__name">{current.label}</p>
       <SidebarPersister>

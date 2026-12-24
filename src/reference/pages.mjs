@@ -11,11 +11,8 @@
 export const REFERENCE_FOLDER = 'reference/api';
 /** The address of the reference's index, from the site's root. */
 export const REFERENCE_PATH = `/${REFERENCE_FOLDER}/`;
-/**
- * The attribute that marks a namespace's entry in the navigation, whose label may wrap (ADR-1052). A stylesheet can't
- * import it, so src/styles/reference.css repeats it, and test/reference-pages.test.mjs holds that copy to this one.
- */
-export const WRAPS_ATTRIBUTE = 'data-wraps';
+/** The address of the index the rail's filter searches (src/reference/tree.mjs), beside the reference's pages. */
+export const FILTER_PATH = `${REFERENCE_PATH}filter.json`;
 
 /** The sections of a namespace's page: each heading, and the kinds of type under it. */
 const TYPE_SECTIONS = [
@@ -62,13 +59,18 @@ function anchors() {
   };
 }
 
-/** By name, ignoring case, then as written, so the order is the same on every machine. */
-const byText = (textOfEntry) => (a, b) => {
-  const [left, right] = [textOfEntry(a), textOfEntry(b)];
-  const [lowerLeft, lowerRight] = [left.toLowerCase(), right.toLowerCase()];
-  if (lowerLeft !== lowerRight) return lowerLeft < lowerRight ? -1 : 1;
-  return left < right ? -1 : left > right ? 1 : 0;
-};
+/**
+ * Two names in the order of the reference's index, its namespaces' pages and its tree (ADR-1056): ignoring case, then
+ * as written, so the order is the same on every machine.
+ */
+export function alphabetical(a, b) {
+  const [lowerA, lowerB] = [a.toLowerCase(), b.toLowerCase()];
+  if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Entries by the name `textOfEntry` gives each, in the order `alphabetical` gives the names. */
+const byText = (textOfEntry) => (a, b) => alphabetical(textOfEntry(a), textOfEntry(b));
 
 const generics = (entry) =>
   entry.typeParameters ? `<${entry.typeParameters.map((parameter) => parameter.name).join(', ')}>` : '';
@@ -136,7 +138,7 @@ const addressOf = (name) => name.toLowerCase().replace(/[.`]/g, '-');
  * @returns {{ pages: object[], types: Map<string, object>, members: Map<string, string>, navigation: object }} `pages`
  *   holds the index, then each namespace with its types, each page with its `kind`, `path`, `name`, `sections` and
  *   `anchors`; `types` finds a type's page by its documentation ID, and `members` the address of a member, its type's
- *   page and its anchor there; `navigation` is the group the sidebar gets.
+ *   page and its anchor there; `navigation` is the entry the navigation's last group gets, which leads to the index.
  * @throws {Error} When two entries get one address, naming both.
  */
 export function referencePages(model) {
@@ -148,6 +150,7 @@ export function referencePages(model) {
         namespaces.set(namespace.name, {
           kind: 'namespace',
           name: namespace.name === '' ? 'Global namespace' : namespace.name,
+          global: namespace.name === '',
           path: `${REFERENCE_PATH}${addressOf(namespace.name) || 'global'}/`,
           packages: [],
           types: [],
@@ -198,23 +201,10 @@ export function referencePages(model) {
   for (const page of pages) page.anchors = anchorsOf(page);
   const members = memberAddresses(types);
 
-  const navigation = { label: 'API', items: [{ label: 'Overview', link: index.path }, ...namespaceEntries(ordered)] };
+  // The site's navigation leads to the index alone: a page of the reference has the reference's own rail, whose tree
+  // holds every namespace and type (src/reference/tree.mjs, ADR-1055, ADR-1056).
+  const navigation = { label: 'API reference', link: index.path };
   return { pages, types, members, navigation };
-}
-
-/**
- * The navigation's entry for each namespace. A library can't give one a shorter label, so a namespace under another of
- * the reference's is labelled with the rest of its name after the outermost one's, whose entry stands above it, and a
- * label still too long for the rail wraps after a dot: `WRAPS_ATTRIBUTE` hands both to src/styles/reference.css and
- * the layout check, and `title` holds the whole name (ADR-1052).
- */
-function namespaceEntries(namespaces) {
-  return namespaces.map(({ name, path }) => {
-    const outermost = namespaces.find((other) => name.startsWith(`${other.name}.`));
-    const label = outermost ? name.slice(outermost.name.length + 1) : name;
-    // Starlight writes a label as text, so a line may break at a zero-width space, not at a <wbr>.
-    return { label: label.replaceAll('.', '.\u200b'), link: path, attrs: { title: name, [WRAPS_ATTRIBUTE]: true } };
-  });
 }
 
 /** The address of each member by its documentation ID, an extension block's members and an enum's values among them. */

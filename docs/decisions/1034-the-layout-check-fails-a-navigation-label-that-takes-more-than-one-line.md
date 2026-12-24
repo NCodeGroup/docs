@@ -1,6 +1,6 @@
 # 1034. The layout check fails a navigation label that takes more than one line
 
-- **Status:** Accepted (amended by 1052)
+- **Status:** Accepted (amended by 1052, 1056)
 - **Date:** 2026-12-13
 - **Deciders:** NCode Group
 - **Amends:** 1013

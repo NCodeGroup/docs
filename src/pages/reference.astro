@@ -4,13 +4,15 @@
 
 // Every page of a site's API reference (ADR-1042): its index, a page for each namespace and a page for each type. The
 // route is the toolchain's own, which src/integration.mjs injects for a site with a reference, and each page goes
-// through StarlightPage, as src/pages/404.astro does, so it has the site's frame, navigation and search. The head is
-// handed to PageTitle.astro and the middleware through Astro.locals, since StarlightPage takes a title that is text.
+// through StarlightPage, as src/pages/404.astro does, so it has the site's frame and search. The head is handed to
+// PageTitle.astro and the middleware, and the rail, which stands in the place of the navigation, to Sidebar.astro
+// (ADR-1055), through Astro.locals, since StarlightPage takes a title that is text and no rail of its own.
 import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { site } from 'virtual:ncode-docs/site';
 import Head from '../components/reference/Head.astro';
 import NameList from '../components/reference/NameList.astro';
+import Rail from '../components/reference/Rail.astro';
 import { fileOnGitHub, packagePage, pages } from '../components/reference/reference';
 import TypePage from '../components/reference/TypePage.astro';
 import { sitePath } from '../components/text';
@@ -34,7 +36,7 @@ const descriptions = {
 const title = { index: page.name, namespace: `${page.name} namespace`, type: page.type && `${page.name} ${kindOf(page.type)}` };
 const counted = (count) => `${count} ${count === 1 ? 'type' : 'types'}`;
 
-Astro.locals.ncodeReference = { Head, page };
+Astro.locals.ncodeReference = { Head, Rail, page };
 ---
 
 <StarlightPage

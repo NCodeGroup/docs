@@ -110,7 +110,7 @@ The navigation has one shape, and the build stops on a `sidebar` that breaks it,
 - A library has a `Guides` group, ends with a `Reference` group, and collapses no top-level group (a nested group may be
   `"collapsed": true`). The groups between `Guides` and `Reference` are the site's own.
 - Every group has an entry, but for the last group of a site with `apiReference`, which may have none: the toolchain
-  adds the reference's group `API` to it.
+  adds to it the entry `API reference`, which leads to the reference's index.
 
 On a product site the rules of `Start` hold for its first section, and each section may have groups of its own. A
 library's `sidebar` looks like this, and `src/sidebar.mjs` checks it
@@ -139,6 +139,9 @@ and marks the section being read. The navigation shows that section's name and i
 bar has no room, the menu lists the sections above the entries. A page no section holds shows the whole navigation, and
 the 404 page marks no section. Each section needs a page, by its slug, a site-absolute `link` or a folder of pages with
 `autogenerate`.
+
+On a page of the API reference, which a site with `apiReference` has, the rail is the reference's own, on a library and
+on a product alike (section 5).
 
 ### `package`
 
@@ -455,12 +458,20 @@ the library's code and its XML documentation, and no file in the content folder
   `/reference/api/<namespace>/<type>/`, each name in lowercase with each `.` written as `-`, a generic type's arity
   after a `-`. The types of no namespace stand under `/reference/api/global/`. The folder is the reference's alone: a
   page of the content folder with an address in it stops the build.
-- The navigation's last group ends with a group labelled `API`: the index, then each namespace, whatever the length of
-  its name. A namespace under another one of the reference is labelled with the rest of its name, `Storage.Facades` for
-  `NCode.Buffers.Storage.Facades` under `NCode.Buffers`, and shows its whole name when the pointer rests on it. A label
-  still too long for one line wraps after a dot, and the layout check (section 8) lets it. No namespace has to be
-  renamed for the navigation's sake
-  ([ADR-1052](docs/decisions/1052-long-reference-names-break-between-words-and-a-namespaces-label-may-wrap.md)).
+- The navigation's last group ends with one entry, `API reference`, which leads to the index. On a page of the
+  reference, the rail is the reference's own: a link back to the guides and concepts, the reference's name, a filter
+  and a tree of its namespaces and types
+  ([ADR-1055](docs/decisions/1055-a-sites-api-reference-is-a-section-of-the-rail.md)). A namespace stands under the
+  namespace whose name it extends, labelled with the segments it adds, and the namespaces that extend no other stand
+  under the longest start their names share, labelled with it in full: `NCode.Secrets.AwsKms.Facades` is `Facades`
+  under `AwsKms` under `NCode.Secrets`. A namespace's row opens to its `Overview`, its namespaces and its types, each
+  type with the mark of its kind, in alphabetical order. The branches that hold the page are open on its first load,
+  and a reader's changes are kept from page to page. The filter narrows the tree by the name of a type or a member as
+  the reader types, and `/` focuses it; it needs a script, and without one the tree still opens and closes. A page of
+  a namespace or a type opens with a breadcrumb of its package, its namespace and its type. A label too long for the
+  rail ends in an ellipsis and shows its whole name on hover and focus, so no namespace or type has to be renamed for
+  the rail's sake
+  ([ADR-1056](docs/decisions/1056-the-api-reference-is-browsed-by-a-tree-of-its-namespaces-and-types.md)).
 - A name too long for its column, in a heading, a table, a list or a link, breaks between its words: after a
   dot, after an opening bracket and between `Key` and `Provider`, so no type or member has to be renamed for the layout
   check's sake.
@@ -680,8 +691,8 @@ reads calmly when it keeps to these:
 - No "You'll use …" line under a guide's title.
 - A short sidebar: every label fits on one line, while page titles may stay long, and a long run of guides may sit in
   a nested group with `"collapsed": true`. A library's top-level groups stay open, as section 2's `sidebar` says. The
-  layout check (section 8) fails a label that takes more than one line, but for a namespace of the API reference, whose
-  label the toolchain writes (section 5).
+  layout check (section 8) fails a label that takes more than one line. A label of the API reference's tree, which the
+  toolchain writes, ends in an ellipsis when it is too long for the rail (section 5).
 - Pitfalls as a list, not packed bullets: `<Pitfalls>` around a Markdown list, each entry a bold title, then one line
   each for *You write*, *What happens:* and *Write instead:*, with italic labels. A pitfall that has a heading of its
   own uses the same labels, each starting its own paragraph.
@@ -772,9 +783,11 @@ one line, in a collapsed group too, and names it once at each width, on the firs
 `sidebar label "<text>"`: give the entry a shorter `label` in `site.config.json`, or a page that an autogenerated group
 lists a shorter `sidebar.label` in its frontmatter (sections 2 and 3,
 [ADR-1034](docs/decisions/1034-the-layout-check-fails-a-navigation-label-that-takes-more-than-one-line.md)). A
-namespace's label in the API reference may wrap (section 5). The pages of the API reference are checked with the
-library's own, each named by its address, such as `/reference/api/ncode-buffers/vault-1/`; a declaration, a table and a
-list of names there start 20 px before the text,
+label of the API reference's tree, which the toolchain draws, fails when it takes more than one line, or when it is
+cut and its row, when it has the focus, does not show all of it, named as `reference label "<text>"` (section 5,
+[ADR-1056](docs/decisions/1056-the-api-reference-is-browsed-by-a-tree-of-its-namespaces-and-types.md)). The pages of
+the API reference are checked with the library's own, each named by its address, such as
+`/reference/api/ncode-buffers/vault-1/`; a declaration, a table and a list of names there start 20 px before the text,
 which is their room ([ADR-1049](docs/decisions/1049-the-toolchain-gives-the-brands-reference-parts-their-place-and-the-layout-check-gives-them-one-bleed-before-the-text.md)). The check
 answers each request a page makes to another origin itself, with a blank image 80 by 20 px, the size of a badge: a page
 loads without waiting on another host, and an image from another origin is measured at that size

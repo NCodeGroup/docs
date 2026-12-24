@@ -3,13 +3,14 @@
 
 // The layout check (ADR-1013): it loads each built page in a Chromium-based browser at a few widths and reports
 // an element that leaves its content column or hides content sideways, a page that scrolls sideways (ADR-1053), an
-// inline component marked data-inline that stands apart from its sentence (ADR-1018), and a label of the navigation
-// that takes more than one line (ADR-1034).
+// inline component marked data-inline that stands apart from its sentence (ADR-1018), a label of the navigation
+// that takes more than one line (ADR-1034), and a label of the API reference's tree that takes more than one line or
+// that its focused row does not show whole (ADR-1056).
 // This file finds the browser, lists the pages to load, measures each page at each width and words the message.
 import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
 import { listPages } from '../library.mjs';
-import { REFERENCE_FOLDER, WRAPS_ATTRIBUTE } from '../reference/pages.mjs';
+import { REFERENCE_FOLDER } from '../reference/pages.mjs';
 import { launchBrowser } from './browser.mjs';
 import { serve } from './serve.mjs';
 
@@ -208,29 +209,43 @@ function measure(inline) {
 
 // This function runs in the page, not in Node: the browser takes its source text, so it uses only browser globals.
 // Each label of the navigation that takes more than one line, with its text and its number of lines. A collapsed group
-// is opened first, so the labels it holds are measured too. An entry marked `data-wraps` that leads to a page of the
-// API reference (src/reference/pages.mjs) may take several, since a library can't give it a shorter label (ADR-1052).
-// A page's frontmatter can set `data-wraps` too (`sidebar.attrs`), so the mark alone exempts nothing. `reference` is
-// the address of the reference's folder, with the site's base path, and `wraps` is the attribute's name.
-function measureSidebar(reference, wraps) {
+// is opened first, so the labels it holds are measured too. A label of the API reference's tree (ADR-1056) is marked
+// `tree`: it fails when it takes more than one line too, and when it is cut and its row, focused, doesn't let all of it
+// out, which marks it `cut`.
+function measureSidebar() {
   const sidebar = document.getElementById('starlight__sidebar');
   if (!sidebar) return [];
   for (const group of sidebar.querySelectorAll('details:not([open])')) group.open = true;
   const wrapped = [];
-  for (const label of sidebar.querySelectorAll(
-    'a > span:first-child, summary .group-label > .large, .ncode-section__name',
-  )) {
-    const link = label.closest('a');
-    if (link?.hasAttribute(wraps) && new URL(link.href).pathname.startsWith(reference)) continue;
+  // A box whose top is half a box's height or more from the top of every box before it starts a new line.
+  const linesOf = (label) => {
     const range = document.createRange();
     range.selectNodeContents(label);
-    // A box whose top is half a box's height or more from the top of every box before it starts a new line.
     const tops = [];
     for (const box of range.getClientRects()) {
       if (box.width < 1 || box.height < 1) continue;
       if (!tops.some((top) => Math.abs(top - box.top) < box.height / 2)) tops.push(box.top);
     }
-    if (tops.length > 1) wrapped.push({ label: label.textContent.replace(/\s+/g, ' ').trim(), lines: tops.length });
+    return tops.length;
+  };
+  const textOf = (label) => label.textContent.replace(/\s+/g, ' ').trim();
+  for (const label of sidebar.querySelectorAll(
+    'a > span:first-child, summary .group-label > .large, .ncode-section__name',
+  )) {
+    if (label.closest('.reftree')) continue;
+    const lines = linesOf(label);
+    if (lines > 1) wrapped.push({ label: textOf(label), lines });
+  }
+  const cut = (label) => label.scrollWidth > label.clientWidth + 1;
+  for (const label of sidebar.querySelectorAll('.reftree__label')) {
+    const lines = linesOf(label);
+    if (lines > 1) {
+      wrapped.push({ label: textOf(label), lines, tree: true });
+    } else if (cut(label)) {
+      label.parentElement.focus();
+      if (cut(label)) wrapped.push({ label: textOf(label), tree: true, cut: true });
+      label.parentElement.blur();
+    }
   }
   return wrapped;
 }
@@ -258,8 +273,7 @@ export async function checkLayout({ out, base, pages, browser }) {
     const problems = [];
     // A label that wraps is named once at each width, on the first page where it does.
     const named = new Set();
-    const reference = `${base.replace(/\/$/, '')}/${REFERENCE_FOLDER}/`;
-    const labels = `(${measureSidebar})(${JSON.stringify(reference)}, ${JSON.stringify(WRAPS_ATTRIBUTE)})`;
+    const labels = `(${measureSidebar})()`;
     for (const { name, path } of pages) {
       for (const width of WIDTHS) {
         await page.setWidth(width);
@@ -268,14 +282,19 @@ export async function checkLayout({ out, base, pages, browser }) {
         const found = await page.evaluate(`document.fonts.ready.then(() => (${measure})(${width === WIDTHS[0]}))`);
         for (const problem of found) problems.push({ page: name, width, ...problem });
         if (width < RAIL_WIDTH) continue;
-        for (const { label, lines } of await page.evaluate(labels)) {
-          if (named.has(`${width} ${label}`)) continue;
-          named.add(`${width} ${label}`);
+        for (const { label, lines, tree, cut } of await page.evaluate(labels)) {
+          const element = `${tree ? 'reference' : 'sidebar'} label "${label}"`;
+          if (named.has(`${width} ${element}`)) continue;
+          named.add(`${width} ${element}`);
           problems.push({
             page: name,
             width,
-            element: `sidebar label "${label}"`,
-            problem: `takes ${lines} lines in the navigation: give its entry a shorter "label" in site.config.json`,
+            element,
+            problem: cut
+              ? "is cut, and its row does not show all of it when it has the focus: a label of the API reference's tree shows its whole name on hover and focus (ADR-1056)"
+              : tree
+                ? `takes ${lines} lines in the API reference's tree, where a label stays on one line (ADR-1056)`
+                : `takes ${lines} lines in the navigation: give its entry a shorter "label" in site.config.json`,
           });
         }
       }
@@ -300,6 +319,6 @@ export function layoutMessage(problems) {
       `  ${page} at ${width} px: ${element}${heading === undefined ? '' : `, under "${heading}"`}, ${problem}`,
   );
   const last =
-    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. A page never scrolls sideways, so a long word, such as a URL, breaks inside its box (section 8). Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line: give its entry a shorter "label" in site.config.json, or a page that an autogenerated group lists a shorter sidebar.label in its frontmatter (sections 2 and 3).';
+    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. A page never scrolls sideways, so a long word, such as a URL, breaks inside its box (section 8). Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line: give its entry a shorter "label" in site.config.json, or a page that an autogenerated group lists a shorter sidebar.label in its frontmatter (sections 2 and 3). A label of the API reference\'s tree, which the toolchain draws, stays on one line and shows its whole name on hover and focus (section 8).';
   return [first, ...lines, last].join('\n');
 }

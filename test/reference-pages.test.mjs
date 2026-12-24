@@ -11,8 +11,9 @@ import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright-core';
 import { checkLayout, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
-import { WRAPS_ATTRIBUTE } from '../src/reference/pages.mjs';
-import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, root, serve, visit } from './helpers.mjs';
+import { referencePages } from '../src/reference/pages.mjs';
+import { filterIndex } from '../src/reference/tree.mjs';
+import { build, copyOfFixture, fixture, fixtureModel, page, productFixture, serve, visit } from './helpers.mjs';
 import { longNamesModel, madeUpModel, paragraph } from './made-up-reference.mjs';
 
 const BASE = '/Fixture/';
@@ -66,20 +67,79 @@ describe("the fixture's API reference", () => {
       'ncode-fixture/vaultmembers/',
       'ncode-fixture/vaultstates/',
       'ncode-fixture-streams/',
+      'ncode-fixture-streams/vaultstreammode/',
       'ncode-fixture-streams/vaultstreams/',
+      'ncode-fixture-streams-framing/',
+      'ncode-fixture-streams-framing/pinnedvaultframewrittentostreamnotificationhandler/',
+      'ncode-fixture-streams-framing/vaultframe/',
     ])
       assert.ok(existsSync(join(out, 'reference/api', path, 'index.html')), `${path} was not built`);
   });
 
-  it('stands in the navigation, in a group of its own at the end of the last group', () => {
-    const html = flat(read(out, VAULT));
-    const group = html.slice(html.indexOf('/Fixture/reference/behaviour/'));
-    const links = [...group.matchAll(/href="(\/Fixture\/reference\/api\/[^"]*)"/g)].map(([, href]) => href);
-    assert.deepEqual(links.slice(0, 3), [
+  it("is one entry at the end of the navigation's last group, which leads to its index", () => {
+    const html = flat(read(out, 'start/quick-start/'));
+    const start = html.indexOf('id="starlight__sidebar"');
+    const navigation = html.slice(start, html.indexOf('</nav>', start));
+    const links = [...navigation.matchAll(/href="(\/Fixture\/reference\/[^"]*)"/g)].map(([, href]) => href);
+    assert.deepEqual(links, [
+      '/Fixture/reference/at-a-glance/',
+      '/Fixture/reference/behaviour/',
       '/Fixture/reference/api/',
-      '/Fixture/reference/api/ncode-fixture/',
-      '/Fixture/reference/api/ncode-fixture-streams/',
     ]);
+    assert.match(navigation, /href="\/Fixture\/reference\/api\/"[^>]*> ?<span>API reference<\/span>/);
+    assert.ok(!html.includes('class="ncode-rail"'), "a guide's page shows the reference's rail");
+  });
+
+  it('shows on its pages its own rail in the place of the navigation: the way back, its name and its tree', () => {
+    const html = flat(read(out, VAULT));
+    const start = html.indexOf('id="starlight__sidebar"');
+    const rail = html.slice(start, html.indexOf('</nav>', html.indexOf('class="ncode-rail"')));
+    assert.ok(!rail.includes('class="top-level'), "the rail holds the site's navigation");
+    assert.ok(
+      rail.includes(
+        '<a class="refscope__back" href="/Fixture/"><svg aria-hidden="true"><use href="#i-arrow-left"></use></svg>Guides and concepts</a>',
+      ),
+    );
+    assert.ok(rail.includes('<h2 class="refscope__title" id="ncode-reference-title">API reference</h2>'));
+    // The branches that hold the page are open and marked, and the rest closed.
+    assert.match(
+      rail,
+      /<details class="reftree__branch" open> ?<summary class="reftree__row reftree__row--trail">(?:(?!<\/summary>).)*<span class="reftree__label">NCode\.Fixture<\/span>/,
+    );
+    assert.match(
+      rail,
+      /<details class="reftree__branch"> ?<summary class="reftree__row">(?:(?!<\/summary>).)*<span class="reftree__label">Streams<\/span>/,
+    );
+    assert.ok(
+      rail.includes(
+        '<a class="reftree__link" href="/Fixture/reference/api/ncode-fixture/vault/" aria-current="page"><svg class="refglyph" role="img" aria-label="class"><title>class</title><use href="#i-kind-class"></use></svg><span class="reftree__label">Vault</span></a>',
+      ),
+    );
+    // The page holds the symbols of the brand's sprite that the rail draws, and no other.
+    for (const name of [
+      'arrow-left',
+      'chevron-down',
+      'chevron-right',
+      'close',
+      'funnel',
+      'kind-class',
+      'kind-struct',
+      'kind-interface',
+      'kind-record',
+      'kind-enum',
+      'kind-delegate',
+      'kind-extensions',
+    ])
+      assert.ok(rail.includes(`<symbol id="i-${name}"`), `the rail lacks the symbol i-${name}`);
+    assert.equal(rail.split('<symbol ').length - 1, 12);
+  });
+
+  it("keeps each branch's state under a number after those of the navigation's groups", () => {
+    const restores = (html) =>
+      [...html.matchAll(/<sl-sidebar-restore data-index="(\d+)"/g)].map(([, index]) => Number(index));
+    const groups = restores(read(out, 'start/quick-start/'));
+    assert.deepEqual(groups, [...groups.keys()]);
+    assert.deepEqual(restores(read(out, VAULT)), [groups.length, groups.length + 1, groups.length + 2]);
   });
 
   it('heads a type with its kind, its summary and the facts, each a link', () => {
@@ -99,6 +159,49 @@ describe("the fixture's API reference", () => {
     assert.match(html, /<dt>Guide<\/dt><dd><a href="\/Fixture\/concepts\/how-sealing-works\/">How sealing works<\/a>/);
     assert.match(html, /<title>Vault class \| /);
     assert.doesNotMatch(html, /Edit this page|Edit page/);
+  });
+
+  it('opens a page of a namespace or a type with its breadcrumb, above its title: package, namespace and type', () => {
+    const crumb = (path) => {
+      const html = flat(read(out, path));
+      const start = html.indexOf('<nav class="refpath"');
+      assert.ok(start < 0 || start < html.indexOf('<h1 id="_top">'), `the breadcrumb of ${path} is under its title`);
+      return start < 0 ? undefined : html.slice(start, html.indexOf('</nav>', start) + '</nav>'.length);
+    };
+    const nav = (items) =>
+      `<nav class="refpath" aria-label="Breadcrumb"><ol class="refpath__list">${items.map((item) => `<li class="refpath__item">${item}</li>`).join('')}</ol></nav>`;
+    const link = (path, name) => `<a class="refpath__link" href="/Fixture/reference/api/${path}">${name}</a>`;
+    assert.equal(
+      crumb(VAULT),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')} <span class="refkind">package</span>`,
+        link('ncode-fixture/', 'NCode.Fixture'),
+        '<span aria-current="page">Vault</span>',
+      ]),
+    );
+    // A namespace that two packages declare names both, and a type names its own.
+    assert.equal(
+      crumb('reference/api/ncode-fixture-streams/'),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')}, ${link('#ncode-fixture-streams', 'NCode.Fixture.Streams')} <span class="refkind">packages</span>`,
+        '<span aria-current="page">NCode.Fixture.Streams</span>',
+      ]),
+    );
+    assert.equal(
+      crumb('reference/api/ncode-fixture-streams/vaultstreammode/'),
+      nav([
+        `${link('#ncode-fixture', 'NCode.Fixture')} <span class="refkind">package</span>`,
+        link('ncode-fixture-streams/', 'NCode.Fixture.Streams'),
+        '<span aria-current="page">VaultStreamMode</span>',
+      ]),
+    );
+    assert.equal(crumb('reference/api/'), undefined);
+  });
+
+  it("writes beside its pages the index its rail's filter searches", () => {
+    const written = JSON.parse(readFileSync(join(out, 'reference/api/filter.json'), 'utf8'));
+    assert.deepEqual(written, filterIndex(referencePages(JSON.parse(readFileSync(fixtureModel, 'utf8'))).pages));
+    assert.ok(written.types.some(({ name }) => name === 'VaultFrame'));
   });
 
   it("writes a declaration as the brand's quiet listing, each type it names a link", () => {
@@ -193,6 +296,146 @@ describe("the fixture's API reference", () => {
       const pages = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out);
       assert.ok(pages.some(({ name, path }) => path === VAULT && name === `/${VAULT}`));
       assert.deepEqual(await checkLayout({ out, base: BASE, pages, browser: executable }), []);
+    });
+
+    it('opens and closes a branch, and keeps its state from page to page', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const framing = () => tab.locator('.reftree__row > .reftree__label', { hasText: 'Framing' }).isVisible();
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      assert.equal(await framing(), false);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await framing(), true);
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture/sealreceipt/`);
+      assert.equal(await framing(), true);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await framing(), false);
+      await tab.close();
+    });
+
+    it("draws the tree's rows with the brand's parts, each name on one line, a long one cut", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const row = await tab.evaluate(() => {
+        const link = document.querySelector('.reftree__link[aria-current="page"]');
+        const label = document.querySelector('.reftree__link[href$="handler/"] > .reftree__label');
+        const glyph = link.querySelector('.refglyph').getBoundingClientRect();
+        return {
+          display: getComputedStyle(link).display,
+          glyph: [glyph.width, glyph.height],
+          lines: new Set([...label.getClientRects()].map(({ top }) => Math.round(top))).size,
+          cut: label.scrollWidth > label.clientWidth,
+          ellipsis: getComputedStyle(label).textOverflow,
+        };
+      });
+      assert.deepEqual(row, { display: 'grid', glyph: [16, 16], lines: 1, cut: true, ellipsis: 'ellipsis' });
+      await tab.close();
+    });
+
+    it('narrows the tree by a type and by a member as the reader types, and gives it back once cleared', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      const field = tab.locator('.reffilter__field');
+      const note = tab.locator('.reffilter__note');
+      const shown = () =>
+        tab
+          .locator('.reftree .reftree__label')
+          .evaluateAll((labels) => labels.filter((label) => label.checkVisibility()).map((label) => label.textContent));
+      const focused = () => field.evaluate((element) => element === document.activeElement);
+      const everything = await shown();
+      // `/` focuses the field, which the script shows.
+      await tab.keyboard.press('/');
+      assert.equal(await focused(), true);
+      await field.fill('VaultStreamMode');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
+      assert.deepEqual(await shown(), ['NCode.Fixture', 'Streams', 'VaultStreamMode']);
+      assert.equal(await note.textContent(), '1 type matches “VaultStreamMode”.');
+      assert.equal(await tab.locator('.reftree__match').textContent(), 'VaultStreamMode');
+      await field.fill('maxlength');
+      assert.deepEqual(await shown(), ['NCode.Fixture', 'Vault', 'Vault.MaxLength']);
+      assert.equal(await note.textContent(), '1 member matches “maxlength”.');
+      await field.fill('zeroize');
+      assert.equal(await tab.locator('.reftree').isVisible(), false);
+      assert.equal(
+        await note.textContent(),
+        'No type or member matches “zeroize”. Clear the filter to see every type.',
+      );
+      await tab.locator('.reffilter__clear').click();
+      assert.deepEqual(await shown(), everything);
+      assert.equal(await note.textContent(), '');
+      assert.equal(await focused(), true);
+      await tab.close();
+    });
+
+    it('says when the filter cannot load its index, logs why, and loads it on the next try', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const logged = tab
+        .waitForEvent('console', {
+          predicate: (message) =>
+            message.type() === 'error' && message.text().startsWith("The filter's index did not load:"),
+          timeout: 5000,
+        })
+        .then(
+          () => true,
+          () => false,
+        );
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      // Set after the visit, so it runs before the route the visit sets, which lets the site's own requests through.
+      await tab.route('**/reference/api/filter.json', (route) => route.fulfill({ status: 500 }));
+      const field = tab.locator('.reffilter__field');
+      const note = tab.locator('.reffilter__note');
+      await field.fill('VaultStreamMode');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent !== '');
+      assert.equal(await note.textContent(), 'The filter could not load its index: reload the page to try again.');
+      assert.equal(await logged, true, 'the filter does not log why its index did not load');
+      await tab.unroute('**/reference/api/filter.json');
+      await field.fill('maxlength');
+      await tab.waitForFunction(() => document.querySelector('.reffilter__note').textContent.includes('maxlength'));
+      assert.equal(await note.textContent(), '1 member matches “maxlength”.');
+      await tab.close();
+    });
+
+    it('cuts a name that its focused row lets out again on Escape, until the focus leaves the row', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const cut = () => tab.locator('.reftree').evaluate((tree) => tree.classList.contains('reftree--cut'));
+      await tab.locator('.reftree__link[href$="handler/"]').focus();
+      await tab.keyboard.press('Escape');
+      assert.equal(await cut(), true);
+      await tab.keyboard.press('Tab');
+      assert.equal(await cut(), false);
+      await tab.close();
+    });
+
+    it('cuts a name that its hovered row lets out again on Escape, until the pointer leaves the row', async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture-streams-framing/vaultframe/`);
+      const cut = () => tab.locator('.reftree').evaluate((tree) => tree.classList.contains('reftree--cut'));
+      await tab.locator('.reftree__link[href$="handler/"]').hover();
+      await tab.keyboard.press('Escape');
+      assert.equal(await cut(), true, 'Escape does not cut the name of a hovered row');
+      await tab.mouse.move(0, 0);
+      assert.equal(await cut(), false);
+      await tab.close();
+    });
+
+    it("leads from a member that matches to its anchor on its type's page", async () => {
+      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}reference/api/ncode-fixture/sealreceipt/`);
+      await tab.locator('.reffilter__field').fill('maxlength');
+      await tab.locator('.reftree__link', { hasText: 'Vault.MaxLength' }).click();
+      await tab.waitForURL(/\/reference\/api\/ncode-fixture\/vault\/#maxlength$/);
+      assert.equal(await tab.evaluate(() => document.getElementById('maxlength') !== null), true);
+      await tab.close();
+    });
+
+    it('opens and closes the tree without a script, and hides the filter, which needs one', async () => {
+      const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+      const tab = await context.newPage();
+      await visit(tab, `${site.origin}${BASE}${VAULT}`);
+      assert.equal(await tab.locator('.reffilter').isVisible(), false);
+      await tab.locator('.reftree__row', { hasText: 'Streams' }).click();
+      assert.equal(await tab.locator('.reftree__row > .reftree__label', { hasText: 'Framing' }).isVisible(), true);
+      await context.close();
     });
 
     it('starts each part one bleed before the text, and what the part holds at the text', async () => {
@@ -365,56 +608,6 @@ describe('an API reference of long names', () => {
     assert.match(protector, /<code>ArgumentOutOfRangeException<\/code>/);
     assert.match(protector, /<code>Remote<wbr>Container<wbr>Provider<wbr>Unavailable<wbr>Exception<\/code>/);
   });
-
-  it('labels a namespace under another with the rest of its name, and the link to the next page with all of it', () => {
-    const html = at('made-up/containerregistrationbuilder');
-    const path = '/Fixture/reference/api/made-up-remoteproviders-configuration/';
-    assert.ok(
-      html.includes(`<a href="${path}" title="Made.Up.RemoteProviders.Configuration" data-wraps`),
-      'the entry has no title',
-    );
-    assert.match(html, /> ?<span>RemoteProviders\.\u200bConfiguration<\/span>/);
-    assert.match(html, /> ?<span>Another\.\u200bLibrary\.\u200bRemoteProviders\.\u200bFacades<\/span>/);
-    const next = at('made-up');
-    const link = next.slice(next.indexOf('rel="next"'));
-    assert.match(link, /^[^\u200b]*>Made\.Up\.RemoteProviders\.Configuration<\/span>/);
-  });
-
-  it("styles a namespace's entry by the attribute that marks it", () => {
-    const css = readFileSync(join(root, 'src/styles/reference.css'), 'utf8');
-    assert.ok(
-      css.includes(`.sidebar-content a[${WRAPS_ATTRIBUTE}] > span {`),
-      `src/styles/reference.css has no rule for a[${WRAPS_ATTRIBUTE}], the attribute src/reference/pages.mjs names`,
-    );
-  });
-
-  it("starts a namespace's label where every entry of its group starts, on each line but the first further in", {
-    skip: missing ?? false,
-  }, async () => {
-    const site = await serve(out, BASE);
-    const browser = await chromium.launch();
-    try {
-      const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-      await visit(tab, `${site.origin}${BASE}reference/api/`);
-      const starts = await tab.evaluate(() => {
-        const lines = (href) => {
-          const range = document.createRange();
-          range.selectNodeContents(document.querySelector(`.sidebar-content a[href$="${href}"] > span`));
-          return [...new Set([...range.getClientRects()].map(({ left }) => Math.round(left)))];
-        };
-        return {
-          overview: lines('/reference/api/'),
-          wrapped: lines('/reference/api/another-library-remoteproviders-facades/'),
-        };
-      });
-      assert.equal(starts.overview.length, 1);
-      assert.equal(starts.wrapped[0], starts.overview[0]);
-      assert.ok(starts.wrapped[1] > starts.wrapped[0], JSON.stringify(starts));
-    } finally {
-      await browser.close();
-      await site.close();
-    }
-  });
 });
 
 describe('a site with an API reference', () => {
@@ -434,38 +627,6 @@ describe('a site with an API reference', () => {
     assert.match(
       read(result.out, 'guides/linked/'),
       /href="\/Fixture\/reference\/api\/ncode-fixture\/vault\/#maxlength"/,
-    );
-  });
-
-  it('keeps the label of a previous or next page whose frontmatter marks data-wraps and gives no title', () => {
-    const library = copyOfFixture('reference-page-wraps');
-    for (const [path, attrs] of [
-      ['concepts/how-sealing-works', 'data-wraps: true'],
-      ['reference/at-a-glance', "data-wraps: true\n    title: ''"],
-    ]) {
-      const file = join(library, `docs/site/${path}.mdx`);
-      const marked = `---\nsidebar:\n  attrs:\n    ${attrs}\n`;
-      writeFileSync(file, readFileSync(file, 'utf8').replace('---\n', marked));
-    }
-    const result = build('reference-page-wraps', { library });
-    assert.equal(result.code, 0, result.output);
-    const label = (path, rel) => {
-      const html = flat(read(result.out, path));
-      return /<span class="link-title">([^<]*)<\/span>/.exec(html.slice(html.indexOf(`rel="${rel}"`)))?.[1];
-    };
-    assert.deepEqual(
-      {
-        previousWithoutTitle: label('reference/at-a-glance/', 'prev'),
-        nextWithoutTitle: label('guides/ban-apis/', 'next'),
-        previousWithEmptyTitle: label('reference/behaviour/', 'prev'),
-        nextWithEmptyTitle: label('concepts/how-sealing-works/', 'next'),
-      },
-      {
-        previousWithoutTitle: 'How sealing works',
-        nextWithoutTitle: 'How sealing works',
-        previousWithEmptyTitle: 'API at a glance',
-        nextWithEmptyTitle: 'API at a glance',
-      },
     );
   });
 
@@ -510,5 +671,12 @@ describe('a site with an API reference', () => {
     const result = build('reference-product', { library: productFixture, args: ['--reference', model] });
     assert.equal(result.code, 0, result.output);
     assert.ok(existsSync(join(result.out, 'reference/api/made-up/box-1/index.html')));
+    // Below 50rem, a page of the reference lists the product's sections above its rail, as every other page does.
+    const html = flat(read(result.out, 'reference/api/made-up/box-1/'));
+    const menu = html.indexOf('<nav class="ncode-sections ncode-sections--menu');
+    assert.ok(
+      menu >= 0 && html.indexOf('<nav class="ncode-rail"', menu) > menu,
+      'a reference page of a product lacks its sections above the rail',
+    );
   });
 });

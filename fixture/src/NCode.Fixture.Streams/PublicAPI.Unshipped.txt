@@ -1,1 +1,7 @@
 #nullable enable
+NCode.Fixture.Streams.Framing.PinnedVaultFrameWrittenToStreamNotificationHandler
+NCode.Fixture.Streams.Framing.VaultFrame
+NCode.Fixture.Streams.Framing.VaultFrame.Length.get -> int
+NCode.Fixture.Streams.Framing.VaultFrame.VaultFrame() -> void
+NCode.Fixture.Streams.Framing.VaultFrame.VaultFrame(int length) -> void
+virtual NCode.Fixture.Streams.Framing.PinnedVaultFrameWrittenToStreamNotificationHandler.Invoke(NCode.Fixture.Streams.Framing.VaultFrame frame) -> void

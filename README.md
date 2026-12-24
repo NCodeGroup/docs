@@ -142,8 +142,9 @@ for the last group of a site with `apiReference` ([CONTRACT.md](CONTRACT.md) sec
 ```
 
 Each build of the site then reads their public API and its XML documentation from the library's code, and adds an index
-of the packages at `/reference/api/`, a page for each namespace and a page for each type, in a group `API` at the end of
-the navigation. A library needs:
+of the packages at `/reference/api/`, a page for each namespace and a page for each type, and an entry `API reference`
+at the end of the navigation. On those pages the rail is the reference's own, a filter and a tree of its namespaces and
+types, and each page opens with a breadcrumb ([CONTRACT.md](CONTRACT.md) section 5). A library needs:
 
 - a `global.json` that names the .NET SDK its projects are built with, in its folder or a folder above it. The workflow
   installs that SDK, and a developer's machine has it already;
@@ -480,7 +481,7 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/headings/` | Checks the headings `requiredHeadings` requires |
 | `src/brand/` | Checks the brand tokens a library's components read |
 | `src/links/` | Adds the base path to links, shows a decision record's title in a link to it, forms a link to a source file, and checks the built pages |
-| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro` | The API reference: runs the extractor for a site's build, checks the model, works out its pages and draws them |
+| `src/reference/`, `src/components/reference/`, `src/pages/reference.astro`, `src/pages/reference-filter.ts` | The API reference: runs the extractor for a site's build, checks the model, works out its pages, its rail's tree and the filter's index, and draws them |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
 | `src/word-breaks.mjs` | Splits a long identifier into the words a line may break between, for a table's code and the API reference's names |
@@ -488,11 +489,11 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |
 | `src/landing.mjs`, `src/badges.mjs` | The landing page's rules, the package's badges, and the check of the built landing page for a badge drawn by hand |
 | `src/starter.mjs` | Writes a new site's starter into a library, for `pnpm run site new` |
-| `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, and the site bar and navigation of a product |
+| `src/components/` | The shared components, and the Starlight overrides: five for every site, the landing page's hero among them, the site bar and navigation of a product, and the navigation of a site with an API reference, which shows the reference's own rail on its pages |
 | `src/styles/theme.css` | Starlight's markup, restyled with the brand tokens |
 | `src/styles/product.css` | A product's site bar and navigation, loaded for a product only |
 | `src/styles/reference.css` | Where the brand's parts of an API reference stand on a page, loaded for a site with one only |
-| `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme and marks, vendored from a release |
+| `vendor/brand/` | The brand's tokens, fonts, Starlight mapping, syntax theme, marks and icons, vendored from a release |
 | `vendor/dotnet/` | The page of each .NET type and member on learn.microsoft.com, which the extractor links references to, and the lock that pins it |
 | `schema/site.config.schema.json` | The site configuration's schema |
 | `extractor/`, `global.json` | The .NET tool that writes a library's public API as a reference model, with its tests, and the .NET SDK that builds it |
@@ -510,9 +511,9 @@ need the .NET SDK `global.json` names, or a later patch or feature band of the s
 The look is NCode's design system, Instrument, from [NCodeGroup/brand](https://github.com/NCodeGroup/brand).
 `vendor/brand/` holds the files `vendor/brand/brand.lock.json` names from one of its releases, in the release's own
 folders: the tokens, the fonts, `css/starlight.css`, which sets Starlight's own properties from the tokens,
-`css/reference.css`, which draws the parts of an API reference, the syntax theme of a quiet listing, the marks, the
-favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are never edited here:
-`pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock pins.
+`css/reference.css`, which draws the parts of an API reference, the icons of its sprite, the syntax theme of a quiet
+listing, the marks, the favicons and the script that vendors them, `vendoring/vendor-brand.mjs`. They are never edited
+here: `pnpm run check:vendor`, which the tests run, fails when a file differs from the SHA-256 the lock pins.
 `src/styles/theme.css` restyles Starlight's markup and `ec.config.mjs` frames the code blocks, both with the brand's
 public tokens alone: its type roles, with running text in the `reading` role on the `--nc-measure` column, its colour
 roles and its measures, and the Starlight properties `css/starlight.css` sets. Neither states a colour of its own or
@@ -611,7 +612,9 @@ The workflow files come from a Copier template, which owns them: never edit `.te
 
 NCode Docs is licensed under the [Apache License 2.0](LICENSE.txt). The files in `vendor/brand/` come from
 [NCodeGroup/brand](https://github.com/NCodeGroup/brand) under the same license, except the fonts in
-`vendor/brand/fonts/`, licensed under the SIL Open Font License 1.1 with their license files beside them, and the names
-NCode, NCode Group and NCode Identity and the marks in `vendor/brand/logo/`: trademarks of NCode Group, whose artwork is
-copyright NCode Group, all rights reserved, and which the Apache License 2.0 does not cover.
+`vendor/brand/fonts/`, licensed under the SIL Open Font License 1.1 with their license files beside them, the icons of
+Lucide in `vendor/brand/icons/sprite.svg`, licensed under the ISC License, or the MIT License for those Lucide derives
+from Feather, with their notices in `vendor/brand/icons/LICENSE-Lucide.txt`, and the names NCode, NCode Group and NCode
+Identity and the marks in `vendor/brand/logo/`: trademarks of NCode Group, whose artwork is copyright NCode Group, all
+rights reserved, and which the Apache License 2.0 does not cover.
 [vendor/brand/TRADEMARKS.md](vendor/brand/TRADEMARKS.md) says how they may be used.

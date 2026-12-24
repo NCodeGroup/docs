@@ -1,0 +1,32 @@
+---
+// Copyright © NCode Group
+// SPDX-License-Identifier: Apache-2.0
+
+// The branches of the API reference's tree at one depth, which src/components/reference/Rail.astro draws (ADR-1056),
+// in the markup of the brand's css/reference.css. A namespace is a details element whose summary is its row, so it
+// opens and closes with no script; inside it stand the row of its own page, Overview, the namespaces under it and its
+// types. A type is a link with the mark of its kind. The branches that hold the page being read are open. Starlight's
+// SidebarPersister keeps a branch's state by the first restore point inside it, so each stands right after its summary.
+import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+import { sitePath } from '../text';
+
+const { nodes, current } = Astro.props;
+const holds = (node) =>
+  node.path === current || node.types.some((type) => type.path === current) || node.namespaces.some(holds);
+---
+
+{nodes.map((node) => (
+  <li>
+    <details class="reftree__branch" open={holds(node)}>
+      <summary class:list={['reftree__row', { 'reftree__row--trail': holds(node) }]}><svg class="reftree__twist" aria-hidden="true"><use href="#i-chevron-right" class="reftree__shut" /><use href="#i-chevron-down" class="reftree__open" /></svg><span class="reftree__label">{node.label}</span></summary>
+      <SidebarRestorePoint />
+      <ul class="reftree__list">
+        {node.path && <li><a class="reftree__link" href={sitePath(node.path)} aria-current={node.path === current ? 'page' : undefined}><span class="reftree__label">Overview</span></a></li>}
+        <Astro.self nodes={node.namespaces} current={current} />
+        {node.types.map((type) => (
+          <li><a class="reftree__link" href={sitePath(type.path)} aria-current={type.path === current ? 'page' : undefined}><svg class="refglyph" role="img" aria-label={type.glyph}><title>{type.glyph}</title><use href={`#i-kind-${type.glyph}`} /></svg><span class="reftree__label">{type.label}</span></a></li>
+        ))}
+      </ul>
+    </details>
+  </li>
+))}

@@ -19,6 +19,9 @@ const GLYPHS = {
   delegate: 'delegate',
 };
 
+/** Every mark a type's row may show, each the name of a symbol `i-kind-<mark>` of the brand's sprite. */
+export const KIND_GLYPHS = [...new Set(Object.values(GLYPHS)), 'extensions'];
+
 /** The mark a type's row shows: a class that declares extension blocks is `extensions`. */
 export const glyphOf = (type) => ((type.extensions?.length ?? 0) > 0 ? 'extensions' : GLYPHS[type.kind]);
 

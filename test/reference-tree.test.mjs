@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import { alphabetical, referencePages } from '../src/reference/pages.mjs';
 import {
   breadcrumbOf,
+  KIND_GLYPHS,
   filterIndex,
   filterNote,
   glyphOf,
@@ -121,6 +122,13 @@ describe("the API reference's tree", () => {
       assert.equal(glyphOf({ kind }), glyph, kind);
     assert.equal(glyphOf({ kind: 'class', extensions: [{}] }), 'extensions');
     assert.equal(glyphOf({ kind: 'class', extensions: [] }), 'class');
+  });
+
+  it("lists every mark a type's row may show, each a symbol of the brand's sprite", () => {
+    assert.deepEqual(KIND_GLYPHS, ['class', 'record', 'struct', 'interface', 'enum', 'delegate', 'extensions']);
+    const sprite = readFileSync(new URL('../vendor/brand/icons/sprite.svg', import.meta.url), 'utf8');
+    for (const glyph of KIND_GLYPHS)
+      assert.ok(sprite.includes(`<symbol id="i-kind-${glyph}"`), `the sprite lacks the symbol i-kind-${glyph}`);
   });
 
   it("orders names as the reference's index does, ignoring case, then as written", () => {

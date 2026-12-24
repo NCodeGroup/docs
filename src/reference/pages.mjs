@@ -59,13 +59,18 @@ function anchors() {
   };
 }
 
-/** By name, ignoring case, then as written, so the order is the same on every machine. */
-const byText = (textOfEntry) => (a, b) => {
-  const [left, right] = [textOfEntry(a), textOfEntry(b)];
-  const [lowerLeft, lowerRight] = [left.toLowerCase(), right.toLowerCase()];
-  if (lowerLeft !== lowerRight) return lowerLeft < lowerRight ? -1 : 1;
-  return left < right ? -1 : left > right ? 1 : 0;
-};
+/**
+ * Two names in the order of the reference's index, its namespaces' pages and its tree (ADR-1056): ignoring case, then
+ * as written, so the order is the same on every machine.
+ */
+export function alphabetical(a, b) {
+  const [lowerA, lowerB] = [a.toLowerCase(), b.toLowerCase()];
+  if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Entries by the name `textOfEntry` gives each, in the order `alphabetical` gives the names. */
+const byText = (textOfEntry) => (a, b) => alphabetical(textOfEntry(a), textOfEntry(b));
 
 const generics = (entry) =>
   entry.typeParameters ? `<${entry.typeParameters.map((parameter) => parameter.name).join(', ')}>` : '';

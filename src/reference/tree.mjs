@@ -4,14 +4,9 @@
 // The navigation of a site's API reference (ADR-1056): the tree of its namespaces and types that the rail shows on
 // each of its pages, the breadcrumb above a page's title, and the index the rail's filter searches. It reads the pages
 // src/reference/pages.mjs works out and knows no markup: src/components/reference/ draws them, in the markup of the
-// brand's css/reference.css. It imports nothing, so the filter's script in the browser uses it too.
-
-/** Two names in the order the reference's index and a namespace's page give them: ignoring case, then as written. */
-export function alphabetical(a, b) {
-  const [lowerA, lowerB] = [a.toLowerCase(), b.toLowerCase()];
-  if (lowerA !== lowerB) return lowerA < lowerB ? -1 : 1;
-  return a < b ? -1 : a > b ? 1 : 0;
-}
+// brand's css/reference.css. It imports only the order of names from src/reference/pages.mjs, which imports nothing,
+// so the filter's script in the browser uses it too.
+import { alphabetical } from './pages.mjs';
 
 /** The brand's mark of each kind of type (NCodeGroup/brand ADR-1034). */
 const GLYPHS = {

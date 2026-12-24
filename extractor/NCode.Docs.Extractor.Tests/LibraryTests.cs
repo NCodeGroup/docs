@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Security;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -26,7 +27,7 @@ public sealed class LibraryTests : IDisposable
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
               <Target Name="Stall" BeforeTargets="Restore">
-                <Exec Command="{Stall(windows)}" />
+                <Exec Command="{SecurityElement.Escape(Stall(windows))}" />
               </Target>
             </Project>
             """;

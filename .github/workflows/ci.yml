@@ -193,6 +193,8 @@ jobs:
         with:
           repository: ${{ matrix.repository }}
           path: library
+          # Nerdbank.GitVersioning needs the library's history to compute its version, so the checkout keeps all of it.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

@@ -1,13 +1,15 @@
 # The ncode.io Domain
 
-`ncode.io` is configured by hand: in the Porkbun and Cloudflare dashboards and in the NCodeGroup organization's
-settings on GitHub. No API token or infrastructure code manages it, so this page is its record. Each fact names its
-source and the date it was read. Every fact a public source shows, DNS through Google Public DNS, the registry's RDAP
-record and GitHub's API, was read again on 2026-11-29, except the `registration`, `jose` and `livecollections` records
-and their sites' custom domains, read on 2026-12-05, and the `secrets` record and its site's custom domain, read on
-2026-12-11; a fact only a dashboard shows keeps the date it was read there, 2026-11-18 or 2026-11-19, as
-[#55](https://github.com/NCodeGroup/docs/issues/55) recorded it. The README's
-[One-time setup](../README.md#one-time-setup) section says what a library does to add a site under the domain.
+`ncode.io` is configured in Porkbun, in Cloudflare and in the NCodeGroup organization's settings on GitHub. No
+infrastructure code manages it, so this page is its record: a change is made in a dashboard or through a provider's
+API, as the `coordination` record was through Cloudflare's, and then written here. Each fact names its source and the
+date it was read. Every fact a public source shows, DNS through Google Public DNS, the registry's RDAP record and
+GitHub's API, was read again on 2026-11-29, except the `registration`, `jose` and `livecollections` records and their
+sites' custom domains, read on 2026-12-05, the `secrets` record and its site's custom domain, read on 2026-12-11, and
+the `coordination` record and its site's custom domain, read on 2026-12-27; a fact only a dashboard shows keeps the
+date it was read there, 2026-11-18 or 2026-11-19, as [#55](https://github.com/NCodeGroup/docs/issues/55) recorded it.
+The README's [One-time setup](../README.md#one-time-setup) section says what a library does to add a site under the
+domain.
 
 ## Purpose
 
@@ -38,7 +40,8 @@ The zone is on Cloudflare's Free plan. It was created with manual record entry; 
 dashboard, 2026-11-18.)
 
 The zone's records, as Google Public DNS served them on 2026-11-29, the `registration`, `jose` and `livecollections`
-records on 2026-12-05 and the `secrets` record on 2026-12-11, each answer with `"AD": true`:
+records on 2026-12-05, the `secrets` record on 2026-12-11 and the `coordination` record on 2026-12-27, each answer
+with `"AD": true`:
 
 | Name | Type | Value | Why |
 |---|---|---|---|
@@ -51,6 +54,7 @@ records on 2026-12-05 and the `secrets` record on 2026-12-11, each answer with `
 | `jose` | CNAME | `ncodegroup.github.io` | NCodeGroup/Jose's site |
 | `livecollections` | CNAME | `ncodegroup.github.io` | NCodeGroup/LiveCollections' site |
 | `secrets` | CNAME | `ncodegroup.github.io` | NCodeGroup/Secrets' site |
+| `coordination` | CNAME | `ncodegroup.github.io` | NCodeGroup/Coordination's site |
 | `@` | CAA | `0 issue "letsencrypt.org"` | Only Let's Encrypt, GitHub Pages' certificate authority, may issue certificates |
 | `@` | CAA | `0 issuewild ";"` | No certificate authority may issue a wildcard certificate; [Universal SSL](#universal-ssl) cancels it while it is on |
 | `@` | MX | `0 .` | Null MX (RFC 7505): the domain receives no email |
@@ -119,8 +123,9 @@ Each site's repository sets its own custom domain under **Settings > Pages** and
 five rows are the Pages sites the organization's 35 repositories had on 2026-11-29, each built by GitHub Actions, with
 an approved certificate (`gh api repos/NCodeGroup/<repo>/pages`). NCodeGroup/Registration and NCodeGroup/Jose were
 created after that read, and NCodeGroup/LiveCollections had no Pages site on 2026-11-29; the next three rows have one
-too, read the same way on 2026-12-05. NCodeGroup/Secrets was created on 2026-12-10; the last row is its site, read the
-same way on 2026-12-11:
+too, read the same way on 2026-12-05. NCodeGroup/Secrets was created on 2026-12-10; the next row is its site, read the
+same way on 2026-12-11. NCodeGroup/Coordination had no Pages site on 2026-11-29; the last row is its site, read the
+same way on 2026-12-27:
 
 | Repository | Custom domain | Enforce HTTPS | Certificate expires |
 |---|---|---|---|
@@ -133,6 +138,7 @@ same way on 2026-12-11:
 | NCodeGroup/Jose | `jose.ncode.io` | On | 2027-03-05 |
 | NCodeGroup/LiveCollections | `livecollections.ncode.io` | On | 2027-03-04 |
 | NCodeGroup/Secrets | `secrets.ncode.io` | On | 2027-03-10 |
+| NCodeGroup/Coordination | `coordination.ncode.io` | On | 2027-03-27 |
 
 GitHub Pages renews each certificate itself.
 

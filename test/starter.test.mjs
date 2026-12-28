@@ -54,7 +54,17 @@ describe('the release a starter pins', () => {
   const git = (cwd, ...args) => {
     const result = spawnSync(
       'git',
-      ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', '-c', 'commit.gpgsign=false', ...args],
+      [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.test',
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'tag.gpgsign=false',
+        ...args,
+      ],
       { cwd, encoding: 'utf8' },
     );
     assert.equal(result.status, 0, result.stderr);

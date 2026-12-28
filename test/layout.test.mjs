@@ -16,7 +16,7 @@ import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { launchBrowser } from '../src/layout/browser.mjs';
-import { checkLayout, findBrowser, layoutMessage, sitePages } from '../src/layout/check.mjs';
+import { checkLayout, findBrowser, htmlFiles, layoutMessage, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, fixture, root, work } from './helpers.mjs';
 
@@ -687,10 +687,20 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       for (const width of [1440, 1280, 1024, 390, 375]) assert.deepEqual(at(width), ['div.too-wide', 'div.hides']);
     });
 
-    it('passes the fixture from the command line', () => {
-      const result = check(fixture, join(work, 'out', 'layout'));
+    it('passes the fixture from the command line, naming the folder it read and the page it leaves out', () => {
+      const out = join(work, 'out', 'layout');
+      const result = check(fixture, out);
       assert.equal(result.code, 0, result.output);
-      assert.match(result.output, /The layout of [1-9]\d* pages fits/);
+      // Its count and the build's add up: the build counts every HTML file, and the check loads each but the not-found
+      // page.
+      const loaded = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).length;
+      assert.equal(htmlFiles(out).length, loaded + 1);
+      assert.ok(
+        result.output.includes(
+          `The layout of ${loaded} pages fits their content columns at 1440, 1280, 1024, 390, 375 px: every page in ${out} but 404.html.\n`,
+        ),
+        result.output,
+      );
     });
 
     it('fails from the command line, naming the page, the width and the element', () => {

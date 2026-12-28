@@ -76,6 +76,18 @@ export function sitePages(library, out) {
   return pages;
 }
 
+/**
+ * The HTML files of a built site: `build` counts them as its pages, and `check` names those it does not load, such as
+ * the not-found page, so the two counts add up.
+ * @param {string} out The folder of the built site.
+ * @returns {string[]} Their paths under it, with forward slashes, sorted.
+ */
+export function htmlFiles(out) {
+  return globSync('**/*.html', { cwd: out })
+    .map((file) => file.replaceAll('\\', '/'))
+    .sort();
+}
+
 // This function runs in the page, not in Node: the browser takes its source text, so it uses only browser globals.
 function measure(inline) {
   const found = [];

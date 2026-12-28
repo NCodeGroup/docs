@@ -449,21 +449,23 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
         { name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' },
         { name: 'docs/site/reference/behaviour.mdx', path: 'reference/behaviour/' },
       ],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
     });
-    // Named on the first page where it wraps, and not again on the second; below 50rem the navigation is a menu.
+    // Named once at each width, by the file that sets it, and not again for the second page; below 50rem the navigation
+    // is a menu.
     assert.deepEqual(
       problems,
       [1440, 1280, 1024].map((width) => ({
-        page: 'docs/site/start/quick-start.mdx',
+        page: 'docs/site/site.config.json',
         width,
         element: `sidebar label "${label}"`,
-        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+        problem: 'takes 2 lines in the navigation: give its entry a shorter "label"',
       })),
     );
     const message = layoutMessage(problems);
     assert.ok(
       message.includes(
-        `\n  docs/site/start/quick-start.mdx at 1024 px: sidebar label "${label}", takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json\n`,
+        `\n  docs/site/site.config.json at 1024 px: sidebar label "${label}", takes 2 lines in the navigation: give its entry a shorter "label"\n`,
       ),
     );
     assert.ok(message.includes('Keep each sidebar label on one line'));
@@ -486,14 +488,15 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       base: BASE,
       browser: executable,
       pages: [{ name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' }],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
     });
     assert.deepEqual(
       problems,
       [1440, 1280, 1024].map((width) => ({
-        page: 'docs/site/start/quick-start.mdx',
+        page: 'docs/site/site.config.json',
         width,
         element: `sidebar label "${label}"`,
-        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+        problem: 'takes 2 lines in the navigation: give its group a shorter "label"',
       })),
     );
   });

@@ -16,7 +16,7 @@ import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { launchBrowser } from '../src/layout/browser.mjs';
-import { checkLayout, findBrowser, htmlFiles, layoutMessage, sitePages } from '../src/layout/check.mjs';
+import { checkLayout, findBrowser, htmlFiles, labelOwner, layoutMessage, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, fixture, root, work } from './helpers.mjs';
 
@@ -730,5 +730,18 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       assert.equal(result.code, 1, result.output);
       assert.match(result.output, /No built site in/);
     });
+  });
+});
+
+describe('the owner of a sidebar label', () => {
+  it('a link entry is matched under a base path', () => {
+    const library = {
+      configName: 'docs/site/site.config.json',
+      contentPath: 'docs/site',
+      config: { sidebar: [{ label: 'Redeem a code', link: '/guides/redeem/' }] },
+    };
+    const owner = labelOwner(library, '/Fixture/', '/Fixture/guides/redeem/');
+    assert.equal(owner.file, 'docs/site/site.config.json');
+    assert.equal(owner.advice, 'give its entry a shorter "label"');
   });
 });

@@ -296,8 +296,11 @@ export function labelOwner(library, base, href) {
     }
   };
   walk(library.config.sidebar);
-  if (entries.some((entry) => entry.link === href)) return inConfig;
   const prefix = base.endsWith('/') ? base : `${base}/`;
+  // A link entry is written from the site's root, while the rendered href has the base path in front of it.
+  const own = href.startsWith(prefix) ? `/${href.slice(prefix.length)}` : href;
+  const bare = (link) => link.replace(/\/$/, '');
+  if (entries.some((entry) => entry.link !== undefined && bare(entry.link) === bare(own))) return inConfig;
   if (!href.startsWith(prefix)) return inConfig;
   const slug = href.slice(prefix.length).replace(/\/$/, '') || 'index';
   if (entries.some((entry) => entry.slug === slug && entry.label !== undefined)) return inConfig;

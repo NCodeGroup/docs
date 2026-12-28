@@ -388,6 +388,8 @@ are needed. `dev` reads the code once, as it starts: run it again to see a chang
 of these commands at once, for several libraries or several worktrees of one, as long as each build writes its own
 `--out` folder, which may be on any filesystem. A build that fails leaves that folder as it was
 ([ADR-1054](docs/decisions/1054-a-build-writes-the-site-in-its-runs-folder-and-copies-it-to-the-output-folder.md)).
+A build ends with the line `Wrote <number> pages to <folder>`, which names the folder as an absolute path: without
+`--out` it is `dist/` in the toolchain, and a folder that an earlier build wrote with `--out` stays as it was.
 
 `pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does. It
 uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`
@@ -395,6 +397,8 @@ names, such as Microsoft Edge. The workflow measures in Google Chrome on Ubuntu,
 text a few px wider or narrower, so the check fails a sidebar label with less than 8 px to spare: a label that passes it
 locally passes in the workflow too, and `--browser google-chrome` on Ubuntu measures as the workflow does
 ([ADR-1057](docs/decisions/1057-the-layout-check-names-the-file-that-sets-a-navigation-label-and-fails-one-with-less-than-8-px-to-spare.md)).
+When it passes, its last line names the folder it loaded and each page there that it leaves out, such as the not-found
+page `404.html`, so its count and the build's add up.
 
 From the library's own folder, in its main checkout or in a plan's worktree under `.claude/worktrees/`, run the
 launcher `pnpm run site new` writes, a copy of [`fixture/build/site.mjs`](fixture/build/site.mjs):

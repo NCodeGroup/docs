@@ -569,6 +569,23 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
     );
   });
 
+  it('names the page that sets a wrapped sidebar label from the command line', () => {
+    const library = copyOfFixture('layout-sidebar-owner-cli');
+    const page = join(library, 'docs', 'site', 'guides', 'derive-a-key.mdx');
+    const label = 'A guide whose label is too long for one line';
+    writeFileSync(page, readFileSync(page, 'utf8').replace('  label: Derive a key\n', `  label: ${label}\n`));
+    const built = build('layout-sidebar-owner-cli', { library });
+    assert.equal(built.code, 0, built.output);
+    const result = check(library, built.out);
+    assert.equal(result.code, 1, result.output);
+    assert.ok(
+      result.output.includes(
+        `\n  docs/site/guides/derive-a-key.mdx at 1440 px: sidebar label "${label}", takes 2 lines in the navigation: give the page a shorter "sidebar.label" in its frontmatter\n`,
+      ),
+      result.output,
+    );
+  });
+
   it("fails a label of the API reference's tree that takes more than one line, or that its focused row cuts", async () => {
     const result = build('layout-tree-label');
     assert.equal(result.code, 0, result.output);

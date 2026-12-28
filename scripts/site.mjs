@@ -209,7 +209,7 @@ async function checkBuiltSite(library, environment, out) {
   const pages = sitePages(library, out);
   try {
     const browser = await findBrowser(environment);
-    const problems = await checkLayout({ out, base, pages, browser });
+    const problems = await checkLayout({ out, base, pages, browser, library });
     if (problems.length > 0) {
       console.error(layoutMessage(problems));
       return 1;

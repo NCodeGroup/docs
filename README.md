@@ -342,9 +342,10 @@ named like a component the toolchain ships or starting with `Landing` or `Hero`;
 
 A library's component is designed for a content column of about 35rem: [CONTRACT.md](CONTRACT.md) section 7 gives the
 column's width at each window width, and how a component lays out data with many columns. The layout check fails an
-element that leaves the column, a Markdown table too wide for it, and a sidebar label that takes more than one line.
-Write an inline component on the text line it belongs to; marked `data-inline`, the layout check fails one that stands
-apart ([CONTRACT.md](CONTRACT.md) section 7). The same section gives the guidance for pages that read calmly.
+element that leaves the column, a Markdown table too wide for it, and a sidebar label that takes more than one line or
+fits on one line with less than 8 px to spare. Write an inline component on the text line it belongs to; marked
+`data-inline`, the layout check fails one that stands apart ([CONTRACT.md](CONTRACT.md) section 7). The same section
+gives the guidance for pages that read calmly.
 
 NCode.Buffers' components at release v5.3.2 lay out data with many columns as a card per entry:
 [`EntryCard.astro`](https://github.com/NCodeGroup/Buffers/blob/v5.3.2/docs/site/_components/EntryCard.astro) with
@@ -388,9 +389,12 @@ of these commands at once, for several libraries or several worktrees of one, as
 `--out` folder, which may be on any filesystem. A build that fails leaves that folder as it was
 ([ADR-1054](docs/decisions/1054-a-build-writes-the-site-in-its-runs-folder-and-copies-it-to-the-output-folder.md)).
 
-`pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does.
-It uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`
-names, such as Microsoft Edge.
+`pnpm run site check ../Buffers --out <folder>` loads that built site in a browser and fails as the workflow does. It
+uses the browser `pnpm run browser` installs, or a Chromium-based browser that `--browser <path>` or `DOCS_BROWSER`
+names, such as Microsoft Edge. The workflow measures in Google Chrome on Ubuntu, and another browser can set a label's
+text a few px wider or narrower, so the check fails a sidebar label with less than 8 px to spare: a label that passes it
+locally passes in the workflow too, and `--browser google-chrome` on Ubuntu measures as the workflow does
+([ADR-1057](docs/decisions/1057-the-layout-check-names-the-file-that-sets-a-navigation-label-and-fails-one-with-less-than-8-px-to-spare.md)).
 
 From the library's own folder, in its main checkout or in a plan's worktree under `.claude/worktrees/`, run the
 launcher `pnpm run site new` writes, a copy of [`fixture/build/site.mjs`](fixture/build/site.mjs):

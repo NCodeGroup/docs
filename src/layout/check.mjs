@@ -23,7 +23,7 @@ const RAIL_WIDTH = 800;
 /**
  * The room, in px, that a label of the navigation keeps past its text (ADR-1057). Browsers set the same text a few px
  * apart, such as the headless shell "pnpm run browser" installs and Google Chrome, so a label that just fits in one can
- * wrap in the other; 8 px is twice the most this toolchain measured between them.
+ * wrap in the other; ADR-1057 gives the margin and why.
  */
 export const LABEL_SPARE = 8;
 
@@ -300,7 +300,7 @@ export function labelOwner(library, base, href) {
   // A link entry is written from the site's root, while the rendered href has the base path in front of it.
   const own = href.startsWith(prefix) ? `/${href.slice(prefix.length)}` : href;
   const bare = (link) => link.replace(/\/$/, '');
-  if (entries.some((entry) => entry.link !== undefined && bare(entry.link) === bare(own))) return inConfig;
+  if (entries.some((entry) => typeof entry.link === 'string' && bare(entry.link) === bare(own))) return inConfig;
   if (!href.startsWith(prefix)) return inConfig;
   const slug = href.slice(prefix.length).replace(/\/$/, '') || 'index';
   if (entries.some((entry) => entry.slug === slug && entry.label !== undefined)) return inConfig;
@@ -361,6 +361,8 @@ export async function checkLayout({ out, base, pages, browser, library }) {
             });
             continue;
           }
+          // Callers that expect no label problem pass no library; a label that fails there is named on its page with
+          // both settings.
           const owner = library
             ? labelOwner(library, base, href)
             : {
@@ -395,7 +397,6 @@ export function layoutMessage(problems) {
     ({ page, width, element, heading, problem }) =>
       `  ${page} at ${width} px: ${element}${heading === undefined ? '' : `, under "${heading}"`}, ${problem}`,
   );
-  const last =
-    'Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. A page never scrolls sideways, so a long word, such as a URL, breaks inside its box (section 8). Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line with 8 px to spare, since browsers set text a few px apart: give its entry a shorter "label" in site.config.json, or its page a shorter sidebar.label in its frontmatter (sections 2, 3 and 8). A label of the API reference\'s tree, which the toolchain draws, stays on one line and shows its whole name on hover and focus (section 8).';
+  const last = `Each element of a page fits its content column, about 43rem at 1280 px (CONTRACT.md, section 7): a Markdown table must fit it too, so give a wide one fewer columns or lay its data out as a card per entry, and mark a component that scrolls sideways by design with data-scrolls. A page never scrolls sideways, so a long word, such as a URL, breaks inside its box (section 8). Write an inline component marked data-inline on the line of the sentence it belongs to (section 7). Keep each sidebar label on one line with ${LABEL_SPARE} px to spare, since browsers set text a few px apart: give its entry a shorter "label" in site.config.json, or its page a shorter sidebar.label in its frontmatter (sections 2, 3 and 8). A label of the API reference's tree, which the toolchain draws, stays on one line and shows its whole name on hover and focus (section 8).`;
   return [first, ...lines, last].join('\n');
 }

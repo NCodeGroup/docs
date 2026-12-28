@@ -738,7 +738,7 @@ describe('the owner of a sidebar label', () => {
     const library = {
       configName: 'docs/site/site.config.json',
       contentPath: 'docs/site',
-      config: { sidebar: [{ label: 'Redeem a code', link: '/guides/redeem/' }] },
+      config: { sidebar: ['guides/other', { label: 'Redeem a code', link: '/guides/redeem/' }] },
     };
     const owner = labelOwner(library, '/Fixture/', '/Fixture/guides/redeem/');
     assert.equal(owner.file, 'docs/site/site.config.json');

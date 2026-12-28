@@ -52,7 +52,7 @@ import {
 import { lockOutput, startRun, writeOutput } from '../src/runs.mjs';
 import { checkComponentTokens } from '../src/brand/tokens.mjs';
 import { resolveHeadingRules } from '../src/headings/required-headings.mjs';
-import { checkLayout, findBrowser, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
+import { checkLayout, findBrowser, htmlFiles, layoutMessage, sitePages, WIDTHS } from '../src/layout/check.mjs';
 import { checkSdks, writeReference } from '../src/reference/extract.mjs';
 import { checkComponentNames } from '../src/shipped.mjs';
 import { readSnippets } from '../src/snippets/catalog.mjs';
@@ -209,7 +209,7 @@ async function checkBuiltSite(library, environment, out) {
   const pages = sitePages(library, out);
   try {
     const browser = await findBrowser(environment);
-    const problems = await checkLayout({ out, base, pages, browser });
+    const problems = await checkLayout({ out, base, pages, browser, library });
     if (problems.length > 0) {
       console.error(layoutMessage(problems));
       return 1;
@@ -218,7 +218,12 @@ async function checkBuiltSite(library, environment, out) {
     console.error(error.message);
     return 1;
   }
-  console.log(`The layout of ${pages.length} pages fits their content columns at ${WIDTHS.join(', ')} px.`);
+  // Names the folder it read and each page it left out, so its count adds up to the one build printed.
+  const loaded = new Set(pages.map((page) => `${page.path}index.html`));
+  const left = htmlFiles(out).filter((file) => !loaded.has(file));
+  console.log(
+    `The layout of ${pages.length} pages fits their content columns at ${WIDTHS.join(', ')} px: every page in ${out}${left.length > 0 ? ` but ${left.join(', ')}` : ''}.`,
+  );
   return 0;
 }
 
@@ -370,7 +375,8 @@ async function main() {
     console.error(`The site is built, and could not be copied to ${out}: ${error.message}`);
     return 1;
   }
-  console.log(`Wrote the site to ${out}`);
+  // The last line, with the absolute folder: without --out it is the toolchain's dist/, not an older --out folder.
+  console.log(`Wrote ${htmlFiles(out).length} pages to ${out}`);
   if (command === 'build') return 0;
   return finished(runAstro(['preview', '--ignore-lock', ...port], environment, run));
 }

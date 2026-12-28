@@ -16,7 +16,7 @@ import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { launchBrowser } from '../src/layout/browser.mjs';
-import { checkLayout, findBrowser, layoutMessage, sitePages } from '../src/layout/check.mjs';
+import { checkLayout, findBrowser, htmlFiles, labelOwner, layoutMessage, sitePages } from '../src/layout/check.mjs';
 import { resolveLibrary } from '../src/library.mjs';
 import { build, copyOfFixture, fixture, root, work } from './helpers.mjs';
 
@@ -449,21 +449,23 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
         { name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' },
         { name: 'docs/site/reference/behaviour.mdx', path: 'reference/behaviour/' },
       ],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
     });
-    // Named on the first page where it wraps, and not again on the second; below 50rem the navigation is a menu.
+    // Named once at each width, by the file that sets it, and not again for the second page; below 50rem the navigation
+    // is a menu.
     assert.deepEqual(
       problems,
       [1440, 1280, 1024].map((width) => ({
-        page: 'docs/site/start/quick-start.mdx',
+        page: 'docs/site/site.config.json',
         width,
         element: `sidebar label "${label}"`,
-        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+        problem: 'takes 2 lines in the navigation: give its entry a shorter "label"',
       })),
     );
     const message = layoutMessage(problems);
     assert.ok(
       message.includes(
-        `\n  docs/site/start/quick-start.mdx at 1024 px: sidebar label "${label}", takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json\n`,
+        `\n  docs/site/site.config.json at 1024 px: sidebar label "${label}", takes 2 lines in the navigation: give its entry a shorter "label"\n`,
       ),
     );
     assert.ok(message.includes('Keep each sidebar label on one line'));
@@ -486,15 +488,101 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       base: BASE,
       browser: executable,
       pages: [{ name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' }],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
+    });
+    assert.deepEqual(
+      problems,
+      [1440, 1280, 1024].map((width) => ({
+        page: 'docs/site/site.config.json',
+        width,
+        element: `sidebar label "${label}"`,
+        problem: 'takes 2 lines in the navigation: give its group a shorter "label"',
+      })),
+    );
+  });
+
+  it('fails a sidebar label that fits on one line with less than 8 px to spare, naming the page that sets it', async () => {
+    const result = build('layout-sidebar-spare');
+    assert.equal(result.code, 0, result.output);
+    const path = 'start/quick-start/';
+    const file = join(result.out, path, 'index.html');
+    // Leaves "Quick start" 4 px of room past its text, whatever the machine's fonts make of its width: a label that
+    // just fits in one browser wraps in another that sets its text a few px wider (CONTRACT.md, section 8).
+    const tighten = [
+      'document.fonts.ready.then(() => {',
+      "  const label = [...document.querySelectorAll('#starlight__sidebar a > span:first-child')].find(",
+      "    (span) => span.textContent.trim() === 'Quick start',",
+      '  );',
+      '  const range = document.createRange();',
+      '  range.selectNodeContents(label);',
+      '  const link = label.parentElement;',
+      '  const style = getComputedStyle(link);',
+      '  const room = link.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);',
+      '  link.style.paddingInlineEnd = `${parseFloat(style.paddingInlineEnd) + room - range.getBoundingClientRect().width - 4}px`;',
+      '});',
+    ];
+    writeFileSync(file, readFileSync(file, 'utf8').replace('</head>', `<script>${tighten.join('\n')}</script></head>`));
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      browser: executable,
+      pages: [{ name: `docs/site/${path.slice(0, -1)}.mdx`, path }],
+      library: resolveLibrary({ DOCS_LIBRARY: fixture }),
     });
     assert.deepEqual(
       problems,
       [1440, 1280, 1024].map((width) => ({
         page: 'docs/site/start/quick-start.mdx',
         width,
-        element: `sidebar label "${label}"`,
-        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+        element: 'sidebar label "Quick start"',
+        problem:
+          'fits on one line with less than 8 px to spare, so a browser that sets its text a few px wider wraps it: give the page a shorter "sidebar.label" in its frontmatter',
       })),
+      'the check passes a label that fits with less than 8 px to spare',
+    );
+  });
+
+  it('names the page whose frontmatter sets a sidebar label that wraps, and the setting that shortens it', async () => {
+    const library = copyOfFixture('layout-sidebar-owner');
+    const page = join(library, 'docs', 'site', 'guides', 'derive-a-key.mdx');
+    const label = 'A guide whose label is too long for one line';
+    // A page that an autogenerated group lists takes its label from its own frontmatter.
+    writeFileSync(page, readFileSync(page, 'utf8').replace('  label: Derive a key\n', `  label: ${label}\n`));
+    const result = build('layout-sidebar-owner', { library });
+    assert.equal(result.code, 0, result.output);
+    const problems = await checkLayout({
+      out: result.out,
+      base: BASE,
+      browser: executable,
+      pages: [{ name: 'docs/site/start/quick-start.mdx', path: 'start/quick-start/' }],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
+    });
+    assert.deepEqual(
+      problems,
+      [1440, 1280, 1024].map((width) => ({
+        page: 'docs/site/guides/derive-a-key.mdx',
+        width,
+        element: `sidebar label "${label}"`,
+        problem: 'takes 2 lines in the navigation: give the page a shorter "sidebar.label" in its frontmatter',
+      })),
+      'the message names the page where the label wraps, not the page that sets it',
+    );
+  });
+
+  it('names the page that sets a wrapped sidebar label from the command line', () => {
+    const library = copyOfFixture('layout-sidebar-owner-cli');
+    const page = join(library, 'docs', 'site', 'guides', 'derive-a-key.mdx');
+    const label = 'A guide whose label is too long for one line';
+    writeFileSync(page, readFileSync(page, 'utf8').replace('  label: Derive a key\n', `  label: ${label}\n`));
+    const built = build('layout-sidebar-owner-cli', { library });
+    assert.equal(built.code, 0, built.output);
+    const result = check(library, built.out);
+    assert.equal(result.code, 1, result.output);
+    assert.ok(
+      result.output.includes(
+        `\n  docs/site/guides/derive-a-key.mdx at 1440 px: sidebar label "${label}", takes 2 lines in the navigation: give the page a shorter "sidebar.label" in its frontmatter\n`,
+      ),
+      result.output,
     );
   });
 
@@ -599,10 +687,20 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       for (const width of [1440, 1280, 1024, 390, 375]) assert.deepEqual(at(width), ['div.too-wide', 'div.hides']);
     });
 
-    it('passes the fixture from the command line', () => {
-      const result = check(fixture, join(work, 'out', 'layout'));
+    it('passes the fixture from the command line, naming the folder it read and the page it leaves out', () => {
+      const out = join(work, 'out', 'layout');
+      const result = check(fixture, out);
       assert.equal(result.code, 0, result.output);
-      assert.match(result.output, /The layout of [1-9]\d* pages fits/);
+      // Its count and the build's add up: the build counts every HTML file, and the check loads each but the not-found
+      // page.
+      const loaded = sitePages(resolveLibrary({ DOCS_LIBRARY: fixture }), out).length;
+      assert.equal(htmlFiles(out).length, loaded + 1);
+      assert.ok(
+        result.output.includes(
+          `The layout of ${loaded} pages fits their content columns at 1440, 1280, 1024, 390, 375 px: every page in ${out} but 404.html.\n`,
+        ),
+        result.output,
+      );
     });
 
     it('fails from the command line, naming the page, the width and the element', () => {
@@ -632,5 +730,18 @@ describe('the layout check', { skip: executable ? false : missing }, () => {
       assert.equal(result.code, 1, result.output);
       assert.match(result.output, /No built site in/);
     });
+  });
+});
+
+describe('the owner of a sidebar label', () => {
+  it('a link entry is matched under a base path', () => {
+    const library = {
+      configName: 'docs/site/site.config.json',
+      contentPath: 'docs/site',
+      config: { sidebar: ['guides/other', { label: 'Redeem a code', link: '/guides/redeem/' }] },
+    };
+    const owner = labelOwner(library, '/Fixture/', '/Fixture/guides/redeem/');
+    assert.equal(owner.file, 'docs/site/site.config.json');
+    assert.equal(owner.advice, 'give its entry a shorter "label"');
   });
 });

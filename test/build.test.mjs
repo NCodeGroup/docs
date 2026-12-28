@@ -16,9 +16,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { readLastUpdated } from '../src/library.mjs';
+import { defaultOutFolder, readLastUpdated } from '../src/library.mjs';
 import { build, copyOfFixture, pages, root, siteAbsoluteUrls, work } from './helpers.mjs';
 
 const EXPECTED_PAGES = [
@@ -139,6 +139,17 @@ describe('the fixture under the base path /Fixture/', () => {
 
   it('gives Starlight its collection of UI strings, so Astro does not warn that it is empty', () => {
     assert.doesNotMatch(result.output, /collection "i18n" does not exist or is empty/);
+  });
+
+  it('ends by naming how many pages it wrote and the folder, as an absolute path', () => {
+    assert.ok(isAbsolute(result.out));
+    assert.ok(
+      result.output.split(/\r?\n/).includes(`Wrote ${EXPECTED_PAGES.length} pages to ${result.out}`),
+      result.output,
+    );
+    // Without --out, the site goes to the toolchain's own dist/, named the same way.
+    assert.equal(defaultOutFolder, join(root, 'dist'));
+    assert.ok(isAbsolute(defaultOutFolder));
   });
 
   it('includes the samples and never a marker line', () => checkSamples(result.out));

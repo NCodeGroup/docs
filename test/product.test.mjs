@@ -466,14 +466,15 @@ describe('a product section whose name takes more than one line', { skip: execut
       base,
       browser: executable,
       pages: [{ name: 'docs/site/server/configure.mdx', path: 'server/configure/' }],
+      library: resolveLibrary({ DOCS_LIBRARY: library }),
     });
     assert.deepEqual(
       problems,
       [1440, 1280, 1024].map((width) => ({
-        page: 'docs/site/server/configure.mdx',
+        page: 'docs/site/site.config.json',
         width,
         element: `sidebar label "${label}"`,
-        problem: 'takes 2 lines in the navigation: give its entry a shorter "label" in site.config.json',
+        problem: 'takes 2 lines in the navigation: give its group a shorter "label"',
       })),
     );
   });

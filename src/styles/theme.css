@@ -1198,6 +1198,57 @@ mobile-starlight-toc .dropdown {
 /* Off the brand's scale: the 3px bar is the brand's own marked-line bar, between --nc-border-bold and a space step. */
 .expressive-code .ec-line.highlight.mark { box-shadow: inset 3px 0 0 var(--nc-color-code-keyword); }
 
+/* A diagram the build drew from a mermaid code block (src/diagrams/mermaid.mjs, ADR-1058). Mermaid names each of its
+   colours as a --mermaid-* variable, set here from the brand's roles, so the diagram takes the page's theme, light or
+   dark. It is as wide as it was drawn, or as the column, down to three quarters of its width, where its text is still
+   read; below that it scrolls sideways inside its figure, as a listing does (CONTRACT.md, section 6). */
+.ncode-diagram {
+  /* The width Mermaid drew the diagram at: the build sets it in each figure's style attribute, which wins. */
+  --ncode-diagram-width: 0px;
+  --mermaid-background: var(--nc-color-page);
+  --mermaid-mainBkg: var(--nc-color-primary-subtle);
+  --mermaid-primaryColor: var(--nc-color-primary-subtle);
+  --mermaid-primaryBorderColor: var(--nc-color-primary-subtle-border);
+  --mermaid-nodeBorder: var(--nc-color-primary-subtle-border);
+  --mermaid-primaryTextColor: var(--nc-color-text);
+  --mermaid-textColor: var(--nc-color-text);
+  --mermaid-nodeTextColor: var(--nc-color-text);
+  --mermaid-titleColor: var(--nc-color-text);
+  --mermaid-lineColor: var(--nc-color-text-secondary);
+  --mermaid-signalColor: var(--nc-color-text-secondary);
+  --mermaid-actorLineColor: var(--nc-color-border-strong);
+  --mermaid-arrowheadColor: var(--nc-color-text-secondary);
+  --mermaid-sequenceNumberColor: var(--nc-color-page);
+  --mermaid-noteBkgColor: var(--nc-color-warning-subtle);
+  --mermaid-noteBorderColor: var(--nc-color-warning-border);
+  --mermaid-noteTextColor: var(--nc-color-text);
+  --mermaid-labelBoxBkgColor: var(--nc-color-surface);
+  --mermaid-labelBoxBorderColor: var(--nc-color-border-strong);
+  --mermaid-labelTextColor: var(--nc-color-text);
+  --mermaid-loopTextColor: var(--nc-color-text);
+  --mermaid-tertiaryColor: var(--nc-color-surface-sunken);
+  --mermaid-tertiaryBorderColor: var(--nc-color-border-strong);
+  --mermaid-clusterBkg: var(--nc-color-surface-sunken);
+  --mermaid-clusterBorder: var(--nc-color-border-strong);
+  --mermaid-edgeLabelBackground: var(--nc-color-page);
+  --mermaid-flowchartEdgeLabelBackground: var(--nc-color-page);
+  --mermaid-flowchartEdgeLabelColor: var(--nc-color-text);
+  --mermaid-dropShadow: none;
+  margin-inline: 0;
+  overflow-x: auto;
+}
+.ncode-diagram > svg {
+  display: block;
+  min-width: calc(var(--ncode-diagram-width) * 0.75);
+  height: auto;
+}
+/* A timeline draws its axis and its periods' lines in a literal grey, which the page's ink replaces. */
+.ncode-diagram .lineWrapper line { stroke: var(--nc-color-text-secondary); }
+.ncode-diagram .lineWrapper .arrowhead { fill: var(--nc-color-text-secondary); }
+.ncode-diagram-text { margin-top: var(--nc-space-3); }
+.ncode-diagram-text > summary { color: var(--nc-color-text-secondary); cursor: pointer; }
+.ncode-diagram-text > pre { overflow-x: auto; }
+
 /* ================================================================== 9. Print and motion */
 
 @media print {

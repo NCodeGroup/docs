@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2027-01-01
 - **Deciders:** NCode Group
+- **Amends:** 1000
 
 ## Context
 
@@ -42,9 +43,10 @@ before Expressive Code sees it.
    description. Without them the SVG is named "Diagram" and described by the diagram's own text, which a `details`
    element under it holds for anyone to open.
 
-The `mermaid` package meets the rule for a package the site is built with
-([ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md)): every page of every site may hold a
-diagram, and drawing one takes a layout engine, not a few lines of this repository's code.
+This record amends [ADR-1000](1000-library-sites-are-built-with-astro-starlight-core-only.md), which builds library
+sites with Astro Starlight's core only: `mermaid` joins the direct dependencies its item 1 lists, because it meets
+its item 4, the rule for a package the site is built with: every page of every site may hold a diagram, and drawing
+one takes a layout engine, not a few lines of this repository's code.
 
 ## Options considered
 

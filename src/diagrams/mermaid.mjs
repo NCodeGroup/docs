@@ -90,19 +90,24 @@ export async function drawDiagram(source, id) {
 
 /**
  * How many lines of a page's file come before the text the plugin reads: Astro takes the frontmatter off a Markdown
- * page, and leaves an MDX page whole. A file that cannot be read counts none, so a message counts from the text.
+ * page, and blanks an MDX page's with spaces, keeping its line breaks, so an MDX page's text is as long as its file
+ * and its lines are the file's. Astro hands the text with the file's own line endings, so a page saved with CRLF
+ * counts as one saved with LF. A file that cannot be read, or that holds the text in neither way, gives no count,
+ * and a message then names the page without a line of it, rather than a line that is wrong.
  * @param {URL} fileURL The page's file.
  * @param {string} text The text the plugin reads.
+ * @returns {number | undefined}
  */
 function linesBefore(fileURL, text) {
   let file;
   try {
     file = readFileSync(fileURL, 'utf8');
   } catch {
-    return 0;
+    return undefined;
   }
   const at = file.indexOf(text);
-  return at < 0 ? 0 : file.slice(0, at).split('\n').length - 1;
+  if (at >= 0) return file.slice(0, at).split('\n').length - 1;
+  return text.length === file.length && file.endsWith(text.trimStart()) ? 0 : undefined;
 }
 
 /**
@@ -118,18 +123,20 @@ export function diagramsPlugin({ describePage = (file) => file } = {}) {
       async visit(pre, ctx) {
         const code = (pre.children ?? []).find((child) => child.type === 'element' && child.tagName === 'code');
         if (!code?.properties?.className?.includes(`language-${DIAGRAM_LANGUAGE}`)) return;
-        // The line of the block's opening fence in the page's file: the diagram starts on the next one.
-        const fence = (pre.position?.start.line ?? 1) + (fileURL ? linesBefore(fileURL, ctx.source) : 0);
+        // The line of the block's opening fence in the page's file, when known: the diagram starts on the next one.
+        const before = fileURL ? linesBefore(fileURL, ctx.source) : 0;
+        const fence = (pre.position?.start.line ?? 1) + (before ?? 0);
         const source = ctx.textContent(code).replace(/\n$/, '');
         let html;
         try {
           html = await drawDiagram(source, `diagram-${fence}`);
         } catch (error) {
           const page = fileURL ? describePage(fileURLToPath(fileURL)) : 'a page';
-          const line = fence + (Number.isInteger(error?.line) ? error.line : 1);
+          const at = Number.isInteger(error?.line) ? error.line : 1;
+          const where = before === undefined ? `${page}: line ${at} of a diagram` : `${page}:${fence + at}`;
           const reason = String(error?.shortMessage ?? error?.message ?? error).split('\n')[0];
           // Mermaid's own error, with its stack and the position it read, stays on the build's as its cause.
-          throw new Error(`${page}:${line}: Mermaid cannot draw this diagram: ${reason}`, { cause: error });
+          throw new Error(`${where}: Mermaid cannot draw this diagram: ${reason}`, { cause: error });
         }
         ctx.replaceNode(pre, { type: 'raw', value: html });
       },

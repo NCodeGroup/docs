@@ -3,9 +3,11 @@
 
 // A mermaid code block is drawn as an SVG when the site is built, and one Mermaid cannot read stops the build (ADR-1058).
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import mermaid from 'mermaid';
 import { diagramsPlugin, drawDiagram } from '../src/diagrams/mermaid.mjs';
 import { failingBuild, page } from './helpers.mjs';
@@ -96,5 +98,35 @@ describe('a diagram Mermaid cannot read stops the build', () => {
       assert.equal(error.cause?.line, 2);
       return true;
     });
+  });
+
+  it('names the line of a Markdown page saved with CRLF line endings', () => {
+    const output = failingBuild('broken-diagram-crlf', (library) => {
+      writeFileSync(
+        join(library, 'docs/site/guides/broken.md'),
+        page('```mermaid\nsequenceDiagram\n    A->>B hello\n```').replaceAll('\n', '\r\n'),
+      );
+    });
+    assert.match(output, /docs\/site\/guides\/broken\.md:7: Mermaid cannot draw this diagram: Expected a message text/);
+  });
+
+  it('names the page without a line when its file cannot be read or does not hold its text', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'ncode-diagram-'));
+    try {
+      const other = join(folder, 'other.md');
+      writeFileSync(other, '# Another text\n');
+      for (const file of [other, join(folder, 'missing.md')]) {
+        await assert.rejects(
+          visitDiagram('sequenceDiagram\n    A->>B hello', { fileURL: pathToFileURL(file), text: '```mermaid\n' }),
+          (error) => {
+            const message = `${file}: line 2 of a diagram: Mermaid cannot draw this diagram: `;
+            assert.ok(error.message.startsWith(message), error.message);
+            return true;
+          },
+        );
+      }
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

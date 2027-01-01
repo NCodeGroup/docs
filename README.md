@@ -495,6 +495,7 @@ install when the `dotnet` already on `PATH` has none that `global.json` accepts;
 | `src/reference/`, `src/components/reference/`, `src/pages/reference.astro`, `src/pages/reference-filter.ts` | The API reference: runs the extractor for a site's build, checks the model, works out its pages, its rail's tree and the filter's index, and draws them |
 | `src/highlighting/` | C# 14 extension blocks for the C# grammar, and the languages a code block can name |
 | `src/tables/` | Labels each Markdown table's cells with their column names, so a table stacks on a phone |
+| `src/diagrams/` | Draws each `mermaid` code block as an SVG in its page when the site is built |
 | `src/word-breaks.mjs` | Splits a long identifier into the words a line may break between, for a table's code and the API reference's names |
 | `src/layout/` | Serves a built site and loads each page in a browser, to check that its content fits its column |
 | `src/sections.ts`, `src/product.mjs` | A product's sections, and the rule that each holds a page |

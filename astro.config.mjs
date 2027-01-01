@@ -42,6 +42,7 @@ import { checkComponentNames } from './src/shipped.mjs';
 import { readSnippets } from './src/snippets/catalog.mjs';
 import { snippetsPlugin, watchLibraryFiles } from './src/snippets/satteri.mjs';
 import { stackedTables } from './src/tables/stacked-tables.mjs';
+import { diagramsPlugin } from './src/diagrams/mermaid.mjs';
 
 const library = resolveLibrary();
 const { config } = library;
@@ -124,6 +125,8 @@ export default defineConfig({
         baseLinks(base, { describePage }),
         decisionTitles(config.repository.url, library.root, { describePage }),
         stackedTables(),
+        // Before Expressive Code, which Starlight runs after these: a mermaid block is drawn, not listed (ADR-1058).
+        diagramsPlugin({ describePage }),
       ],
     }),
   },

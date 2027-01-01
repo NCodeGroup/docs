@@ -3,8 +3,11 @@
 
 // A mermaid code block is drawn as an SVG when the site is built, and one Mermaid cannot read stops the build (ADR-1058).
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { drawDiagram } from '../src/diagrams/mermaid.mjs';
+import { failingBuild, page } from './helpers.mjs';
 
 describe('a diagram drawn for a page', () => {
   it('draws a diagram as an SVG in a figure that holds its text', async () => {
@@ -33,5 +36,27 @@ describe('a diagram drawn for a page', () => {
       assert.equal(error.line, 2);
       return true;
     });
+  });
+});
+
+describe('a diagram Mermaid cannot read stops the build', () => {
+  it('names the line of a Markdown page, counted from the top of its file', () => {
+    const output = failingBuild('broken-diagram-md', (library) => {
+      writeFileSync(
+        join(library, 'docs/site/guides/broken.md'),
+        page('```mermaid\nsequenceDiagram\n    A->>B hello\n```'),
+      );
+    });
+    assert.match(output, /docs\/site\/guides\/broken\.md:7: Mermaid cannot draw this diagram: Expected a message text/);
+  });
+
+  it('names the line of an MDX page', () => {
+    const output = failingBuild('broken-diagram-mdx', (library) => {
+      writeFileSync(
+        join(library, 'docs/site/concepts/broken.mdx'),
+        page('```mermaid\nflowchart LR\n    A --> B\n    B -->\n```'),
+      );
+    });
+    assert.match(output, /docs\/site\/concepts\/broken\.mdx:8: Mermaid cannot draw this diagram: /);
   });
 });

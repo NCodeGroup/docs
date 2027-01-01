@@ -31,6 +31,25 @@ The buffer is allocated where the garbage collector never moves it, so no stale 
 | Use | The caller writes the secret into it | <Status state="success">Yes</Status> |
 | Dispose | Every byte is overwritten, then the buffer returns to the pool | <Status state="off">No</Status> |
 
+## The life of a vault
+
+A caller rents a vault, writes its secret, and disposes of it:
+
+```mermaid
+sequenceDiagram
+    accTitle: The life of a vault
+    accDescr: A caller rents a vault from the pool, writes its secret into it, and disposes of it, which zeroes every byte and returns the buffer to the pool.
+    participant Caller
+    participant Vault
+    participant Pool
+    Caller->>Vault: Rent(length)
+    Vault->>Pool: Take a pinned buffer
+    Caller->>Vault: Write the secret
+    Caller->>Vault: Dispose()
+    Vault->>Vault: Zero every byte
+    Vault->>Pool: Return the buffer
+```
+
 ## Layout in memory
 
 A 64-byte vault is one row of 64 bytes, each numbered by its offset. After `Dispose` every one of them is zero:

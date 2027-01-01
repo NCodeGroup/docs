@@ -2,6 +2,7 @@
   "$schema": "./schema/consumers.schema.json",
   "sites": [
     { "repository": "NCodeGroup/Coordination" },
+    { "repository": "NCodeGroup/Identity" },
     { "repository": "NCodeGroup/Registration" }
   ]
 }

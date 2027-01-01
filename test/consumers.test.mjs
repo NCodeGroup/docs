@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { CONSUMERS, consumersMatrix, DEFAULT_CONTENT, readConsumers } from '../scripts/consumers.mjs';
 import { root, work } from './helpers.mjs';
 
-const SITES = ['NCodeGroup/Coordination', 'NCodeGroup/Registration'];
+const SITES = ['NCodeGroup/Coordination', 'NCodeGroup/Identity', 'NCodeGroup/Registration'];
 
 /** A list file under .work/consumers/ holding `data`, written as JSON unless it is a string. */
 function listFile(name, data) {

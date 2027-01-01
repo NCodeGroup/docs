@@ -196,6 +196,16 @@ describe('the fixture under the base path /Fixture/', () => {
     assert.match(concept, /byte-grid/, "the library's own component rendered");
   });
 
+  it("draws a page's Mermaid diagram as an SVG, and leaves no code block of its source", () => {
+    const concept = readFileSync(join(result.out, 'concepts/how-sealing-works/index.html'), 'utf8');
+    assert.match(
+      concept,
+      /<figure class="ncode-diagram" data-scrolls style="--ncode-diagram-width: [\d.]+px"><svg [^>]*aria-labelledby="diagram-\d+-title"/,
+    );
+    assert.match(concept, /<title id="diagram-\d+-title">The life of a vault<\/title>/);
+    assert.doesNotMatch(concept, /data-language="mermaid"|language-mermaid/);
+  });
+
   it("names the library's repository in edit links, and the site in titles", () => {
     const quickStart = readFileSync(join(result.out, 'start/quick-start/index.html'), 'utf8');
     assert.match(

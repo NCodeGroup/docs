@@ -506,6 +506,31 @@ import lifecycle from '@site/assets/lifecycle.png';
 There is no folder of files served as they are: a library cannot add a file at a fixed URL (a download, a `CNAME`).
 The favicons are the toolchain's.
 
+### Diagrams
+
+A code block in the `mermaid` language is a diagram: the build draws it with Mermaid, as an SVG in the page, and no
+script ships with it
+([ADR-1058](docs/decisions/1058-a-mermaid-diagram-is-drawn-when-the-site-is-built.md)). A block Mermaid cannot read
+stops the build, named by the page's file and the line Mermaid stopped at (section 8).
+
+````mdx
+```mermaid
+sequenceDiagram
+    accTitle: The life of a vault
+    accDescr: A caller rents a vault, writes its secret into it, and disposes of it.
+    Caller->>Vault: Rent(length)
+    Caller->>Vault: Dispose()
+```
+````
+
+Give a diagram an `accTitle` and an `accDescr`: a screen reader names and describes it by them. Without them it is
+named "Diagram" and described by its own text, which "The diagram as text", under it, opens for anyone. A diagram
+takes the brand's colours, in the light and the dark theme, and its text is set in the brand's sans-serif, as the
+page's is, measured with that font's own widths, so it fits the boxes drawn for it. It is as wide as Mermaid draws
+it, or as the content column, down to three quarters of its width; a wider one scrolls sideways inside its figure,
+as a code block does, and the layout check passes it. A page can write every diagram type of the `mermaid` package
+that `package.json` pins.
+
 ## 7. What a page may import
 
 | Import | What it is |
@@ -768,6 +793,8 @@ the key or the link:
 16. What stops the extractor: a project that is not there, does not restore or does not compile, or has no PublicAPI
     files; and documentation that is missing, not well-formed, or names nothing. The message lists each by its file and
     line (section 5).
+17. A `mermaid` code block that Mermaid cannot read, named by the page's file and the line Mermaid stopped at
+    (section 6).
 
 After the build, the workflow loads every page in Google Chrome at 1440, 1280, 1024, 390 and 375 px. It fails on an
 element of a page's content that extends past its content column, on a scroll container in it that hides part of its

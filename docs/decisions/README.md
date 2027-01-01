@@ -141,3 +141,4 @@ records are indexed in [project-template/](project-template/README.md).
 | [ADR-1055](1055-a-sites-api-reference-is-a-section-of-the-rail.md) | A site's API reference is a section of the rail (amends 1024, 1026, 1052) | Accepted |
 | [ADR-1056](1056-the-api-reference-is-browsed-by-a-tree-of-its-namespaces-and-types.md) | The API reference is browsed by a tree of its namespaces and types (amends 1031, 1034, 1042, 1052) | Accepted |
 | [ADR-1057](1057-the-layout-check-names-the-file-that-sets-a-navigation-label-and-fails-one-with-less-than-8-px-to-spare.md) | The layout check names the file that sets a navigation label, and fails one with less than 8 px to spare (amends 1034) | Accepted |
+| [ADR-1058](1058-a-mermaid-diagram-is-drawn-when-the-site-is-built.md) | A Mermaid diagram is drawn when the site is built, as an SVG in the page | Accepted |

@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import mermaid from 'mermaid';
-import { drawDiagram } from '../src/diagrams/mermaid.mjs';
+import { diagramsPlugin, drawDiagram } from '../src/diagrams/mermaid.mjs';
 import { failingBuild, page } from './helpers.mjs';
 
 describe('a diagram drawn for a page', () => {
@@ -52,6 +52,23 @@ describe('a diagram drawn for a page', () => {
   });
 });
 
+/**
+ * Runs the plugin on one `mermaid` block, as Sätteri hands it the block's <pre>, on line 3 of the text it reads.
+ * @param {string} source The diagram.
+ * @param {{ fileURL?: URL, text?: string }} [page] The page's file, and the text the plugin reads from it.
+ */
+function visitDiagram(source, { fileURL, text = '' } = {}) {
+  const code = {
+    type: 'element',
+    tagName: 'code',
+    properties: { className: ['language-mermaid'] },
+    children: [{ type: 'text', value: `${source}\n` }],
+  };
+  const pre = { type: 'element', tagName: 'pre', properties: {}, children: [code], position: { start: { line: 3 } } };
+  const ctx = { source: text, textContent: (node) => node.children[0].value, replaceNode: () => {} };
+  return diagramsPlugin()({ fileURL }).element.visit(pre, ctx);
+}
+
 describe('a diagram Mermaid cannot read stops the build', () => {
   it('names the line of a Markdown page, counted from the top of its file', () => {
     const output = failingBuild('broken-diagram-md', (library) => {
@@ -71,5 +88,13 @@ describe('a diagram Mermaid cannot read stops the build', () => {
       );
     });
     assert.match(output, /docs\/site\/concepts\/broken\.mdx:8: Mermaid cannot draw this diagram: /);
+  });
+
+  it("keeps Mermaid's error as the cause of the build's", async () => {
+    await assert.rejects(visitDiagram('sequenceDiagram\n    A->>B hello'), (error) => {
+      assert.match(error.message, /^a page:5: Mermaid cannot draw this diagram: Expected a message text/);
+      assert.equal(error.cause?.line, 2);
+      return true;
+    });
   });
 });

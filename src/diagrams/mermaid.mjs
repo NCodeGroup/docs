@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mermaid from 'mermaid';
+import { escapeHtml } from '../html.mjs';
 
 /** The language of a code block that holds a diagram. */
 export const DIAGRAM_LANGUAGE = 'mermaid';
@@ -31,20 +32,30 @@ const FONT_FILE = fileURLToPath(
 
 /**
  * Mermaid's table of the widths of the brand's sans-serif, at its regular and its bold weight and its full width,
- * which `mermaid font-table` makes from the brand's font file as the build loads this module, about a tenth of a
- * second, so it never drifts from the font the page loads. A character the file lacks is measured as its mean a-z
- * width.
+ * which `mermaid font-table` makes from the brand's font file as the build loads this module, so it never drifts from
+ * the font the page loads. A character the file lacks is measured as its mean a-z width.
  */
 function brandFontTable() {
   const require = createRequire(import.meta.url);
   const manifest = require.resolve('mermaid/package.json');
   const cli = join(dirname(manifest), JSON.parse(readFileSync(manifest, 'utf8')).bin.mermaid);
   const args = [cli, 'font-table', FONT_FILE, '--family', 'Instrument Sans Variable', '--alias', 'Instrument Sans'];
-  const table = execFileSync(process.execPath, [...args, '--weight', '400,700'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  return JSON.parse(table);
+  // The package's exports hold no function that makes a table, only its `mermaid font-table` command, so the module
+  // runs that command once as it loads, in a child process, and every build takes that cost rather than read a
+  // committed copy of the table that drifts from the font. A command that hangs is stopped at the time limit, and one
+  // that fails stops the build, naming the font file.
+  try {
+    const table = execFileSync(process.execPath, [...args, '--weight', '400,700'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 60_000,
+    });
+    return JSON.parse(table);
+  } catch (error) {
+    throw new Error(`mermaid font-table cannot make the table of the widths of ${FONT_FILE}: ${error.message}`, {
+      cause: error,
+    });
+  }
 }
 
 /**
@@ -54,9 +65,6 @@ function brandFontTable() {
  * widths; on the page, theme.css sets --mermaid-fontFamily to the brand's stack, whose first family is the same.
  */
 const CONFIG = { theme: 'base', fontFamily: FONT_FAMILY, fontTables: [brandFontTable()] };
-
-const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const escapeHtml = (text) => text.replace(/[&<>"]/g, (character) => ESCAPES[character]);
 
 /**
  * Draws one diagram into the markup a page holds in its place.
@@ -120,7 +128,8 @@ export function diagramsPlugin({ describePage = (file) => file } = {}) {
           const page = fileURL ? describePage(fileURLToPath(fileURL)) : 'a page';
           const line = fence + (Number.isInteger(error?.line) ? error.line : 1);
           const reason = String(error?.shortMessage ?? error?.message ?? error).split('\n')[0];
-          throw new Error(`${page}:${line}: Mermaid cannot draw this diagram: ${reason}`);
+          // Mermaid's own error, with its stack and the position it read, stays on the build's as its cause.
+          throw new Error(`${page}:${line}: Mermaid cannot draw this diagram: ${reason}`, { cause: error });
         }
         ctx.replaceNode(pre, { type: 'raw', value: html });
       },

@@ -1205,6 +1205,8 @@ mobile-starlight-toc .dropdown {
 .ncode-diagram {
   /* The width Mermaid drew the diagram at: the build sets it in each figure's style attribute, which wins. */
   --ncode-diagram-width: 0px;
+  /* The brand's sans-serif, whose widths the build measured the diagram's text with. */
+  --mermaid-fontFamily: var(--nc-font-sans);
   --mermaid-background: var(--nc-color-page);
   --mermaid-mainBkg: var(--nc-color-primary-subtle);
   --mermaid-primaryColor: var(--nc-color-primary-subtle);
@@ -1241,6 +1243,9 @@ mobile-starlight-toc .dropdown {
   display: block;
   min-width: calc(var(--ncode-diagram-width) * 0.75);
   height: auto;
+  /* The width and the tracking the build measured the brand's sans-serif at (src/diagrams/mermaid.mjs). */
+  font-stretch: 100%;
+  letter-spacing: normal;
 }
 /* A timeline draws its axis and its periods' lines in a literal grey, which the page's ink replaces. */
 .ncode-diagram .lineWrapper line { stroke: var(--nc-color-text-secondary); }

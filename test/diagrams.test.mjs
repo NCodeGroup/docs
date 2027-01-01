@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import mermaid from 'mermaid';
 import { drawDiagram } from '../src/diagrams/mermaid.mjs';
 import { failingBuild, page } from './helpers.mjs';
 
@@ -19,6 +20,18 @@ describe('a diagram drawn for a page', () => {
       /<pre id="diagram-5-text">flowchart LR\n {4}A\[&quot;&lt;Rent&gt; &amp; use&quot;\] --&gt; B<\/pre><\/details><\/figure>$/,
     );
     assert.doesNotMatch(html, /<script/);
+  });
+
+  it("sets a diagram's text in the brand's sans-serif, measured with the brand's widths", async () => {
+    const source = 'flowchart LR\n    A["Rent a vault"] --> B["Dispose of it"]';
+    const html = await drawDiagram(source, 'diagram-7');
+    assert.match(html, /--_ff:var\(--mermaid-fontFamily,&quot;Instrument Sans Variable&quot;/);
+    // Without the brand's table, Mermaid measures the same family with its own widths and draws other boxes.
+    const { svg } = await mermaid.render('diagram-8', source, {
+      config: { theme: 'base', fontFamily: '"Instrument Sans Variable", sans-serif' },
+    });
+    const box = (markup) => markup.match(/<rect [^>]*height="([\d.]+)"/)[1];
+    assert.notEqual(box(html), box(svg));
   });
 
   it("keeps the title and the description a diagram's author gives it", async () => {

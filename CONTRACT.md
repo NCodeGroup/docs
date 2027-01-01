@@ -525,10 +525,11 @@ sequenceDiagram
 
 Give a diagram an `accTitle` and an `accDescr`: a screen reader names and describes it by them. Without them it is
 named "Diagram" and described by its own text, which "The diagram as text", under it, opens for anyone. A diagram
-takes the brand's colours, in the light and the dark theme, and its text is set in Mermaid's own sans-serif, whose
-widths Mermaid measures. It is as wide as Mermaid draws it, or as the content column, down to three quarters of its
-width; a wider one scrolls sideways inside its figure, as a code block does, and the layout check passes it. A page
-can write every diagram type of the `mermaid` package that `package.json` pins.
+takes the brand's colours, in the light and the dark theme, and its text is set in the brand's sans-serif, as the
+page's is, measured with that font's own widths, so it fits the boxes drawn for it. It is as wide as Mermaid draws
+it, or as the content column, down to three quarters of its width; a wider one scrolls sideways inside its figure,
+as a code block does, and the layout check passes it. A page can write every diagram type of the `mermaid` package
+that `package.json` pins.
 
 ## 7. What a page may import
 

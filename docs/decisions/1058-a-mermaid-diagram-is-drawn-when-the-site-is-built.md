@@ -12,9 +12,11 @@ as a diagram, so an author sees a diagram in a pull request that the site's read
 drawn where the site is built or in the reader's browser.
 
 The `mermaid` package draws a diagram to SVG in Node.js, with no browser and no DOM, and measures its text with
-tables of its own typeface's widths (its `README.md`, read 2027-01-01). Its SVG names its colours as CSS custom
-properties, `--mermaid-*`, with its theme's colours as their fallbacks, and the error it raises for a diagram it
-cannot read gives the line of the diagram it stopped at.
+tables of its own typeface's widths (its `README.md`, read 2027-01-01), or with a table of another font's widths
+that its `mermaid font-table` command makes from the font's file and `render` takes as `fontTables` (its
+`mermaid font-table --help`, read 2027-01-01). Its SVG names its typeface and its colours as CSS custom properties,
+`--mermaid-*`, with its config's typeface and its theme's colours as their fallbacks, and the error it raises for a
+diagram it cannot read gives the line of the diagram it stopped at.
 
 ## Decision
 
@@ -25,8 +27,9 @@ before Expressive Code sees it.
 1. A diagram Mermaid cannot read stops the build, with a message that names the page's file and the line Mermaid
    stopped at, as a sample the build cannot place does
    ([ADR-1002](1002-a-page-includes-a-compiled-sample-by-its-key-when-the-site-is-built.md)).
-2. Its text is set in Mermaid's own sans-serif, whose widths Mermaid's tables hold, so the text fits the boxes drawn
-   for it.
+2. Its text is set in the brand's sans-serif, Instrument Sans, as the page's is: the build makes a table of its
+   widths from the brand's font file with `mermaid font-table` and hands it to Mermaid, so the text fits the boxes
+   drawn for it, and `src/styles/theme.css` sets `--mermaid-fontFamily` to the brand's sans-serif.
 3. Its colours are the brand's: `src/styles/theme.css` sets each `--mermaid-*` property a diagram reads to a colour
    role of the brand, so the diagram follows the page's light or dark theme. Mermaid's base theme reads every
    colour of a sequence diagram and a flowchart from those properties; a series Mermaid draws from a palette of its
@@ -60,8 +63,8 @@ diagram, and drawing one takes a layout engine, not a few lines of this reposito
 - The diagram types a page can write are the ones the pinned `mermaid` package draws. An update of the package can
   change how a diagram is drawn, which CI's build of each listed site shows
   ([ADR-1028](1028-ci-builds-every-listed-site-with-a-pull-requests-toolchain.md)).
-- A diagram's text is set in Mermaid's sans-serif, not the brand's typeface, until a table of the brand's widths is
-  handed to Mermaid.
+- A diagram's widths come from the font file the brand vendors, so an update of the brand's font changes them with
+  it. A character outside the Latin subset that file holds is measured as the mean width of its a to z.
 - `site.yml` installs Mermaid's packages with the other production packages.
 
 ## References

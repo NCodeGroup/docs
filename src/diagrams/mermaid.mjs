@@ -3,25 +3,57 @@
 
 // A code block in the `mermaid` language is drawn when the site is built, as an SVG written into the page
 // (ADR-1058): the page ships no script and does not move as it loads, and a diagram Mermaid cannot read stops the
-// build, naming its page and line. Mermaid draws in Node.js, without a browser, and measures its text with tables of
-// its own sans-serif's widths, so the diagram keeps that typeface. Its colours are the CSS variables Mermaid names
-// --mermaid-*, which src/styles/theme.css sets from the brand's tokens, so it follows the page's light or dark theme.
+// build, naming its page and line. Mermaid draws in Node.js, without a browser, and measures its text with a table of
+// the widths of the brand's sans-serif, which `mermaid font-table` makes from the brand's font file, so the diagram's
+// text is the page's and still fits the boxes drawn for it. Its typeface and its colours are the CSS variables
+// Mermaid names --mermaid-*, which src/styles/theme.css sets from the brand's tokens, so it follows the page's light
+// or dark theme.
 // It stands in a figure with the text it was written in, which a screen reader reads as its description and anyone
 // can open, and it scrolls sideways inside that figure when the column is too narrow for it (CONTRACT.md, section 6).
 // This Sätteri hast plugin replaces the block's <pre> before Expressive Code, which Starlight runs after it, sees it.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mermaid from 'mermaid';
 
 /** The language of a code block that holds a diagram. */
 export const DIAGRAM_LANGUAGE = 'mermaid';
 
+/** The brand's sans-serif, the first family of --nc-font-sans, whose widths the table below holds. */
+const FONT_FAMILY = '"Instrument Sans Variable", "Instrument Sans", sans-serif';
+
+/** The brand's font file that vendor/brand/css/fonts.css loads for upright Latin text. */
+const FONT_FILE = fileURLToPath(
+  new URL('../../vendor/brand/fonts/instrument-sans-latin-wdth-normal.woff2', import.meta.url),
+);
+
+/**
+ * Mermaid's table of the widths of the brand's sans-serif, at its regular and its bold weight and its full width,
+ * which `mermaid font-table` makes from the brand's font file as the build loads this module, about a tenth of a
+ * second, so it never drifts from the font the page loads. A character the file lacks is measured as its mean a-z
+ * width.
+ */
+function brandFontTable() {
+  const require = createRequire(import.meta.url);
+  const manifest = require.resolve('mermaid/package.json');
+  const cli = join(dirname(manifest), JSON.parse(readFileSync(manifest, 'utf8')).bin.mermaid);
+  const args = [cli, 'font-table', FONT_FILE, '--family', 'Instrument Sans Variable', '--alias', 'Instrument Sans'];
+  const table = execFileSync(process.execPath, [...args, '--weight', '400,700'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return JSON.parse(table);
+}
+
 /**
  * Mermaid's base theme: in it, every colour of a sequence diagram and a flowchart is a --mermaid-* variable, which
  * theme.css sets. A palette it draws a series from, such as a timeline's sections, is a set of literal colours, each
- * fill with a text colour of its own.
+ * fill with a text colour of its own. Its text is set in the brand's sans-serif and measured with the table of its
+ * widths; on the page, theme.css sets --mermaid-fontFamily to the brand's stack, whose first family is the same.
  */
-const CONFIG = { theme: 'base' };
+const CONFIG = { theme: 'base', fontFamily: FONT_FAMILY, fontTables: [brandFontTable()] };
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escapeHtml = (text) => text.replace(/[&<>"]/g, (character) => ESCAPES[character]);

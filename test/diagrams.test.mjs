@@ -142,6 +142,20 @@ describe('a diagram laid out to fit', () => {
     assert.ok(column.width <= 800 && column.height > 400, `${column.width}x${column.height}`);
   });
 
+  it("marks a phone's drawing alone as one that scrolls when a diagram that fits the column has no narrower layout", async () => {
+    const [column, phone] = await drawings('pie\n    "Access": 3\n    "Refresh": 2');
+    assert.ok(column.width > 400 && column.width <= 800, `${column.width} px`);
+    assert.equal(phone.width, column.width);
+    assert.doesNotMatch(column.markup, /data-scrolls/);
+    assert.match(phone.markup, /data-scrolls/);
+  });
+
+  it('takes a part named as a direction for no direction', async () => {
+    const parts = chain('LR', 9).split('\n')[1];
+    const source = `graph\n    LR["Start"] --> Done\n    subgraph Steps\n    direction LR\n${parts}\n    end`;
+    for (const { markup } of await drawings(source)) assert.match(markup, / data-id="LR"/);
+  });
+
   it('draws a Gantt chart at the width it has', async () => {
     const source = 'gantt\n    dateFormat YYYY-MM-DD\n    section Keys\n    Publish: 2026-01-01, 2d\n    Sign: 90d';
     assert.deepEqual(

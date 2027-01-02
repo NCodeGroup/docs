@@ -11,13 +11,13 @@
 and lets one wider than the content column scroll sideways inside its figure. Mermaid's layout has no width to keep
 to: it sets a sequence diagram's message on one line and its actors as far apart as the longest one needs, gives a
 flowchart's box a least width of 180 px with its padding, and lays a flowchart out in the one direction its author
-wrote. The content column is 688 px wide at 1280 px and 800 px at its widest, and a phone's is 350 px. Of the eleven
-diagrams of NCode Identity's site, nine are 1,026 to 1,729 px wide in that layout, so they scroll in every window,
-however wide, and a reader never sees one of them whole.
+wrote. The content column is 688 px wide at 1280 px and 800 px at its widest, and a phone's is 350 px. A diagram
+wider than those scrolls in every window, however wide, and a reader never sees it whole. Nine of the eleven diagrams
+of NCode Identity's site did, at 1,026 to 1,729 px wide with `mermaid` 13.0.0 (measured 2027-01-02).
 
 The same diagrams fit when Mermaid is given other values: with messages wrapped and actors closer, a sequence diagram
-of five actors is 696 px wide with its text at its full size, and 400 px with its text at 12 and 13 px. A flowchart
-laid out from top to bottom is as wide as its widest row, not as long as its longest path.
+of five actors was 696 px wide with its text at its full size, and 400 px with its text at 12 and 13 px, in the same
+measurement. A flowchart laid out from top to bottom is as wide as its widest row, not as long as its longest path.
 
 ## Decision
 
@@ -58,7 +58,7 @@ of its item 4, which draws a diagram once and scrolls it below three quarters of
 
 ## Consequences
 
-- The build draws a diagram up to twenty times to choose its two drawings, which takes it milliseconds each.
+- The build draws a diagram up to twenty times to choose its two drawings.
 - A page holds two SVGs for most diagrams.
 - An author sees the direction they wrote where it fits. A long flowchart written from left to right can be shown from
   top to bottom, so the text around a diagram names its parts, never their place, such as "on the left".

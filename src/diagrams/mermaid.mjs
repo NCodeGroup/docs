@@ -79,7 +79,8 @@ const PHONE_WIDTH = 400;
 /**
  * The layouts a diagram is tried in, from the roomiest to the tightest: Mermaid's own, then ones with less room
  * between the parts and with labels and messages wrapped to narrower lines. Mermaid reads from each the section of the
- * type it draws. Only the last sets a sequence diagram's text smaller, since its actors can't stand closer otherwise.
+ * type it draws. Only the last two set a sequence diagram's text smaller, since its actors can't stand closer
+ * otherwise.
  */
 const LAYOUTS = [
   {},
@@ -132,9 +133,9 @@ function sequenceText(message, actor) {
  */
 function turned(source) {
   const type = mermaid.detectType(source);
-  let text = source.replace(/^(\s*direction\s+)(?:LR|RL)(?=\s*$)/gm, '$1TB');
-  if (type.startsWith('flowchart')) text = text.replace(/^(\s*(?:flowchart|graph)[\w-]*\s+)(?:LR|RL)\b/m, '$1TB');
-  if (type.startsWith('timeline')) text = text.replace(/^(\s*timeline)(?:\s+LR)?(?=\s*$)/m, '$1 TD');
+  let text = source.replace(/^([ \t]*direction[ \t]+)(?:LR|RL)(?=[ \t]*$)/gm, '$1TB');
+  if (type.startsWith('flowchart')) text = text.replace(/^([ \t]*(?:flowchart|graph)[\w-]*[ \t]+)(?:LR|RL)\b/m, '$1TB');
+  if (type.startsWith('timeline')) text = text.replace(/^([ \t]*timeline)(?:[ \t]+LR)?(?=[ \t]*$)/m, '$1 TD');
   return text;
 }
 
@@ -166,13 +167,13 @@ async function drawToFit(source, id, fit) {
   for (const text of new Set([source, turned(source)])) {
     for (const config of LAYOUTS) {
       // A Gantt chart has no width of its own: it is drawn at the one it is given.
-      const { svg, width } = await mermaid.render(id, text, {
+      const drawing = await mermaid.render(id, text, {
         config: { ...CONFIG, ...config, gantt: { useWidth: fit } },
       });
-      const drawing = { svg, width };
-      if (width <= fit && !breaksWord(svg, source)) return drawing;
-      if (width <= fit) fitting ??= drawing;
-      if (!narrowest || width < narrowest.width) narrowest = drawing;
+      const fits = drawing.width <= fit;
+      if (fits && !breaksWord(drawing.svg, source)) return drawing;
+      if (fits) fitting ??= drawing;
+      if (!narrowest || drawing.width < narrowest.width) narrowest = drawing;
     }
   }
   return fitting ?? narrowest;
@@ -211,13 +212,15 @@ export async function drawDiagram(source, id) {
   const textId = `${id}-text`;
   const column = await drawToFit(source, id, COLUMN_WIDTH);
   const phone = column.width > PHONE_WIDTH ? await drawToFit(source, `${id}-phone`, PHONE_WIDTH) : column;
-  const drawings =
-    phone.width < column.width
-      ? [
-          drawingMarkup(column, { textId, fit: COLUMN_WIDTH, place: 'column' }),
-          drawingMarkup(phone, { textId, fit: PHONE_WIDTH, place: 'phone' }),
-        ]
-      : [drawingMarkup(column, { textId, fit: PHONE_WIDTH })];
+  // One drawing is enough where it fits a phone too, or where it fits neither and no layout is narrower. One that fits
+  // the column alone is drawn twice even at one width, so only the phone's is marked as one that may scroll.
+  const once = column.width <= PHONE_WIDTH || (column.width > COLUMN_WIDTH && phone.width >= column.width);
+  const drawings = once
+    ? [drawingMarkup(column, { textId, fit: COLUMN_WIDTH })]
+    : [
+        drawingMarkup(column, { textId, fit: COLUMN_WIDTH, place: 'column' }),
+        drawingMarkup(phone, { textId, fit: PHONE_WIDTH, place: 'phone' }),
+      ];
   return [
     '<figure class="ncode-diagram">',
     ...drawings,

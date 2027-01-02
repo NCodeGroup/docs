@@ -150,6 +150,38 @@ describe('the built site in a browser', { skip: missing ?? false }, () => {
     }
   });
 
+  it('shows a diagram whole, in the drawing its column has room for, in every window', async () => {
+    for (const width of WIDTHS) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      await visit(tab, `${site.origin}${BASE}concepts/how-sealing-works/`);
+      await tab.evaluate(() => document.fonts.ready);
+      const shown = await tab.evaluate(() => {
+        const column = document.querySelector('.ncode-diagram').getBoundingClientRect();
+        return [...document.querySelectorAll('.ncode-diagram-drawing')]
+          .filter((drawing) => drawing.checkVisibility())
+          .map((drawing) => {
+            const svg = drawing.querySelector('svg');
+            const box = svg.getBoundingClientRect();
+            return {
+              place: [...drawing.classList].at(-1),
+              past: Math.max(0, Math.round(box.right - column.right)),
+              hidden: drawing.scrollWidth - drawing.clientWidth,
+              readable: box.width / svg.viewBox.baseVal.width >= 0.8,
+            };
+          });
+      });
+      await tab.locator('.ncode-diagram-text > summary').click();
+      const cut = await tab.evaluate(() => {
+        const text = document.querySelector('.ncode-diagram-text > pre');
+        return text.scrollWidth - text.clientWidth;
+      });
+      await tab.close();
+      const place = width < 640 ? 'ncode-diagram-phone' : 'ncode-diagram-column';
+      assert.deepEqual(shown, [{ place, past: 0, hidden: 0, readable: true }], `at ${width} px`);
+      assert.equal(cut, 0, `at ${width} px the diagram's text hides ${cut} px sideways`);
+    }
+  });
+
   it('stacks a Markdown table on a phone, each cell under its column name', async () => {
     await visit(phone, `${site.origin}${BASE}reference/at-a-glance/`);
     await phone.evaluate(() => document.fonts.ready);

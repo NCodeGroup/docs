@@ -526,10 +526,17 @@ sequenceDiagram
 Give a diagram an `accTitle` and an `accDescr`: a screen reader names and describes it by them. Without them it is
 named "Diagram" and described by its own text, which "The diagram as text", under it, opens for anyone. A diagram
 takes the brand's colours, in the light and the dark theme, and its text is set in the brand's sans-serif, as the
-page's is, measured with that font's own widths, so it fits the boxes drawn for it. It is as wide as Mermaid draws
-it, or as the content column, down to three quarters of its width; a wider one scrolls sideways inside its figure,
-as a code block does, and the layout check passes it. A page can write every diagram type of the `mermaid` package
-that `package.json` pins.
+page's is, measured with that font's own widths, so it fits the boxes drawn for it. A page can write every diagram
+type of the `mermaid` package that `package.json` pins.
+
+The build lays a diagram out to fit, so its reader sees it whole
+([ADR-1059](docs/decisions/1059-a-diagram-is-laid-out-to-fit-the-content-column-and-a-phone-when-the-site-is-built.md)).
+It draws one for the content column and, when that one is too wide for a phone, one more for a phone, each in the
+roomiest layout that fits: it wraps labels and messages, sets the parts closer together, and lays out from top to
+bottom what does not fit from side to side. So write no spacing into a diagram, and let the text around it name its
+parts, never their place, such as "on the left". What makes a diagram wide is the number of parts side by side and
+their longest words: give it fewer, or shorter ones, when its text is small on a phone. Only a diagram that no layout
+makes narrow enough scrolls sideways inside its figure.
 
 ## 7. What a page may import
 

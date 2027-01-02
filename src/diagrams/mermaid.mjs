@@ -8,8 +8,10 @@
 // text is the page's and still fits the boxes drawn for it. Its typeface and its colours are the CSS variables
 // Mermaid names --mermaid-*, which src/styles/theme.css sets from the brand's tokens, so it follows the page's light
 // or dark theme.
-// It stands in a figure with the text it was written in, which a screen reader reads as its description and anyone
-// can open, and it scrolls sideways inside that figure when the column is too narrow for it (CONTRACT.md, section 6).
+// It is laid out to fit: the build draws it once for the content column and, when that drawing is too wide for a
+// phone, once more for a phone, each with the roomiest layout that fits, and theme.css shows the one the column has
+// room for (CONTRACT.md, section 6). It stands in a figure with the text it was written in, which a screen reader
+// reads as its description and anyone can open.
 // This Sätteri hast plugin replaces the block's <pre> before Expressive Code, which Starlight runs after it, sees it.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -67,24 +69,163 @@ function brandFontTable() {
 const CONFIG = { theme: 'base', fontFamily: FONT_FAMILY, fontTables: [brandFontTable()] };
 
 /**
- * Draws one diagram into the markup a page holds in its place.
- * @param {string} source The diagram, in Mermaid's language.
- * @param {string} id The SVG's id, unique on its page.
- * @returns {Promise<string>} A figure that holds the SVG and the diagram's text. Rejects with Mermaid's error when it
- *   cannot read the diagram, whose `line` is the line of the diagram it names.
+ * The widths, in pixels, a diagram is drawn to fit: the content column's and a phone's. The column is 688 px wide at
+ * the narrowest window that has the navigation beside it and a phone's is 350 px, so a drawing that fits is shown at
+ * more than four fifths of its size on both, and its text is still read.
  */
-export async function drawDiagram(source, id) {
-  const { svg, width } = await mermaid.render(id, source, { config: CONFIG });
+const COLUMN_WIDTH = 800;
+const PHONE_WIDTH = 400;
+
+/**
+ * The layouts a diagram is tried in, from the roomiest to the tightest: Mermaid's own, then ones with less room
+ * between the parts and with labels and messages wrapped to narrower lines. Mermaid reads from each the section of the
+ * type it draws. Only the last two set a sequence diagram's text smaller, since its actors can't stand closer
+ * otherwise.
+ */
+const LAYOUTS = [
+  {},
+  layout({
+    graph: { nodeSpacing: 40, rankSpacing: 44 },
+    box: { minNodeWidth: 0 },
+    sequence: { width: 140, actorMargin: 30, diagramMarginX: 10 },
+  }),
+  layout({
+    graph: { nodeSpacing: 30, rankSpacing: 36 },
+    box: { minNodeWidth: 0, wrappingWidth: 140 },
+    flowchart: { diagramPadding: 4 },
+    sequence: { width: 120, actorMargin: 20, diagramMarginX: 8 },
+  }),
+  layout({
+    graph: { nodeSpacing: 20, rankSpacing: 30 },
+    box: { minNodeWidth: 0, wrappingWidth: 100 },
+    flowchart: { diagramPadding: 2, padding: 10 },
+    sequence: { width: 100, actorMargin: 8, diagramMarginX: 4, ...sequenceText(14, 14) },
+  }),
+  layout({
+    graph: { nodeSpacing: 14, rankSpacing: 26 },
+    box: { minNodeWidth: 0, wrappingWidth: 84 },
+    flowchart: { diagramPadding: 2, padding: 6 },
+    sequence: { width: 78, actorMargin: 2, diagramMarginX: 1, wrapPadding: 1, ...sequenceText(13, 12) },
+  }),
+];
+
+/** One layout as Mermaid's config: `graph` and `box` are options that several diagram types name alike. */
+function layout({ graph, box, flowchart = {}, sequence }) {
+  return {
+    flowchart: { ...graph, ...box, ...flowchart },
+    state: { ...graph, ...box },
+    class: graph,
+    er: graph,
+    sequence: { wrap: true, ...sequence },
+    timeline: { leftMargin: 10 },
+  };
+}
+
+/** The sizes of a sequence diagram's text, in pixels: its messages and notes, and its actors' names. */
+function sequenceText(message, actor) {
+  return { messageFontSize: message, noteFontSize: message, actorFontSize: actor };
+}
+
+/**
+ * The diagram with what its author laid out from side to side laid out from top to bottom, line for line: a flowchart
+ * or a timeline by its first line, and each `direction` inside a diagram.
+ * @param {string} source
+ */
+function turned(source) {
+  const type = mermaid.detectType(source);
+  let text = source.replace(/^([ \t]*direction[ \t]+)(?:LR|RL)(?=[ \t]*$)/gm, '$1TB');
+  if (type.startsWith('flowchart')) text = text.replace(/^([ \t]*(?:flowchart|graph)[\w-]*[ \t]+)(?:LR|RL)\b/m, '$1TB');
+  if (type.startsWith('timeline')) text = text.replace(/^([ \t]*timeline)(?:[ \t]+LR)?(?=[ \t]*$)/m, '$1 TD');
+  return text;
+}
+
+/**
+ * Whether a drawing breaks a word across two lines, as Mermaid does with one wider than its box: a run of letters in
+ * the drawing that the diagram's text doesn't hold whole. A break at a hyphen is no broken word.
+ * @param {string} svg
+ * @param {string} source
+ */
+function breaksWord(svg, source) {
+  const runs = (text) => text.match(/\p{L}{2,}/gu) ?? [];
+  const whole = new Set(runs(source));
+  const drawn = svg.replace(/<(title|desc|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>|&[#\w]+;/g, ' ');
+  return runs(drawn).some((run) => !whole.has(run));
+}
+
+/**
+ * Draws a diagram to fit a width: in the roomiest layout that fits and breaks no word, its author's direction before
+ * the turned one. When none does, a layout that fits comes before one that breaks no word, and the narrowest drawing is
+ * what is left. The first drawing is Mermaid's own of the text as written, so an error names a line of that text.
+ * @param {string} source
+ * @param {string} id
+ * @param {number} fit
+ * @returns {Promise<{ svg: string, width: number }>}
+ */
+async function drawToFit(source, id, fit) {
+  let fitting;
+  let narrowest;
+  for (const text of new Set([source, turned(source)])) {
+    for (const config of LAYOUTS) {
+      // A Gantt chart has no width of its own: it is drawn at the one it is given.
+      const drawing = await mermaid.render(id, text, {
+        config: { ...CONFIG, ...config, gantt: { useWidth: fit } },
+      });
+      const fits = drawing.width <= fit;
+      if (fits && !breaksWord(drawing.svg, source)) return drawing;
+      if (fits) fitting ??= drawing;
+      if (!narrowest || drawing.width < narrowest.width) narrowest = drawing;
+    }
+  }
+  return fitting ?? narrowest;
+}
+
+/**
+ * The markup of one drawing. One that fits the width it was drawn for always fits the page; a wider one may have to
+ * scroll, and only it is marked `data-scrolls`, so the layout check fails any other that does.
+ * @param {{ svg: string, width: number }} drawing
+ * @param {{ textId: string, fit: number, place?: 'column' | 'phone' }} options The id of the diagram's text, the
+ *   width the drawing was to fit, and the place that shows this one of two drawings.
+ */
+function drawingMarkup({ svg, width }, { textId, fit, place }) {
   const tag = svg.slice(0, svg.indexOf('>'));
   // accTitle and accDescr give the SVG a title and a description of the author's; without them, it is named a
   // diagram and described by its text.
-  const name = /\saria-labelledby="/.test(tag) ? '' : ' aria-label="Diagram"';
-  const described = /\saria-describedby="/.test(tag) ? '' : ` aria-describedby="${id}-text"`;
+  const label = /\saria-labelledby="/.test(tag) ? '' : ' aria-label="Diagram"';
+  const described = /\saria-describedby="/.test(tag) ? '' : ` aria-describedby="${textId}"`;
+  const scrolls = width > fit ? ` data-scrolls style="--ncode-diagram-width: ${width}px"` : '';
+  const shown = place ? ` ncode-diagram-${place}` : '';
+  // A phone's drawing says again what the column's says, so the site's search reads the column's alone.
+  const ignored = place === 'phone' ? ' data-pagefind-ignore="all"' : '';
+  const drawn = `<svg${label}${described}${svg.slice('<svg'.length)}`;
+  return `<div class="ncode-diagram-drawing${shown}"${ignored}${scrolls}>${drawn}</div>`;
+}
+
+/**
+ * Draws one diagram into the markup a page holds in its place.
+ * @param {string} source The diagram, in Mermaid's language.
+ * @param {string} id The SVG's id, unique on its page.
+ * @returns {Promise<string>} A figure that holds the SVG, a second one for a phone when the first is too wide for it,
+ *   and the diagram's text. Rejects with Mermaid's error when it cannot read the diagram, whose `line` is the line of
+ *   the diagram it names.
+ */
+export async function drawDiagram(source, id) {
+  const textId = `${id}-text`;
+  const column = await drawToFit(source, id, COLUMN_WIDTH);
+  const phone = column.width > PHONE_WIDTH ? await drawToFit(source, `${id}-phone`, PHONE_WIDTH) : column;
+  // One drawing is enough where it fits a phone too, or where it fits neither and no layout is narrower. One that fits
+  // the column alone is drawn twice even at one width, so only the phone's is marked as one that may scroll.
+  const once = column.width <= PHONE_WIDTH || (column.width > COLUMN_WIDTH && phone.width >= column.width);
+  const drawings = once
+    ? [drawingMarkup(column, { textId, fit: COLUMN_WIDTH })]
+    : [
+        drawingMarkup(column, { textId, fit: COLUMN_WIDTH, place: 'column' }),
+        drawingMarkup(phone, { textId, fit: PHONE_WIDTH, place: 'phone' }),
+      ];
   return [
-    `<figure class="ncode-diagram" data-scrolls style="--ncode-diagram-width: ${width}px">`,
-    `<svg${name}${described}${svg.slice('<svg'.length)}`,
+    '<figure class="ncode-diagram">',
+    ...drawings,
     '<details class="ncode-diagram-text"><summary>The diagram as text</summary>',
-    `<pre id="${id}-text">${escapeHtml(source)}</pre></details></figure>`,
+    `<pre id="${textId}">${escapeHtml(source)}</pre></details></figure>`,
   ].join('');
 }
 

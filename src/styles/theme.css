@@ -1200,11 +1200,9 @@ mobile-starlight-toc .dropdown {
 
 /* A diagram the build drew from a mermaid code block (src/diagrams/mermaid.mjs, ADR-1058). Mermaid names each of its
    colours as a --mermaid-* variable, set here from the brand's roles, so the diagram takes the page's theme, light or
-   dark. It is as wide as it was drawn, or as the column, down to three quarters of its width, where its text is still
-   read; below that it scrolls sideways inside its figure, as a listing does (CONTRACT.md, section 6). */
+   dark. The build lays it out to fit the column, and again to fit a phone where that is narrower, and its figure's
+   width picks the drawing. A drawing is as wide as it was drawn, or as the column (CONTRACT.md, section 6). */
 .ncode-diagram {
-  /* The width Mermaid drew the diagram at: the build sets it in each figure's style attribute, which wins. */
-  --ncode-diagram-width: 0px;
   /* The brand's sans-serif, whose widths the build measured the diagram's text with. */
   --mermaid-fontFamily: var(--nc-font-sans);
   --mermaid-background: var(--nc-color-page);
@@ -1237,11 +1235,24 @@ mobile-starlight-toc .dropdown {
   --mermaid-flowchartEdgeLabelColor: var(--nc-color-text);
   --mermaid-dropShadow: none;
   margin-inline: 0;
+  container-type: inline-size;
+}
+.ncode-diagram-phone { display: none; }
+/* Off the brand's scale: 40rem is four fifths of the 50rem the column's drawing is laid out to fit, where its text is
+   still read. */
+@container (width < 40rem) {
+  .ncode-diagram-column { display: none; }
+  .ncode-diagram-phone { display: block; }
+}
+/* Only a diagram that no layout makes narrow enough scrolls, below 0.55 of its width, where its text is about 9 px. */
+.ncode-diagram-drawing[data-scrolls] {
+  /* The width Mermaid drew the diagram at: the build sets it in the drawing's style attribute, which wins. */
+  --ncode-diagram-width: 0px;
   overflow-x: auto;
 }
-.ncode-diagram > svg {
+.ncode-diagram-drawing[data-scrolls] > svg { min-width: calc(var(--ncode-diagram-width) * 0.55); }
+.ncode-diagram-drawing > svg {
   display: block;
-  min-width: calc(var(--ncode-diagram-width) * 0.75);
   height: auto;
   /* The width and the tracking the build measured the brand's sans-serif at (src/diagrams/mermaid.mjs). */
   font-stretch: 100%;
@@ -1252,7 +1263,8 @@ mobile-starlight-toc .dropdown {
 .ncode-diagram .lineWrapper .arrowhead { fill: var(--nc-color-text-secondary); }
 .ncode-diagram-text { margin-top: var(--nc-space-3); }
 .ncode-diagram-text > summary { color: var(--nc-color-text-secondary); cursor: pointer; }
-.ncode-diagram-text > pre { overflow-x: auto; }
+/* A description can be a paragraph on one line, so the text wraps rather than scroll. */
+.ncode-diagram-text > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ================================================================== 9. Print and motion */
 

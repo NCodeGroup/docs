@@ -1,6 +1,6 @@
 # 1058. A Mermaid diagram is drawn when the site is built, as an SVG in the page
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1059)
 - **Date:** 2027-01-01
 - **Deciders:** NCode Group
 - **Amends:** 1000
